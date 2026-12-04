@@ -1,0 +1,26 @@
+# target tables processed today (one per line); auto-pruned next day
+account
+agent_contact_transaction_call
+agent_contact_transaction_chat
+agent_labor_management
+business_account
+business_disconnect
+business_offers
+business_product
+business_sub_account_activity
+contact_dictionary
+contact_function_group_ref
+contact_language
+cpe_telemetry
+digital_self_service_tx_ivr
+disconnect_line
+disconnect_subscriber
+labor_snapshot
+org_franchise
+org_site
+resi_subscriber_activity_se
+retention_opportunity
+sales_performance
+streaming_sales
+tech_labor_management
+work_order_offers

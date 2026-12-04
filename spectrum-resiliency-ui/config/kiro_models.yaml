@@ -1,0 +1,51 @@
+# Kiro connection settings: model catalogue, tiers and the routing table behind "Auto".
+# Edit this file and restart. Nothing here is a secret. Used only when SO_KIRO_MODEL_PICK=1 (off by default; see docs/kiro-connection.md).
+#
+# IMPORTANT - what is verified: NOTHING in this file has been checked against the Kiro on this server. The per-run `--model <id>` flag and the
+# model ids come from third-party pages, and `kiro-cli chat --list-models --format json` was never run. So:
+#   * `models` below is the list the picker shows (a FALLBACK list, labelled "not verified" in the UI). Replace the ids and multipliers with what
+#     your Kiro really accepts (run `kiro-cli chat --list-models` on the server yourself).
+#   * a tier is resolved against the list by `match` (case-insensitive substring), then by `id`. If nothing resolves, no --model flag is passed
+#     and Kiro uses its own default.
+version: 1
+
+# Tiers: what the router asks for. `match` lists substrings tried against live model ids, in order.
+tiers:
+  small:    {label: "Fast and light",   match: ["haiku", "luna", "mini", "flash"], id: "claude-haiku-4.5"}
+  standard: {label: "Balanced",         match: ["sonnet"],                          id: "claude-sonnet-4.5"}
+  strong:   {label: "Strongest",        match: ["opus"],                            id: "claude-opus-4.6"}
+  long:     {label: "Large context",    match: ["1m"],                              id: "claude-opus-4.6-1m"}
+
+# Fallback catalogue (shown when the live list is unavailable).
+models:
+  - {id: auto,              label: "Auto (Kiro chooses)",  tier: auto,     credit_multiplier: 1.0, verified: true}
+  - {id: claude-haiku-4.5,  label: "Claude Haiku 4.5",     tier: small,    credit_multiplier: 0.4, verified: false}
+  - {id: claude-sonnet-4.5, label: "Claude Sonnet 4.5",    tier: standard, credit_multiplier: 1.3, verified: false}
+  - {id: claude-opus-4.6,   label: "Claude Opus 4.6",      tier: strong,   credit_multiplier: 2.2, verified: false}
+  - {id: claude-opus-4.6-1m, label: "Claude Opus 4.6 (1M context)", tier: long, credit_multiplier: null, verified: false}
+
+# The routing table behind "Auto" (rule based, no model call). First matching rule wins per request; the intent comes from
+# app/copilot/intent_router.py, the same router the rest of the app uses.
+routing:
+  default_tier: standard
+  intent_tier:
+    lookup: small            # a number, a list, a status
+    followup: small          # a short message leaning on the last answer
+    changed: standard
+    compare: standard
+    lineage: standard
+    why: strong              # root cause, multi-step analysis
+    report: strong           # a document: long, structured output
+    standalone_report: strong
+    generate_pipeline: strong
+    convert_sql: strong
+    update_requirement: strong
+    jira_solution: strong
+    model_design: strong
+    domain_categorise: standard
+  long_input_chars: 60000    # prompt (question + attachments + evidence) at least this long -> the `long` tier
+  mode_shift:                # the Fast / Auto / Deep control in the composer moves the tier one step
+    fast: -1
+    deep: 1
+  tier_order: [small, standard, strong]
+  # Token saving first: a question the free evidence engine can answer never reaches Kiro (see docs/kiro-connection.md).

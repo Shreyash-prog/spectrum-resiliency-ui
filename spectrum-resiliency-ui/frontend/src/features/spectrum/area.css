@@ -1,0 +1,632 @@
+/* Inside a workspace (v1.7, after the reference dashboard): a calm neutral canvas, clean cards with soft borders and
+   large radii, a floating top bar with pill tabs, ink-pill primary buttons, and ONE saturated hero in the card's colour.
+   The area colour comes in as --c (main), --c2 (light), --c3 (deep) and is mapped onto the app's brand tokens, so links,
+   focus rings, tints, charts and tabs all take the workspace's identity. No decorative background inside pages. */
+
+/* ---------- tokens: neutral surfaces, the area colour as brand ---------- */
+.ar-root {
+  /* colours (surfaces, text, accent, status) come from the shared tokens in index.css: one palette for every page */
+  --ar-shadow: 0 1px 2px rgb(16 16 20 / .04), 0 10px 30px -18px rgb(16 16 20 / .18);
+  --ar-shadow-hover: 0 2px 4px rgb(16 16 20 / .05), 0 22px 44px -22px rgb(16 16 20 / .28);
+  position: relative; min-height: 100vh; isolation: isolate; color: rgb(var(--ink)); background: rgb(var(--bg));
+  font-family: 'Geist Variable', var(--font-sans, system-ui), sans-serif; overflow-x: clip;
+}
+.dark .ar-root, .ar-root.dark {
+  --ar-shadow: 0 1px 0 rgb(255 255 255 / .03) inset, 0 12px 30px -18px rgb(30 32 48 / .7);
+  --ar-shadow-hover: 0 1px 0 rgb(255 255 255 / .05) inset, 0 24px 44px -22px rgb(30 32 48 / .85);
+  color-scheme: dark;
+}
+
+/* ---------- floating top bar (shared with the cards page; see workspaces.css for .ws-top) ---------- */
+.ar-crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgb(var(--ink-3)); margin-left: 14px; min-width: 0; white-space: nowrap; }
+.ar-crumb a { color: rgb(var(--ink-3)); text-decoration: none; transition: color .15s; }
+.ar-crumb a:hover { color: rgb(var(--ink)); }
+.ar-crumb .sl { color: rgb(var(--line-strong)); }
+.ar-crumb [aria-current] { color: rgb(var(--ink)); font-weight: 560; }
+.ar-crumb .sw { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 0 3px rgb(var(--c) / .18); flex: none; }
+
+.ar-tabs { flex: 1; display: flex; justify-content: center; min-width: 0; }
+.ar-tabs ul { list-style: none; margin: 0; padding: 4px; display: flex; gap: 2px; border-radius: 999px; background: rgb(var(--sunken)); border: 1px solid rgb(var(--line)); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.ar-tabs ul::-webkit-scrollbar { display: none; }
+.ws-top:has(.ar-tabs[data-own-row]) { flex-wrap: wrap; row-gap: 8px; }
+.ar-tabs[data-own-row] { order: 5; flex-basis: 100%; justify-content: flex-start; }
+.ar-tabs a { position: relative; display: block; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 520; color: rgb(var(--ink-2)); text-decoration: none; white-space: nowrap; transition: color .2s; }
+.ar-tabs a:hover { color: rgb(var(--ink)); }
+.ar-tabs a .pill { position: absolute; inset: 0; border-radius: 999px; background: rgb(var(--fill)); box-shadow: 0 6px 16px -8px rgb(var(--fill) / .45); }
+.ar-tabs a .lbl { position: relative; }
+.ar-tabs a.on { color: #fff; }
+.ar-tabs a:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+
+/* ---------- layout: slim rail + stage on the plain canvas ---------- */
+.ar-shell { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 20px; padding: 18px 24px 40px 16px; max-width: 1680px; margin: 0 auto; align-items: start; }
+.ar-shell-plain { grid-template-columns: minmax(0, 1fr); }
+.ar-rail { position: sticky; top: 96px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; border-radius: 20px;
+  background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); box-shadow: var(--ar-shadow); }
+.ar-back, .ar-ico { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: rgb(var(--ink-2)); text-decoration: none; transition: background .2s, color .2s, translate .2s; }
+.ar-back { background: rgb(var(--hero)); color: #fff; }
+.ar-back:hover { translate: -2px 0; }
+.ar-ico:hover { background: rgb(var(--hover)); color: rgb(var(--ink)); }
+.ar-ico.on { background: rgb(var(--c) / .14); color: rgb(var(--brand-600)); }
+.ar-back:focus-visible, .ar-ico:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+.ar-badge { display: grid; place-items: center; width: 42px; height: 42px; margin-top: 4px; border-radius: 13px; color: #fff;
+  background: linear-gradient(150deg, rgb(var(--c2)), rgb(var(--c)) 45%, rgb(var(--c3))); box-shadow: 0 10px 22px -10px rgb(var(--c) / .9), inset 0 1px 0 rgb(255 255 255 / .35); }
+.ar-badge svg { width: 19px; height: 19px; }
+.ar-rail-sep { width: 22px; height: 1px; margin: 6px 0; background: rgb(var(--line)); }
+
+.ar-stage { position: relative; min-width: 0; }
+.ar-title { margin: 2px 0 10px; }
+.ar-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: rgb(var(--brand-600)); }
+.ar-kicker .dot { width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 0 3px rgb(var(--c) / .2); }
+.ar-legacy { position: relative; z-index: 2; margin: 12px 16px 0; padding: 8px 16px; border-radius: 12px; font-size: 13px; color: #7a4600; background: #fff4d9; border: 1px solid #f0cf85; }
+
+/* ---------- the existing pages, restyled: clean cards, quiet type ---------- */
+.ar-stage [data-testid="page-header"] h1 { color: rgb(var(--ink)); font-weight: 650; letter-spacing: -0.025em; text-shadow: none; }
+.ar-stage [data-testid="page-header"] p { color: rgb(var(--ink-3)); text-shadow: none; }
+.ar-stage [data-testid="page-header"] a { color: rgb(var(--brand-600)); text-decoration: underline; text-underline-offset: 2px; }
+.ar-stage [data-testid="page-header"] span[style*="linear-gradient"] { background: linear-gradient(150deg, rgb(var(--c2)), rgb(var(--c)) 45%, rgb(var(--c3))) !important; }
+.ar-stage .on-dark { color-scheme: inherit; }
+.ar-stage .on-dark h1 { color: rgb(var(--ink)) !important; }
+.ar-stage .on-dark p { color: rgb(var(--ink-3)) !important; }
+/* headers written for the old dark canvas (.on-dark) inherit the workspace tokens in both themes */
+html .ar-root .on-dark, html[data-palette] .ar-root .on-dark { --bg: inherit; --surface: inherit; --raised: inherit; --sunken: inherit; --zebra: inherit; --hover: inherit; --line: inherit; --line-strong: inherit;
+  --ink: inherit; --ink-2: inherit; --ink-3: inherit; --brand-50: inherit; --brand-100: inherit; --brand-400: inherit; --brand-500: inherit; --brand-600: inherit; --brand-700: inherit; }
+
+.ar-root .ar-stage .card, .ar-root .ar-stage .so-panel { background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); border-radius: 20px; box-shadow: var(--ar-shadow);
+  backdrop-filter: none; -webkit-backdrop-filter: none; transition: translate .35s cubic-bezier(.2, 0, 0, 1), box-shadow .35s cubic-bezier(.2, 0, 0, 1), border-color .2s; }
+@media (hover: hover) { .ar-stage .card:hover, .ar-stage .so-panel:hover { translate: 0 -3px; box-shadow: var(--ar-shadow-hover); } }
+.ar-stage table thead th { color: rgb(var(--ink-3)); font-weight: 560; }
+.ar-stage tbody tr { transition: background-color .15s; }
+.ar-stage tbody tr:hover { background: rgb(var(--c) / .06); }
+.ar-stage a.link, .ar-stage .link { color: rgb(var(--brand-600)); }
+
+/* primary actions are iris pills with white text (both themes) */
+.ar-root [data-variant="primary"] { background: rgb(var(--fill)) !important; color: #fff !important; border-radius: 999px; box-shadow: 0 8px 18px -10px rgb(var(--fill) / .5) !important; }
+.ar-root [data-variant="primary"]:hover { filter: none; background: rgb(var(--fill-hover)) !important; box-shadow: 0 12px 24px -12px rgb(var(--fill) / .55) !important; }
+.ar-root [data-variant="secondary"] { border-radius: 999px; }
+
+/* ---------- Status hero: the workspace's colour as the one saturated card ---------- */
+.ar-stage section[data-testid="cc-summary"] { margin: 0 !important; border-radius: 24px; overflow: hidden; box-shadow: 0 28px 60px -30px rgb(var(--c3) / .75), inset 0 1px 0 rgb(255 255 255 / .25);
+  /* text sits on the deep shade (white >= 4.5:1); the brighter colour blooms toward the far corner, like the reference card */
+  background: radial-gradient(42% 62% at 100% 100%, rgb(var(--c) / .9), transparent 78%), radial-gradient(34% 44% at 100% 0%, rgb(var(--c2) / .38), transparent 72%), linear-gradient(120deg, color-mix(in srgb, rgb(var(--c3)) 86%, #000) 0%, color-mix(in srgb, rgb(var(--c3)) 92%, #000) 100%); }
+.ar-stage section[data-testid="cc-summary"] .font-mono { color: rgb(255 255 255 / .9) !important; }
+.ar-stage section[data-testid="cc-summary"] [data-testid="hero"] { min-height: 0; padding-top: 30px; padding-bottom: 28px; }
+.ar-stage section[data-testid="cc-summary"] [data-testid="hero"] > div[aria-hidden]:first-child { display: none; }
+.ar-stage section[data-testid="cc-summary"] [data-testid="hero"] > .relative.z-10 { max-width: none; padding-left: 30px; padding-right: 30px; }
+.ar-stage section[data-testid="cc-summary"] dd.text-\[\#ff8a98\] { color: #fff; }
+.ar-stage section[data-testid="cc-summary"] dd.text-\[\#ff8a98\]::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; vertical-align: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgb(255 255 255 / .3); }
+.ar-stage section[data-testid="cc-summary"] :is(.text-white\/60, .text-white\/70, .text-white\/80) { color: #fff; }
+.ar-stage section[data-testid="cc-summary"] span[title^="Synthetic demo data"] { color: #fff; background: rgb(30 32 48 / .22); box-shadow: none; --tw-ring-color: rgb(255 255 255 / .35); }
+.ar-stage section[data-testid="cc-summary"] [data-variant="primary"] { background: #fff !important; color: #0b3d52 !important; }
+
+/* ---------- motion: content sharpens into place; leaving blurs out quickly ---------- */
+.ar-page { animation: ar-fade .3s ease-out both; }
+@keyframes ar-fade { from { opacity: 0; } to { opacity: 1; } }
+.ar-page > * > * { animation: ar-rise .6s cubic-bezier(.2, 0, 0, 1) backwards; }   /* backwards: nothing left behind to trap dialogs */
+.ar-page > * > *:nth-child(2) { animation-delay: 60ms; } .ar-page > * > *:nth-child(3) { animation-delay: 120ms; }
+.ar-page > * > *:nth-child(4) { animation-delay: 180ms; } .ar-page > * > *:nth-child(5) { animation-delay: 240ms; } .ar-page > * > *:nth-child(n+6) { animation-delay: 300ms; }
+@keyframes ar-rise { from { opacity: 0; filter: blur(10px); translate: 0 16px; } to { opacity: 1; filter: none; translate: 0 0; } }
+.ar-stage.ar-leave .ar-page { animation: ar-out .25s cubic-bezier(.3, 0, 1, 1) both; }
+@keyframes ar-out { to { opacity: 0; filter: blur(6px); translate: 0 -8px; } }
+.ar-root .animate-shimmer { animation-duration: 1.4s; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) { .ar-crumb > a, .ar-crumb .sl { display: none; } }
+@media (max-width: 1024px) {
+  .ar-shell { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 32px; gap: 12px; }
+  .ar-rail { position: static; flex-direction: row; justify-content: flex-start; padding: 6px; border-radius: 16px; overflow-x: auto; }
+  .ar-rail-sep { width: 1px; height: 22px; margin: 0 4px; }
+  .ar-crumb { display: none; }
+}
+@media (max-width: 760px) {
+  .ar-tabs { order: 5; flex-basis: 100%; justify-content: flex-start; }
+  .ar-stage section[data-testid="cc-summary"] { border-radius: 20px; }
+  .ar-stage section[data-testid="cc-summary"] [data-testid="hero"] > .relative.z-10 { padding-left: 18px; padding-right: 18px; }
+}
+html[data-motion='off'] .ar-page, html[data-motion='off'] .ar-page > * > *, html[data-motion='off'] .ar-stage.ar-leave .ar-page { animation: none; }
+html[data-motion='off'] .ar-stage .card:hover, html[data-motion='off'] .ar-stage .so-panel:hover { translate: none; }
+.ar-stage section[data-testid="cc-summary"] [data-testid="hero"] > .absolute.right-3 { display: none; }   /* decorative edge word: not inside pages */
+
+/* phone: one compact header row (brand + controls), tabs on their own scrolling row */
+@media (max-width: 760px) {
+  .ws-top .ws-brand i { display: none; } .ws-top .ws-brand b { font-size: 16px; } .ws-top .ws-brand svg { width: 26px; height: 26px; }
+  .ws-top { flex-wrap: wrap; row-gap: 8px; } .ws-top .ws-right { gap: 6px; margin-left: auto; }
+  .ws-top .sp-thm { width: 50px; height: 28px; } .ws-top .sp-thm .knob { width: 22px; height: 22px; } .ws-top .sp-thm .knob[data-dark="true"] { transform: translateX(22px); }
+  .ws-top .sp-snd, .ws-top .ws-user .uface { width: 30px; height: 30px; }
+  .ar-back, .ar-ico, .ar-badge { width: 38px; height: 38px; border-radius: 12px; }
+}
+
+/* the hero stays compact (like the reference card): capped width, quieter decoration */
+.ar-stage section[data-testid="cc-summary"] { max-width: 820px; }
+.ar-stage section[data-testid="cc-summary"] :is(.text-white\/55, .text-white\/80, .text-white\/85, .text-white\/90) { color: #fff; }
+
+/* readable text floor inside workspaces: nothing below 12px, small text at full contrast tokens */
+.ar-stage :is(.text-\[9px\], .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\], .text-xs) { font-size: 12px !important; line-height: 1.45; }
+.ar-stage :is(.text-\[9px\], .text-\[10px\], .text-\[10\.5px\], .text-\[11px\]).text-ink-3 { color: rgb(var(--ink-2)); }
+
+/* ---------- charts: smooth, softly glowing, in the workspace colour ---------- */
+.ar-stage .recharts-cartesian-grid line, .ar-stage .chart-grid line { stroke: rgb(var(--line)); stroke-dasharray: 2 7; }
+.ar-stage .recharts-cartesian-axis-tick-value { fill: rgb(var(--ink-3)); font-size: 12px; }
+.ar-stage .recharts-cartesian-axis-line, .ar-stage .recharts-cartesian-axis-tick-line { stroke: rgb(var(--line)); }
+.ar-stage .recharts-line-curve, .ar-stage .recharts-area-curve { stroke-linecap: round; stroke-linejoin: round; }
+.ar-stage .chart-main .recharts-line-curve, .ar-stage .chart-main .recharts-area-curve, .ar-stage .chart-main.recharts-line-curve {
+  stroke: rgb(var(--brand-500)); filter: drop-shadow(0 6px 10px rgb(var(--c) / .45)) drop-shadow(0 0 2px rgb(var(--c) / .35)); }
+.dark .ar-stage .chart-main .recharts-line-curve, .dark .ar-stage .chart-main .recharts-area-curve { filter: drop-shadow(0 0 8px rgb(var(--c) / .7)) drop-shadow(0 0 2px rgb(var(--c2) / .6)); }
+.ar-stage .chart-prior .recharts-line-curve, .ar-stage .chart-prior.recharts-line-curve { stroke: rgb(var(--ink-3)); stroke-opacity: .8; }
+.ar-stage .chart-expected .recharts-line-curve { stroke: rgb(var(--ink-3)); stroke-opacity: .75; }
+.ar-stage .chart-stat .recharts-line-curve { stroke: rgb(var(--c2)); }
+.ar-stage .chart-band path, .ar-stage .chart-band .recharts-area-area { fill: rgb(var(--c)); fill-opacity: .09; }
+.ar-stage .recharts-active-dot circle, .ar-stage .chart-dot { fill: rgb(var(--surface)); stroke: rgb(var(--brand-500)); filter: drop-shadow(0 0 6px rgb(var(--c) / .7)); }
+.ar-stage .chart-anomaly, .ar-stage .recharts-dot[fill="#ff5c6c"] { filter: drop-shadow(0 0 6px rgb(255 92 108 / .7)); }
+.ar-stage .recharts-bar-rectangle path { filter: drop-shadow(0 6px 10px rgb(var(--c) / .22)); transition: filter .25s, opacity .25s; }
+.ar-stage .recharts-bar-rectangle:hover path { filter: drop-shadow(0 8px 14px rgb(var(--c) / .4)) brightness(1.06); }
+.ar-stage .recharts-tooltip-cursor { fill: rgb(var(--c) / .07); }
+.ar-stage .chart-brush > rect, .ar-stage .recharts-brush > rect { fill: rgb(var(--sunken)); stroke: rgb(var(--line)); rx: 8; }
+.ar-stage .recharts-brush-slide { fill: rgb(var(--c)); fill-opacity: .16; }
+.ar-stage .recharts-brush-traveller rect { fill: rgb(var(--brand-500)); stroke: none; rx: 3; }
+.ar-stage .recharts-brush-texts text { fill: rgb(var(--ink-3)); font-size: 11.5px; }
+.ar-stage .recharts-default-tooltip { border-radius: 14px !important; border: 1px solid rgb(var(--line)) !important; background: rgb(var(--surface) / .94) !important; color: rgb(var(--ink)) !important;
+  box-shadow: 0 18px 40px -18px rgb(30 32 48 / .45); backdrop-filter: blur(12px); }
+.ar-stage .recharts-legend-item-text { color: rgb(var(--ink-2)) !important; font-size: 12.5px; }
+html[data-motion='off'] .ar-stage .recharts-bar-rectangle path { transition: none; }
+
+/* tabs: many long section names fit by scrolling; edges fade so it reads as scrollable; crumb yields space first */
+.ar-tabs a { padding: 7px 12px; }
+.ar-tabs ul { scroll-behavior: smooth; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
+@media (max-width: 1600px) { .ar-crumb > a, .ar-crumb .sl { display: none; } }
+@media (max-width: 1360px) { .ws-top .ws-user .who { display: none; } }
+
+/* ---------- bars like the reference: neutral ink bars, the area colour where it matters ---------- */
+.ar-root { --bar-base: 30 30 34; --bar-hi: var(--c); }
+.dark .ar-root { --bar-base: 232 232 236; --bar-hi: var(--cl); }
+.dark .ar-stage .recharts-bar-rectangle path { filter: drop-shadow(0 0 8px rgb(var(--c) / .28)); }
+
+/* ---------- every page opens with a compact hero card in its workspace's colours (like the Status hero) ---------- */
+.ar-root .ar-stage [data-testid="page-header"] { position: relative; overflow: hidden; max-width: 980px; padding: 24px 28px; margin-bottom: 22px; border-radius: 24px; color: #fff;
+  background: radial-gradient(42% 70% at 100% 100%, rgb(var(--c) / .85), transparent 78%), radial-gradient(34% 50% at 100% 0%, rgb(var(--c2) / .34), transparent 72%),
+    linear-gradient(120deg, color-mix(in srgb, rgb(var(--c3)) 86%, #000) 0%, color-mix(in srgb, rgb(var(--c3)) 92%, #000) 100%);
+  box-shadow: 0 24px 50px -28px rgb(var(--c3) / .8), inset 0 1px 0 rgb(255 255 255 / .22); }
+.ar-root .ar-stage [data-testid="page-header"] h1 { color: #fff !important; text-shadow: none; }
+.ar-root .ar-stage [data-testid="page-header"] :is(p, .text-ink-2, .text-ink-3) { color: rgb(255 255 255 / .92) !important; }
+.ar-root .ar-stage [data-testid="page-header"] a { color: #fff; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .55); text-underline-offset: 3px; }
+.ar-root .ar-stage [data-testid="page-header"] span[style*="linear-gradient"] { background: rgb(255 255 255 / .16) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3) !important; }
+.ar-root .ar-stage [data-testid="page-header"] .font-mono { color: rgb(255 255 255 / .9) !important; }
+.ar-root .ar-stage [data-testid="page-header"] span[title^="Synthetic demo data"] { color: #fff; background: rgb(30 32 48 / .22); --tw-ring-color: rgb(255 255 255 / .35); }
+.ar-root .ar-stage [data-testid="page-header"] [data-variant="primary"] { background: #fff !important; color: #0b3d52 !important; }
+.ar-root .ar-stage [data-testid="page-header"] [data-variant="primary"]:disabled { color: #3d5a68 !important; opacity: 1; background: rgb(255 255 255 / .85) !important; }
+.ar-root .ar-stage [data-testid="page-header"] :is([data-variant="secondary"], [data-variant="ghost"]) { background: rgb(255 255 255 / .14) !important; color: #fff !important; border-color: rgb(255 255 255 / .3) !important; }
+.ar-root .ar-stage [data-testid="page-header"] :is([data-variant="secondary"], [data-variant="ghost"]):hover { background: rgb(255 255 255 / .22) !important; }
+.ar-root .ar-stage [data-testid="page-header"] :focus-visible { outline-color: #fff; }
+@media (max-width: 760px) { .ar-root .ar-stage [data-testid="page-header"] { padding: 18px 18px; border-radius: 20px; } }
+
+/* ---------- v1.7b: heroes span the content width, so they line up with the tables and panels below ---------- */
+.ar-root .ar-stage [data-testid="page-header"], .ar-stage section[data-testid="cc-summary"] { max-width: none; }
+
+/* ---------- the workspace colour carried through the page at low strength (never plain white or black) ---------- */
+.ar-root { background: color-mix(in srgb, rgb(var(--bg)) 95%, rgb(var(--c))); }
+.dark .ar-root { background: color-mix(in srgb, rgb(var(--bg)) 93%, rgb(var(--c))); }
+.ar-root .ar-stage .card, .ar-root .ar-stage .so-panel {
+  background: radial-gradient(120% 70% at 0% 0%, rgb(var(--c) / .07), transparent 55%), linear-gradient(180deg, rgb(var(--c) / .025), transparent 40%), rgb(var(--surface));
+  border-color: color-mix(in srgb, rgb(var(--line)) 82%, rgb(var(--c))); }
+.dark .ar-root .ar-stage .card, .dark .ar-root .ar-stage .so-panel {
+  background: radial-gradient(120% 70% at 0% 0%, rgb(var(--c) / .12), transparent 55%), linear-gradient(180deg, rgb(var(--c) / .04), transparent 40%), rgb(var(--surface));
+  border-color: color-mix(in srgb, rgb(var(--line)) 78%, rgb(var(--c))); }
+.ar-root .ar-stage table thead tr, .ar-root .ar-stage table thead th { background-color: rgb(var(--c) / .06); }
+.dark .ar-root .ar-stage table thead tr, .dark .ar-root .ar-stage table thead th { background-color: rgb(var(--c) / .1); }
+.ar-root .ar-stage tbody tr:hover { background: rgb(var(--c) / .07); }
+.ar-root .ar-rail { background: color-mix(in srgb, rgb(var(--surface)) 94%, rgb(var(--c))); }
+.ar-root .ar-stage section > h2, .ar-root .ar-stage h2.text-\[20px\], .ar-root .ar-stage [data-testid="page-header"] ~ * h2 { text-decoration-color: rgb(var(--c)); }
+.ar-root .ar-stage :is(input, select, textarea, .input):focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 1px; }
+.ar-kicker { color: color-mix(in srgb, rgb(var(--brand-600)) 88%, rgb(var(--ink))); }
+.ar-stage section[data-testid="cc-summary"] [data-testid="hero"] { padding-top: 24px; padding-bottom: 26px; }
+.ar-stage section[data-testid="cc-summary"] [data-testid="hero"] > .relative.z-10 { padding-left: 28px; padding-right: 28px; transform: none !important; opacity: 1 !important; }
+
+/* ---------- v1.7c: lighter heroes, closer to the reference card and the area icon ---------- */
+.ar-root .ar-stage [data-testid="page-header"], .ar-stage section[data-testid="cc-summary"] {
+  background: radial-gradient(48% 80% at 100% 0%, rgb(var(--c2) / .55), transparent 72%), radial-gradient(40% 70% at 100% 100%, rgb(var(--c) / .9), transparent 78%),
+    linear-gradient(120deg, color-mix(in srgb, rgb(var(--c)) 42%, rgb(var(--c3))) 0%, color-mix(in srgb, rgb(var(--c)) 62%, rgb(var(--c3))) 60%, rgb(var(--c)) 100%) !important; }
+.ar-root .ar-stage [data-testid="page-header"] :is(h1, p, dt, dd, span, a), .ar-stage section[data-testid="cc-summary"] :is(h1, p, dt, dd, span, a) { text-shadow: 0 1px 2px rgb(30 32 48 / .22); }
+.ar-root .ar-stage [data-testid="page-header"] p, .ar-stage section[data-testid="cc-summary"] :is(p, dt, dd) { font-weight: 500; }
+/* a soft shade only behind the text side keeps small white text >= 4.5:1; the far side keeps the full bright colour */
+.ar-root .ar-stage [data-testid="page-header"]::before, .ar-stage section[data-testid="cc-summary"]::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgb(30 32 48 / .17) 0%, rgb(30 32 48 / .1) 38%, transparent 62%); }
+.ar-root .ar-stage [data-testid="page-header"] > *, .ar-stage section[data-testid="cc-summary"] > * { position: relative; }
+.ar-stage section[data-testid="cc-summary"] dl { padding: 14px 18px; border-radius: 18px; background: rgb(30 32 48 / .2); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); backdrop-filter: blur(6px); }
+.ar-root .ar-stage [data-testid="page-header"]::before, .ar-stage section[data-testid="cc-summary"]::before { background: linear-gradient(90deg, rgb(30 32 48 / .22) 0%, rgb(30 32 48 / .13) 40%, transparent 66%); }
+.ar-root .ar-stage [data-testid="page-header"]::before, .ar-stage section[data-testid="cc-summary"]::before { background: linear-gradient(90deg, rgb(30 32 48 / .24) 0%, rgb(30 32 48 / .18) 50%, rgb(30 32 48 / .06) 78%, transparent 92%); }
+.ar-stage section[data-testid="cc-summary"] dl { background: rgb(30 32 48 / .26); }
+
+/* ---------- Insight Agent workspace: history | chat | run flow & reports ---------- */
+.aw-grid-3 { grid-template-columns: 248px minmax(0, 1fr) 300px; }
+.aw-grid-2 { grid-template-columns: 248px minmax(0, 1fr); }
+@media (max-width: 1280px) { .aw-grid-3 { grid-template-columns: 220px minmax(0, 1fr) 270px; } }
+@media (max-width: 1100px) { .aw-grid-3, .aw-grid-2 { grid-template-columns: minmax(0, 1fr); } .aw-grid-3 [data-testid="history-rail"], .aw-grid-2 [data-testid="history-rail"] { display: none; } .aw-side { border-left: 0; border-top: 1px solid rgb(var(--line)); max-height: 360px; } }
+
+/* the person's question: the workspace's deep shade, white text (>= 7:1) */
+.ar-root .so-user-bubble { background: color-mix(in srgb, rgb(var(--c3)) 82%, #000) !important; color: #fff !important; }
+
+/* run flow: a vertical pipeline; done stages tick, the active one glows and its connector flows */
+.fl { list-style: none; margin: 0; padding: 0; position: relative; }
+.fl-node { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 0 0 18px 0; animation: fl-in .45s cubic-bezier(.2, 0, 0, 1) backwards; }
+.fl-node::before { content: ''; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; border-radius: 2px; background: rgb(var(--line)); }
+.fl-node.fl-last::before { display: none; }
+.fl-done::before { background: rgb(var(--c) / .55); }
+.fl-active::before { background: repeating-linear-gradient(180deg, rgb(var(--c)) 0 6px, transparent 6px 12px); background-size: 2px 12px; animation: fl-flow .8s linear infinite; }
+.fl-dot { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; background: rgb(var(--sunken)); border: 2px solid rgb(var(--line-strong)); transition: background .3s, border-color .3s, box-shadow .3s; }
+.fl-done .fl-dot { background: rgb(var(--c)); border-color: rgb(var(--c)); }
+.fl-active .fl-dot { background: rgb(var(--surface)); border-color: rgb(var(--c)); box-shadow: 0 0 0 4px rgb(var(--c) / .18), 0 0 14px rgb(var(--c) / .6); animation: fl-pulse 1.4s ease-in-out infinite; }
+.fl-fail .fl-dot { background: rgb(var(--bad)); border-color: rgb(var(--bad)); }
+.fl-wait { opacity: .55; }
+@keyframes fl-flow { to { background-position: 0 12px; } }
+@keyframes fl-pulse { 50% { box-shadow: 0 0 0 7px rgb(var(--c) / .08), 0 0 20px rgb(var(--c) / .75); } }
+@keyframes fl-in { from { opacity: 0; translate: 0 6px; } }
+html[data-motion='off'] .fl-node, html[data-motion='off'] .fl-active::before, html[data-motion='off'] .fl-active .fl-dot { animation: none; }
+
+/* ---------- run flow: corner chip + circuit popup (after the Data Analysis Agent's "How it works") ---------- */
+.fc-dock { position: absolute; right: 14px; top: 10px; }
+.fc-chipbtn { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; min-width: 196px; padding: 6px 14px 6px 6px; border-radius: 999px;
+  background: rgb(var(--surface) / .92); border: 1px solid rgb(var(--line)); box-shadow: 0 12px 30px -16px rgb(30 32 48 / .45); backdrop-filter: blur(10px); transition: translate .2s, box-shadow .2s; }
+.fc-chipbtn:hover { translate: 0 -1px; box-shadow: 0 16px 34px -16px rgb(var(--c) / .6); }
+.fc-chipbtn:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+.fc-ring { width: 32px; height: 32px; flex: none; rotate: -90deg; }
+.fc-ring-bg { fill: none; stroke: rgb(var(--line)); stroke-width: 3; }
+.fc-ring-fg { fill: none; stroke: rgb(var(--c)); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.2, 0, 0, 1); filter: drop-shadow(0 0 3px rgb(var(--c) / .6)); }
+.fc-chipbtn.is-live .fc-ring { animation: fc-spin 2.4s linear infinite; }
+@keyframes fc-spin { to { rotate: 270deg; } }
+.fc-pop { position: absolute; right: 0; top: 52px; width: min(468px, calc(100vw - 32px)); padding: 14px 16px 12px; border-radius: 22px; background: rgb(var(--surface) / .97); border: 1px solid rgb(var(--line));
+  box-shadow: 0 30px 70px -28px rgb(30 32 48 / .55), 0 0 0 1px rgb(var(--c) / .08); backdrop-filter: blur(16px); transform-origin: top right; animation: fc-pop .32s cubic-bezier(.2, 0, 0, 1); }
+@keyframes fc-pop { from { opacity: 0; scale: .94; translate: 0 -6px; } }
+.fc-svg { display: block; width: 100%; height: auto; overflow: visible; border-radius: 16px;
+  background: radial-gradient(circle at 1px 1px, rgb(var(--ink) / .07) 1px, transparent 1.5px) 0 0 / 14px 14px, linear-gradient(180deg, rgb(var(--c) / .05), transparent); }
+.fc-trace { fill: none; stroke: rgb(var(--line-strong)); stroke-width: 3; stroke-linecap: round; }
+.fc-fill { fill: none; stroke: rgb(var(--c)); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .7s cubic-bezier(.4, 0, .2, 1); filter: drop-shadow(0 0 4px rgb(var(--c) / .7)); }
+.fc-fill-fail { stroke: rgb(var(--bad)); filter: drop-shadow(0 0 4px rgb(var(--bad) / .6)); }
+.fc-packet { fill: #fff; stroke: rgb(var(--c)); stroke-width: 2; }
+.fc-pin { stroke: rgb(var(--line-strong)); stroke-width: 2; stroke-linecap: round; }
+.fc-body { fill: rgb(var(--sunken)); stroke: rgb(var(--line-strong)); stroke-width: 1.5; transition: fill .4s, stroke .4s; }
+.fc-num { font: 600 13px var(--font-mono, ui-monospace, monospace); fill: rgb(var(--ink-3)); }
+.fc-tick { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.fc-label { font: 600 12px 'Geist Variable', system-ui, sans-serif; fill: rgb(var(--ink)); }
+.fc-sub { font: 500 10.5px 'Geist Variable', system-ui, sans-serif; fill: rgb(var(--ink-3)); }
+.fc-done .fc-body { fill: rgb(var(--c)); stroke: rgb(var(--c)); }
+.fc-done .fc-pin { stroke: rgb(var(--c) / .7); }
+.fc-active .fc-body { fill: rgb(var(--surface)); stroke: rgb(var(--c)); stroke-width: 2.5; animation: fc-pulse 1.3s ease-in-out infinite; }
+.fc-active .fc-num { fill: rgb(var(--brand-600)); }
+.fc-fail .fc-body { fill: rgb(var(--bad)); stroke: rgb(var(--bad)); }
+.fc-wait { opacity: .5; }
+.fc-chip { animation: fc-in .4s cubic-bezier(.2, 0, 0, 1) backwards; }
+@keyframes fc-in { from { opacity: 0; scale: .7; } }
+@keyframes fc-pulse { 50% { filter: drop-shadow(0 0 8px rgb(var(--c) / .8)); } }
+html[data-motion='off'] .fc-pop, html[data-motion='off'] .fc-chip, html[data-motion='off'] .fc-active .fc-body, html[data-motion='off'] .fc-chipbtn.is-live .fc-ring { animation: none; }
+html[data-motion='off'] .fc-fill, html[data-motion='off'] .fc-ring-fg { transition: none; }
+.fc-chip { transform-box: fill-box; transform-origin: center; }
+.fc-label, .fc-sub { paint-order: stroke; stroke: rgb(var(--surface)); stroke-width: 4px; stroke-linejoin: round; }
+/* bars: the workspace's deep tone (light) / light tone (dark); anomalies and rises stay red */
+.ar-root { --bar-base: var(--c3); --bar-hi: var(--c2); }
+.dark .ar-root { --bar-base: var(--c2); --bar-hi: var(--cl); }
+
+/* ---------- v1.9: contrast in both themes (found by e2e-so/contrast-sweep.mjs) ---------- */
+/* secondary text a step darker in light mode: >= 4.5:1 on the tinted cards and table rows too */
+/* chips on the coloured hero: white text on a dark glass, so red-on-orange never happens */
+.ar-root .ar-stage [data-testid="page-header"] :is([class*="st-"].ring-1, span[class*="st-"].rounded) { color: #fff !important; background: rgb(30 32 48 / .28) !important; --tw-ring-color: rgb(255 255 255 / .38); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .32); }
+/* secondary hero buttons: a darker glass, white text */
+.ar-root .ar-stage [data-testid="page-header"] :is([data-variant="secondary"], [data-variant="ghost"]) { background: rgb(30 32 48 / .26) !important; border-color: rgb(255 255 255 / .34) !important; }
+.ar-root .ar-stage [data-testid="page-header"] :is([data-variant="secondary"], [data-variant="ghost"]):hover { background: rgb(30 32 48 / .36) !important; }
+/* segmented controls on the hero: dark track, white labels, white chosen pill with the workspace's deep text */
+.ar-root .ar-stage [data-testid="page-header"] [role="radiogroup"] { background: rgb(30 32 48 / .26); --tw-ring-color: rgb(255 255 255 / .28); }
+.ar-root .ar-stage [data-testid="page-header"] [role="radiogroup"] [role="radio"] { color: #fff !important; text-shadow: none; }
+.ar-root .ar-stage [data-testid="page-header"] [role="radiogroup"] [role="radio"] span { text-shadow: none; }
+.ar-root .ar-stage [data-testid="page-header"] [role="radiogroup"] [role="radio"][aria-checked="true"] { color: color-mix(in srgb, rgb(var(--c3)) 85%, #000) !important; }
+.ar-root .ar-stage [data-testid="page-header"] [role="radiogroup"] [role="radio"][aria-checked="true"] > span:first-child { background: #fff; }
+/* glass panels (investigation, map details) become solid surfaces in the workspace's theme */
+.ar-root .glass-card { background: rgb(var(--surface)) !important; border: 1px solid color-mix(in srgb, rgb(var(--line-strong)) 80%, rgb(var(--c))) !important;
+  box-shadow: 0 30px 70px -30px rgb(30 32 48 / .35), 0 10px 24px -14px rgb(30 32 48 / .2) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; color: rgb(var(--ink)); }
+.dark .ar-root .glass-card { box-shadow: 0 30px 70px -30px rgb(30 32 48 / .8) !important; }
+.ar-root .glass-card :is(.bg-white\/5, .bg-white\/10) { background: rgb(var(--sunken)) !important; }
+.ar-root .glass-card :is(.border-white\/10, .border-white\/15) { border-color: rgb(var(--line)) !important; }
+.ar-root .glass-card .hover\:bg-white\/10:hover { background: rgb(var(--hover)) !important; }
+/* SVG maps drawn for the dark canvas: labels follow the theme */
+.ar-root .exc-label { fill: rgb(var(--ink)); }
+.ar-root .exc-sub { fill: rgb(var(--ink-3)); }
+.ar-root .exc-col { fill: rgb(var(--ink-3)); }
+.ar-root .exc-sev-critical { fill: rgb(var(--st-crit)); } .ar-root .exc-sev-warning { fill: rgb(var(--st-warn)); }
+.ar-root .exc-sev-healthy, .ar-root .exc-sev-info { fill: rgb(var(--st-info)); }
+/* v1.9: the run flow chip sits in the toolbar, never over the conversation */
+.fc-dock { position: relative; right: auto; top: auto; }
+.fc-chipbtn { min-width: 0; gap: 8px; padding: 3px 12px 3px 3px; box-shadow: none; backdrop-filter: none; background: rgb(var(--sunken)); }
+.fc-chipbtn:hover { box-shadow: 0 8px 20px -14px rgb(var(--c) / .7); }
+.fc-chipbtn .fc-ring { width: 24px; height: 24px; }
+.fc-chipbtn .text-\[11\.5px\] { font-size: 10.5px; }
+.fc-chipbtn .text-\[12\.5px\] { font-size: 12px; max-width: 150px; }
+.fc-pop { top: calc(100% + 10px); z-index: 40; }
+/* v1.9 smoothness: entrances move and fade only (GPU-composited); no animated blur on large blocks, which re-rasterised
+   every frame while the new page was still mounting */
+.ar-page > * > * { animation: ar-rise2 .45s cubic-bezier(.2, 0, 0, 1) backwards; }
+.ar-page > * > *:nth-child(2) { animation-delay: 40ms; } .ar-page > * > *:nth-child(3) { animation-delay: 80ms; }
+.ar-page > * > *:nth-child(4) { animation-delay: 120ms; } .ar-page > * > *:nth-child(5) { animation-delay: 160ms; } .ar-page > * > *:nth-child(n+6) { animation-delay: 200ms; }
+@keyframes ar-rise2 { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+.ar-stage.ar-leave .ar-page { animation: ar-out2 .22s cubic-bezier(.3, 0, 1, 1) both; }
+@keyframes ar-out2 { to { opacity: 0; transform: translate3d(0, -6px, 0); } }
+html[data-motion='off'] .ar-page > * > *, html[data-motion='off'] .ar-stage.ar-leave .ar-page { animation: none; }
+/* hover lift on panels: transform only; the big shadow change is cross-faded on a pseudo-layer instead of repainting */
+.ar-root .ar-stage .card, .ar-root .ar-stage .so-panel { transition: transform .35s cubic-bezier(.2, 0, 0, 1), border-color .2s; }
+@media (hover: hover) { .ar-stage .card:hover, .ar-stage .so-panel:hover { translate: none; transform: translate3d(0, -2px, 0); box-shadow: var(--ar-shadow); } }
+
+/* links sitting on the bright side of a hero get a dark glass pill */
+.ar-root .ar-stage [data-testid="page-header"] a.link { display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; color: #fff !important;
+  background: rgb(30 32 48 / .28); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); text-decoration: none; }
+.ar-root .ar-stage [data-testid="page-header"] a.link:hover { background: rgb(30 32 48 / .38); }
+
+/* ---------- v1.10 motion, after the demand portal: one easing family, readable durations, layered, GPU-only ---------- */
+:root { --m-ease: cubic-bezier(.2, 0, 0, 1); --m-ease-io: cubic-bezier(.65, 0, .35, 1); --m-spring: cubic-bezier(.34, 1.4, .64, 1);
+  --m-quick: 160ms; --m-std: 300ms; --m-slow: 600ms; }
+/* entrances are run by motion.ts (GSAP): the CSS ones are off so nothing animates twice */
+.ar-page, .ar-page > * > * { animation: none !important; }
+/* going back to the cards: the page settles down and fades, unhurried */
+.ar-stage.ar-leave .ar-page { animation: ar-out3 .34s cubic-bezier(.4, 0, 1, 1) both !important; }   /* exits accelerate away, shorter than entrances */
+@keyframes ar-out3 { to { opacity: 0; transform: translate3d(0, 14px, 0) scale(.985); } }
+/* hover and press: springy transforms, quick colours (same as the reference) */
+.ar-root :is(button, a)[data-variant] { transition: transform var(--m-std) var(--m-spring), background-color var(--m-quick), color var(--m-quick), box-shadow var(--m-std) var(--m-ease), border-color var(--m-quick); }
+.ar-root :is(button, a)[data-variant]:hover { transform: none; }  /* no lift on hover: a button that moves out from under a resting pointer flips hover on and off every frame */
+.ar-root :is(button, a)[data-variant]:active { transform: translateY(0) scale(.97); transition-duration: 90ms; }
+.ar-root .ar-stage .card, .ar-root .ar-stage .so-panel { transition: transform var(--m-std) var(--m-spring), box-shadow var(--m-std) var(--m-ease), border-color var(--m-std); }
+.ar-tabs a { transition: color var(--m-std) var(--m-ease); }
+.ar-rail .ar-ico { transition: background-color var(--m-std) var(--m-ease), color var(--m-std), transform var(--m-std) var(--m-spring); }
+.ar-rail .ar-ico:hover { transform: scale(1.06); }
+
+/* ---------- v1.14 motion tokens: micro 120 / hover 180 / control 200 / popover 220 / card 260 / page 320 ---------- */
+:root {
+  --ease-out-smooth: cubic-bezier(.22, 1, .36, 1); --ease-in-out-smooth: cubic-bezier(.65, 0, .35, 1); --ease-out-soft: cubic-bezier(.16, 1, .3, 1); --ease-in-exit: cubic-bezier(.4, 0, 1, 1);
+  --t-micro: 120ms; --t-hover: 180ms; --t-control: 200ms; --t-pop: 220ms; --t-card: 260ms; --t-page: 320ms;
+  /* the earlier names point at the same scale */
+  --m-ease: var(--ease-out-smooth); --m-ease-io: var(--ease-in-out-smooth); --m-spring: var(--ease-out-smooth); --m-quick: var(--t-micro); --m-std: var(--t-hover); --m-slow: var(--t-page);
+}
+.ar-stage.ar-leave .ar-page { animation: ar-out3 .18s var(--ease-in-exit) both !important; }
+/* buttons: hover 180 ms, press 100 ms, release settles */
+.ar-root :is(button, a)[data-variant] { transition: transform var(--t-hover) var(--ease-out-smooth), background-color var(--t-hover) var(--ease-out-smooth), color var(--t-hover), box-shadow var(--t-hover) var(--ease-out-smooth), border-color var(--t-hover); }
+.ar-root :is(button, a)[data-variant]:active { transform: scale(.97); transition-duration: 100ms; }
+/* cards and panels: gentle surface response */
+.ar-root .ar-stage .card, .ar-root .ar-stage .so-panel { transition: transform var(--t-card) var(--ease-out-smooth), box-shadow var(--t-card) var(--ease-out-smooth), border-color var(--t-hover); }
+/* tables: row hover */
+.ar-root .ar-stage tbody tr { transition: background-color var(--t-micro) var(--ease-out-smooth); }
+.ar-tabs a { transition: color var(--t-control) var(--ease-out-smooth); }
+.ar-rail .ar-ico { transition: background-color var(--t-hover) var(--ease-out-smooth), color var(--t-hover), transform var(--t-hover) var(--ease-out-smooth); }
+/* inputs: focus ring eases in */
+.ar-root :is(input, select, textarea, .input) { transition: border-color var(--t-hover) var(--ease-out-smooth), box-shadow var(--t-hover) var(--ease-out-smooth), background-color var(--t-hover); }
+/* run-flow popover grows from its chip */
+.fc-pop { transform-origin: top right; animation-duration: var(--t-pop) !important; animation-timing-function: var(--ease-out-smooth) !important; }
+html[data-motion='off'] .ar-root *, html[data-motion='off'] .ws-root * { transition-duration: 1ms !important; }
+html[data-motion='off'] .ar-root :is(button, a)[data-variant]:active, html[data-motion='off'] .ws-slot .open:active { transform: none; }
+/* v1.15 scroll depth (KAGE reference): as you scroll down, the hero settles back a little. Native scroll-linked
+   animation, so it runs without script work on every scroll; skipped where unsupported and with reduced motion. */
+@supports (animation-timeline: scroll()) {
+  html[data-motion='on'] .ar-root .ar-stage .ar-page [data-testid="page-header"] { animation: hero-depth linear both !important; animation-timeline: scroll(root block) !important; animation-range: 0 280px !important; }
+@keyframes hero-depth { to { transform: translate3d(0, -18px, 0) scale(.98); opacity: .82; } }
+}
+html.motion-lite .ar-root .ar-stage .ar-page [data-testid="page-header"] { animation: none !important; }
+
+/* ---------- v1.22 one accent, flat surfaces ---------- */
+.ar-root { background: rgb(var(--bg)); }
+.dark .ar-root { background: rgb(var(--bg)); }
+.ar-root .ar-stage .card, .ar-root .ar-stage .so-panel, .dark .ar-root .ar-stage .card, .dark .ar-root .ar-stage .so-panel {
+  background: rgb(var(--surface)); border-color: rgb(var(--line)); box-shadow: var(--shadow-card); border-radius: 16px; }
+.dark .ar-root .ar-stage .card, .dark .ar-root .ar-stage .so-panel { box-shadow: none; }
+.ar-root .ar-stage table thead tr, .ar-root .ar-stage table thead th, .dark .ar-root .ar-stage table thead tr, .dark .ar-root .ar-stage table thead th { background-color: rgb(var(--raised)); }
+.ar-root .ar-stage tbody tr:hover { background: rgb(var(--hover)); }
+.ar-root .ar-rail, .ar-root .ar-rail { background: rgb(var(--surface)); }
+/* the status hero is a deep navy card, with the accent only on its figures and buttons */
+.ar-stage section[data-testid="cc-summary"] { background: rgb(var(--hero)) !important; box-shadow: var(--shadow-card) !important; border-radius: 20px; }
+.ar-stage section[data-testid="cc-summary"] [data-testid="hero"] { background: transparent !important; }
+
+/* sidebar: icon + label, filled-pill active state, dark call-to-action card at the bottom; icon-only below 1280px */
+.ar-lbl { display: none; }
+.ar-cta { display: none; }
+@media (min-width: 1280px) {
+  .ar-shell { grid-template-columns: 240px minmax(0, 1fr); }
+  .ar-rail { align-items: stretch; padding: 12px; gap: 4px; min-height: calc(100vh - 130px); }
+  .ar-back, .ar-ico { width: auto; height: 40px; display: flex; place-items: unset; align-items: center; gap: 12px; padding: 0 12px; font-size: 13.5px; font-weight: 500; }
+  .ar-lbl { display: inline; }
+  .ar-back { background: transparent; color: rgb(var(--ink-3)); font-size: 13px; }
+  .ar-badge { width: auto; height: auto; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgb(var(--brand-600)); box-shadow: none; border-radius: 14px; }
+  .ar-lbl-title { display: grid; line-height: 1.2; } .ar-lbl-title b { font-size: 14px; font-weight: 600; } .ar-lbl-title i { font-style: normal; font-size: 11px; opacity: .8; }
+  .ar-ico.on { background: rgb(var(--brand-600)); color: #fff; }
+  .ar-rail-sep { width: auto; }
+  .ar-cta { display: block; margin-top: auto; padding: 20px; border-radius: 16px; background: rgb(var(--hero)); color: #fff; }
+  .ar-cta p { font-size: 14px; font-weight: 600; margin: 0; } .ar-cta span { display: block; margin: 4px 0 12px; font-size: 12px; line-height: 1.4; color: rgb(255 255 255 / .88); }
+  .ar-cta a { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; background: #fff; color: rgb(var(--hero)); font-size: 13px; font-weight: 600; text-decoration: none; }
+}
+.ar-badge { background: rgb(var(--brand-600)); box-shadow: none; }
+/* page header: plain title on the canvas (28px), not a coloured banner; the accent stays on interactive elements */
+/* every page header is a clay tile, like the Analyst's: an inflated card with the icon, the title, the description and any badge or actions */
+html .ar-root .ar-stage [data-testid="page-header"] { background: linear-gradient(145deg, rgb(var(--surface)), rgb(var(--surface)) 55%, color-mix(in srgb, rgb(var(--surface)) 94%, rgb(var(--clay-shade)))) !important;
+  border: 2px solid rgb(var(--clay-edge) / .55); border-radius: 24px; padding: 14px 20px; margin-bottom: 16px; max-width: none;
+  box-shadow: 0 14px 28px -12px rgb(var(--clay-shadow) / .30), 0 3px 6px rgb(var(--clay-shadow) / .08), inset 3px 3px 7px rgb(var(--clay-hi) / .75), inset -4px -5px 10px rgb(var(--clay-shade) / .38) !important; }
+html.dark .ar-root .ar-stage [data-testid="page-header"] { box-shadow: 0 16px 30px -12px rgb(var(--clay-shadow) / .65), 0 3px 6px rgb(var(--clay-shadow) / .35), inset 2px 2px 6px rgb(var(--clay-hi) / .35), inset -4px -5px 10px rgb(var(--clay-shade) / .55) !important; }
+.ar-root .ar-stage [data-testid="page-header"]::before, .ar-root .ar-stage [data-testid="page-header"]::after { display: none !important; }
+.ar-root .ar-stage [data-testid="page-header"] h1 { color: rgb(var(--ink)) !important; font-size: 22px; line-height: 1.2; font-weight: 600; }
+.ar-root .ar-stage [data-testid="page-header"] :is(p, .text-ink-2, .text-ink-3) { color: rgb(var(--ink-3)) !important; font-size: 13px; }
+.ar-root .ar-stage [data-testid="page-header"] a { color: rgb(var(--brand-600)); text-decoration-color: rgb(var(--brand-600) / .4); }
+html .ar-root .ar-stage [data-testid="page-header"] span[style*="linear-gradient"] { background: linear-gradient(145deg, color-mix(in srgb, rgb(var(--fill)) 82%, #fff), rgb(var(--fill)) 60%) !important; border: 2px solid rgb(255 255 255 / .28); box-shadow: 0 8px 14px -7px rgb(var(--fill) / .6), inset 2px 2px 5px rgb(255 255 255 / .35), inset -3px -4px 8px rgb(var(--hero) / .45) !important; }
+/* pages without a rail keep the single column (the 1280px rail layout must not squeeze them) */
+@media (min-width: 1280px) { .ar-shell.ar-shell-plain { grid-template-columns: minmax(0, 1fr); } }
+/* filled pills and the area badge use a fixed deep navy so white text keeps >= 4.5:1 in both themes */
+.ar-ico.on, .ar-badge, .dark .ar-ico.on, .dark .ar-badge { background: rgb(var(--fill)) !important; color: #fff !important; }
+/* inside a workspace page the plain page header (marked on-dark for the legacy dark band) keeps the page's status colours too */
+html .ar-root .ar-stage .on-dark, html[data-palette] .ar-root .ar-stage .on-dark { --clay-shadow: inherit; --clay-hi: inherit; --clay-shade: inherit; --clay-edge: inherit; --fill: inherit; --fill-hover: inherit; --hero: inherit; --st-idle: inherit; --ember: inherit; --ok: inherit; --warn: inherit; --bad: inherit; --info: inherit; --st-ok: inherit; --st-warn: inherit; --st-crit: inherit; --st-info: inherit; --ai: inherit; --signal: inherit; --accent-2: inherit; --cyan: inherit; --teal: inherit; }
+/* the plain header: chips and links use page colours, no white-on-banner treatment, no text shadows */
+.ar-root .ar-stage [data-testid="page-header"] :is(h1, p, dt, dd, span, a) { text-shadow: none !important; }
+.ar-root .ar-stage [data-testid="page-header"] span[title^="Synthetic demo data"] { color: rgb(var(--warn)); background: rgb(var(--warn) / .1); --tw-ring-color: rgb(var(--warn) / .3); }
+.ar-root .ar-stage [data-testid="page-header"] :is([class*="st-"].ring-1, span[class*="st-"].rounded) { color: inherit !important; background: rgb(var(--sunken)) !important; box-shadow: none; --tw-ring-color: rgb(var(--line)); }
+.ar-root .ar-stage [data-testid="page-header"] a.link { color: rgb(var(--brand-600)) !important; background: transparent !important; box-shadow: none !important; }
+.ar-root .ar-stage [data-testid="page-header"] [role="radiogroup"] [role="radio"] { color: rgb(var(--ink-2)) !important; }
+.ar-root .ar-stage [data-testid="page-header"] [role="radiogroup"] [role="radio"][aria-checked="true"] { color: #fff !important; }
+.ar-root .ar-stage [data-testid="page-header"] span.font-mono { color: rgb(var(--brand-600)) !important; }
+
+/* ---------- v1.25: menus are never clipped, tooltips are readable, menus share one shape ---------- */
+/* The page header tile used to clip its own download menu (overflow hidden). Its colours are background gradients, so nothing needs clipping. */
+html .ar-root .ar-stage [data-testid="page-header"] { overflow: visible; z-index: 30; }
+html .ar-root .ar-stage section[data-testid="cc-summary"] { overflow: visible; }
+/* Chart tooltips: label and every value in the page's text colour on its own surface, in light and dark (recharts writes a black default). */
+html .recharts-default-tooltip, html .recharts-tooltip-wrapper .recharts-default-tooltip { background: rgb(var(--raised)) !important; color: rgb(var(--ink)) !important; border: 1px solid rgb(var(--line)) !important; border-radius: 16px !important;
+  box-shadow: 0 18px 38px -18px rgb(var(--clay-shadow) / .55), inset 1px 1px 0 rgb(var(--clay-hi) / .6) !important; }
+html .recharts-default-tooltip :is(.recharts-tooltip-label, .recharts-tooltip-item, .recharts-tooltip-item-name, .recharts-tooltip-item-value, .recharts-tooltip-item-separator, li, p) { color: rgb(var(--ink)) !important; }
+/* One menu shape: a floating clay panel with generous radius; items are rounded chips. */
+html [role="menu"], html [role="listbox"] { border-radius: 20px !important; border: 1px solid rgb(var(--line)) !important; background: rgb(var(--raised)) !important; padding: 6px !important;
+  box-shadow: 0 22px 44px -20px rgb(var(--clay-shadow) / .55), inset 1px 1px 0 rgb(var(--clay-hi) / .6) !important; }
+html :is([role="menuitem"], [role="menuitemradio"], [role="option"]) { border-radius: 13px !important; }
+/* The status hero's Refresh button: white label on a translucent white chip (it was white on near-white). */
+html .ar-root .ar-stage section[data-testid="cc-summary"] [data-variant="ghost"], html .ar-root .ar-stage section[data-testid="cc-summary"] [data-variant="secondary"] { background: rgb(255 255 255 / .16) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .38) !important; }
+/* The top bar (environment menu, user menu) sits above everything in the page, including the raised Jira and Claude tiles (z-40). */
+html .ws-top { z-index: 60; }
+
+/* ---------- v1.25: sections carry the palette; statuses are solid, softly glowing clay chips with readable text ---------- */
+/* Each panel takes a gentle tint from the workspace palette (brand, then teal, then the warm accent, in turn), so a page reads as coloured sections. */
+html .ar-root .ar-stage :is(.so-panel, .card) { --tint: var(--brand-500); background-image: radial-gradient(120% 95% at 0% 0%, rgb(var(--tint) / .24) 0%, rgb(var(--tint) / .08) 42%, transparent 66%); }
+html .ar-root .ar-stage :is(.so-panel, .card):nth-child(3n + 2) { --tint: var(--teal); }
+html .ar-root .ar-stage :is(.so-panel, .card):nth-child(3n + 3) { --tint: var(--ember); }
+html .ar-root .ar-stage :is(.so-panel, .card) :is(.so-panel, .card) { background-image: none; }
+/* Status chips: solid fill, white label (deep label in dark mode where the fills are lighter), a soft glow in the status colour, clay rim and shade. */
+html [data-glow] { --t: var(--st-idle); --on-t: 255 255 255; background: rgb(var(--t)) !important; color: rgb(var(--on-t)) !important; border-radius: 999px; font-weight: 700; text-shadow: none;
+  --tw-ring-color: rgb(255 255 255 / .38) !important;
+  box-shadow: 0 0 0 1px rgb(var(--t) / .55), 0 0 16px rgb(var(--t) / .5), inset 1px 1px 0 rgb(255 255 255 / .4), inset -1px -2px 3px rgb(var(--clay-shade) / .5) !important; }
+html [data-glow="ok"] { --t: var(--st-ok); } html [data-glow="warn"] { --t: var(--st-warn); } html [data-glow="crit"] { --t: var(--st-crit); }
+html [data-glow="info"] { --t: var(--st-info); } html [data-glow="idle"] { --t: var(--st-idle); } html [data-glow="brand"] { --t: var(--brand-600); }
+html.dark [data-glow], html [data-glow].on-dark { --on-t: var(--bg); }
+html [data-glow] svg { color: inherit; }
+/* The status hero's primary button: deep palette label on its white chip, in both themes. */
+html .ar-root .ar-stage section[data-testid="cc-summary"] [data-variant="primary"] { background: #fff !important; color: #0b3d52 !important; }
+
+/* ---------- v1.26: data appears smoothly and big pages stay cheap ---------- */
+/* Rows ease in (opacity and a few pixels, 240 ms, the first twelve staggered), so a table filling in reads as one gesture, not a pop. */
+@keyframes row-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html .ar-stage tbody tr { animation: row-in .24s cubic-bezier(.2, 0, 0, 1) both; }
+.ar-stage tbody tr:nth-child(2) { animation-delay: 44ms; }
+.ar-stage tbody tr:nth-child(3) { animation-delay: 66ms; }
+.ar-stage tbody tr:nth-child(4) { animation-delay: 88ms; }
+.ar-stage tbody tr:nth-child(5) { animation-delay: 110ms; }
+.ar-stage tbody tr:nth-child(6) { animation-delay: 132ms; }
+.ar-stage tbody tr:nth-child(7) { animation-delay: 154ms; }
+.ar-stage tbody tr:nth-child(8) { animation-delay: 176ms; }
+.ar-stage tbody tr:nth-child(9) { animation-delay: 198ms; }
+.ar-stage tbody tr:nth-child(10) { animation-delay: 220ms; }
+.ar-stage tbody tr:nth-child(11) { animation-delay: 242ms; }
+.ar-stage tbody tr:nth-child(12) { animation-delay: 264ms; }
+/* Only panels that opt in (class cv-auto) are skipped until they are near the screen: a global rule left blank gaps in tall pages. */
+html .ar-stage .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+/* Charts and numbers fade in once their data is there instead of snapping. */
+html .ar-stage .recharts-wrapper { animation: row-in .35s cubic-bezier(.2, 0, 0, 1) both; }
+html[data-motion='off'] .ar-stage tbody tr, html[data-motion='off'] .ar-stage .recharts-wrapper { animation: none; }
+
+/* ---------- v1.26: hover is part of the design ----------
+   Corporate motion: 140 ms, one curve. Nothing that moves the element's own box changes on hover (that made controls flicker under a resting
+   cursor), so feedback is light, shadow, colour and the small things inside: icons, arrows, accent bars. */
+@media (hover: hover) and (pointer: fine) {
+  html .ar-root { --hv: cubic-bezier(.2, 0, 0, 1); }
+  /* buttons: brighter face, deeper pool, the icon leans in; pressed state stays the clay "push" */
+  html .ar-root :is(button, a)[data-variant] { transition: background-color .14s var(--hv), box-shadow .14s var(--hv), filter .14s var(--hv), color .14s var(--hv); }
+  html .ar-root :is(button, a)[data-variant]:not(:disabled):hover { filter: brightness(1.06) saturate(1.05); }
+  html .ar-root :is(button, a)[data-variant] svg { transition: transform .16s var(--hv); }
+  html .ar-root :is(button, a)[data-variant]:not(:disabled):hover svg { transform: scale(1.12); }
+  html .ar-root :is(button, a)[data-variant]:not(:disabled):hover :is(.lucide-arrow-right, .lucide-chevron-right, .lucide-external-link) { transform: translateX(2px); }
+  html .ar-root :is(button, a)[data-variant]:not(:disabled):hover .lucide-chevron-down { transform: translateY(1px) scale(1.1); }
+  /* round and pill icon buttons in the top bar */
+  html .ws-top :is(.sp-snd, .sp-thm, .ws-user, .ws-chip) { transition: box-shadow .14s var(--hv), filter .14s var(--hv), background-color .14s var(--hv); }
+  html .ws-top :is(.sp-snd, .sp-thm, .ws-user):hover { filter: brightness(1.07); box-shadow: 0 0 0 3px rgb(var(--brand-500) / .22), 0 10px 20px -10px rgb(var(--clay-shadow) / .55), inset 1px 1px 0 rgb(var(--clay-hi) / .6); }
+  html .ws-top .sp-snd svg { transition: transform .18s var(--hv); } html .ws-top .sp-snd:hover svg { transform: scale(1.14) rotate(-6deg); }
+  /* tabs and rail items: the label darkens, a soft chip appears, the icon nudges */
+  html .ar-tabs a { transition: background-color .14s var(--hv), color .14s var(--hv); }
+  html .ar-tabs a:not(.on):hover { background: rgb(var(--brand-500) / .12); color: rgb(var(--ink)); }
+  html .ar-rail .ar-ico { transition: background-color .14s var(--hv), color .14s var(--hv), box-shadow .14s var(--hv); }
+  html .ar-rail .ar-ico:not(.on):hover { background: rgb(var(--brand-500) / .12); box-shadow: inset 3px 0 0 rgb(var(--brand-500)); }
+  html .ar-rail .ar-ico svg { transition: transform .16s var(--hv); } html .ar-rail .ar-ico:hover svg { transform: translateX(2px) scale(1.08); }
+  /* table rows: a tint and an accent bar on the left; clickable ones show it with a pointer */
+  html .ar-stage tbody tr { transition: background-color .14s var(--hv), box-shadow .14s var(--hv); }
+  html .ar-stage tbody tr:hover { background-color: rgb(var(--brand-500) / .08) !important; box-shadow: inset 3px 0 0 rgb(var(--brand-500)); }
+  html .ar-stage tbody tr:has(a):hover { cursor: pointer; }
+  html .ar-stage tbody tr a { text-underline-offset: 3px; transition: color .14s var(--hv); }
+  /* links grow an underline from the left */
+  html .ar-stage a.link, html .ar-stage .link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .2s var(--hv); text-decoration: none; }
+  html .ar-stage a.link:hover, html .ar-stage .link:hover { background-size: 100% 1.5px; }
+  /* panels that are one big target (links, buttons inside a card): the card lifts its light, not its box */
+  html .ar-stage :is(.so-panel, .card) { transition: box-shadow .2s var(--hv), border-color .2s var(--hv); }
+  html .ar-stage :is(.so-panel, .card):hover { box-shadow: 0 22px 40px -22px rgb(var(--clay-shadow) / .5), 0 0 0 1px rgb(var(--brand-500) / .18), inset 1px 1px 0 rgb(var(--clay-hi) / .55); }
+  /* chips and status pills: the glow widens */
+  html [data-glow] { transition: box-shadow .16s var(--hv), filter .16s var(--hv); }
+  html [data-glow]:hover { filter: brightness(1.08); box-shadow: 0 0 0 1px rgb(var(--t) / .6), 0 0 22px rgb(var(--t) / .7), inset 1px 1px 0 rgb(255 255 255 / .45), inset -1px -2px 3px rgb(var(--clay-shade) / .5) !important; }
+  /* inputs and selects: the rim warms before you click */
+  html .ar-root :is(input, select, textarea, .clay-input):not(:disabled):hover { box-shadow: 0 0 0 2px rgb(var(--brand-500) / .18), inset 1px 2px 4px rgb(var(--clay-shade) / .35); }
+  /* segmented controls and chips that toggle */
+  html .ar-root :is([role="radiogroup"], [role="group"]) button:not([aria-pressed="true"]):not([aria-checked="true"]):hover { background: rgb(var(--brand-500) / .12); }
+  /* menu items */
+  html :is([role="menuitem"], [role="menuitemradio"], [role="option"]) { transition: background-color .12s var(--hv), padding-left .14s var(--hv); }
+  html :is([role="menuitem"], [role="menuitemradio"], [role="option"]):hover { background: rgb(var(--brand-500) / .14); }
+  /* heatmap cells and chart marks: a ring and a brighter fill */
+  html [data-testid="pl-heatmap"] [role="cell"] { transition: filter .12s var(--hv), outline-color .12s var(--hv); outline: 2px solid transparent; outline-offset: 1px; }
+  html [data-testid="pl-heatmap"] [role="cell"]:hover { filter: brightness(1.15); outline-color: rgb(var(--ink) / .55); }
+  html .ar-stage .recharts-bar-rectangle:hover path { filter: brightness(1.12) drop-shadow(0 0 6px rgb(var(--brand-500) / .45)); }
+  /* the cards page: the pointer pulls the colour pool forward (flip and glow are in workspaces.css) */
+  html .ws-slot { cursor: pointer; }
+  /* the file and image tiles in the Analyst composer, and report chips */
+  html .ar-root :is(.clay-chip, .clay-btn, .clay-bubble):hover { filter: brightness(1.05); }
+}
+html[data-motion='off'] .ar-root * { transition-duration: .01ms !important; }
+
+/* ---------- v1.26b: pastel clay (soft multi-colour tiles, dark readable text, tinted badges, pressed tracks, chunky pill buttons) ---------- */
+/* KPI tiles: a pastel of the status colour, never a flat grey card; the text stays the deep ink so it reads on every tint. */
+html .clay-tile { --tc: var(--brand-500); position: relative; border-radius: 26px; color: rgb(var(--ink));
+  background: linear-gradient(155deg, color-mix(in srgb, rgb(var(--tc)) 22%, rgb(var(--surface))) 0%, color-mix(in srgb, rgb(var(--tc)) 10%, rgb(var(--surface))) 100%);
+  box-shadow: 0 18px 30px -18px rgb(var(--tc) / .55), 0 3px 8px rgb(var(--clay-shadow) / .08), inset 2px 3px 0 rgb(var(--clay-hi) / .75), inset -3px -4px 8px color-mix(in srgb, rgb(var(--tc)) 22%, transparent);
+  transition: box-shadow .16s cubic-bezier(.2, 0, 0, 1), filter .16s cubic-bezier(.2, 0, 0, 1); }
+html.dark .clay-tile { background: linear-gradient(155deg, color-mix(in srgb, rgb(var(--tc)) 26%, rgb(var(--surface))) 0%, color-mix(in srgb, rgb(var(--tc)) 12%, rgb(var(--surface))) 100%); box-shadow: 0 18px 30px -18px rgb(0 0 0 / .55), inset 1px 2px 0 rgb(var(--clay-hi) / .45), inset -3px -4px 8px color-mix(in srgb, rgb(var(--tc)) 28%, transparent); }
+@media (hover: hover) and (pointer: fine) { html .clay-tile:hover { filter: brightness(1.04); box-shadow: 0 22px 36px -18px rgb(var(--tc) / .7), 0 3px 8px rgb(var(--clay-shadow) / .1), inset 2px 3px 0 rgb(var(--clay-hi) / .85), inset -3px -4px 8px color-mix(in srgb, rgb(var(--tc)) 26%, transparent); } }
+/* the icon sits in a raised badge in the tile's colour */
+html .clay-badge { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; color: rgb(var(--tc));
+  background: linear-gradient(150deg, rgb(var(--surface)), color-mix(in srgb, rgb(var(--tc)) 16%, rgb(var(--surface))));
+  box-shadow: 0 8px 14px -8px rgb(var(--tc) / .6), inset 1px 2px 0 rgb(255 255 255 / .85), inset -2px -2px 5px color-mix(in srgb, rgb(var(--tc)) 24%, transparent); }
+html.dark .clay-badge { color: color-mix(in srgb, rgb(var(--tc)) 70%, white); background: linear-gradient(150deg, color-mix(in srgb, rgb(var(--tc)) 30%, rgb(var(--surface))), color-mix(in srgb, rgb(var(--tc)) 14%, rgb(var(--surface)))); box-shadow: 0 8px 14px -8px rgb(0 0 0 / .6), inset 1px 1px 0 rgb(var(--clay-hi) / .5); }
+/* progress and compliance tracks are pressed in; the fill is a raised bead */
+html .clay-track { background: rgb(var(--sunken)); box-shadow: inset 2px 3px 6px rgb(var(--clay-shadow) / .22), inset -1px -1px 3px rgb(var(--clay-hi) / .6) !important; }
+html .clay-track > div { box-shadow: inset 0 2px 0 rgb(255 255 255 / .45), 0 0 10px rgb(255 255 255 / .12); }
+/* the main call to action: a chunky pill in the palette fill with a circled icon, like the reference's "Continue" button */
+html .ar-root .clay-cta { min-height: 44px; padding: 0 8px 0 22px !important; border-radius: 999px !important; font-weight: 700; gap: 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--fill)) 88%, white), rgb(var(--fill))) !important; color: #fff !important;
+  box-shadow: 0 16px 24px -12px rgb(var(--fill) / .7), inset 0 2px 0 rgb(255 255 255 / .35), inset 0 -4px 8px rgb(0 0 0 / .14) !important; }
+html .ar-root .clay-cta .cta-dot { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: rgb(var(--fill)); box-shadow: 0 4px 8px rgb(0 0 0 / .18); transition: transform .16s cubic-bezier(.2, 0, 0, 1); }
+@media (hover: hover) and (pointer: fine) { html .ar-root .clay-cta:not(:disabled):hover .cta-dot { transform: translateX(2px) scale(1.06); } }
+/* panel headers carry a wash of the panel's colour; the selected row and segment are a soft tint with an accent bar */
+html .ar-stage .so-panel > header, html .ar-stage section.so-panel > header { background: linear-gradient(90deg, rgb(var(--tint, var(--brand-500)) / .16), transparent 70%); }
+html .ar-stage [aria-current="true"], html .ar-stage tr[aria-selected="true"] { background: rgb(var(--brand-500) / .14); box-shadow: inset 4px 0 0 rgb(var(--brand-500)); }
+
+/* Insight Agent chat: no horizontal page scroll; wide tables and code scroll inside their own box */
+[data-testid="analyst-workspace"], [data-testid="analyst-workspace"] > * { min-width: 0; }
+[data-testid="analyst-workspace"] { overflow-x: hidden; }
+[data-testid="analyst-workspace"] :is(pre, table) { max-width: 100%; }
+[data-testid="analyst-workspace"] :is(pre) { overflow-x: auto; }
+
+/* ---------- Insight Agent: answer settings in the left sidebar ---------- */
+.ar-agent-ctl { position: relative; }
+.ar-ctl-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 0; background: transparent; color: rgb(var(--ink-2)); font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.ar-ctl-btn:hover { background: rgb(var(--brand-500) / .12); color: rgb(var(--ink)); }
+.ar-ctl-btn:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+.ar-ctl-btn-lbl { display: none; }
+.ar-ctl-panel { display: none; }
+.ar-agent-ctl[data-open="true"] .ar-ctl-panel { display: grid; position: absolute; z-index: 60; left: calc(100% + 10px); top: 0; width: 272px; gap: 12px; padding: 14px; border-radius: 16px; background: rgb(var(--raised, var(--surface))); border: 1px solid rgb(var(--line)); box-shadow: 0 18px 40px -18px rgb(0 0 0 / .35); }
+.ar-ctl-h { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgb(var(--ink-3)); }
+.ar-ctl-row { display: grid; gap: 6px; }
+.ar-ctl-l { font-size: 12px; font-weight: 600; color: rgb(var(--ink-2)); }
+.ar-ctl-panel [data-testid="mode-switch"] [role="radio"], .ar-ctl-panel [role="radiogroup"] [role="radio"] { min-height: 32px; }
+@media (min-width: 1280px) {
+  .ar-ctl-btn { display: none; }
+  .ar-ctl-panel, .ar-agent-ctl[data-open] .ar-ctl-panel { display: grid; position: static; width: auto; box-shadow: none; border: 0; border-top: 1px solid rgb(var(--line)); border-radius: 0; background: transparent; padding: 12px 6px 4px; }
+  .ar-ctl-btn-lbl { display: inline; }
+}
+@media (max-width: 1024px) {
+  .ar-agent-ctl[data-open="true"] .ar-ctl-panel { left: 0; top: calc(100% + 8px); }
+  .ar-ctl-btn { width: auto; padding: 0 12px; }
+  .ar-ctl-btn-lbl { display: inline; }
+}
+
+/* Run flow panel: never taller than the window. The title and the question stay put; the steps scroll inside. */
+.fc-pop.fc-pop-fit { display: flex; flex-direction: column; overflow: hidden; padding: 0; background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.fc-pop-head { flex: none; padding: 14px 16px 10px; border-bottom: 1px solid rgb(var(--line)); background: rgb(var(--surface)); }
+.fc-pop-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 16px 12px; }
+.fc-pop-scroll:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: -2px; }

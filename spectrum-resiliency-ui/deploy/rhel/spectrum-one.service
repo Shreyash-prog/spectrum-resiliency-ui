@@ -1,0 +1,28 @@
+# /etc/systemd/system/spectrum-one.service  (or ~/.config/systemd/user/ for a no-root install: drop User=)
+[Unit]
+Description=Spectrum Resiliency One (FastAPI + UI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+LimitNOFILE=65536                 # one descriptor per open page stream and connection: a few hundred people need well over the 1024 default
+Type=simple
+User=infa
+WorkingDirectory=/export/home/infa/spectrum-one/backend
+EnvironmentFile=/export/home/infa/spectrum-one/backend/.env
+Environment=COX_EH_CONFIG_DIR=/export/home/infa/spectrum-one/config
+ExecStart=/export/home/infa/spectrum-one/.venv/bin/python -m uvicorn app.unified:app --host ${SO_HOST} --port ${SO_PORT} --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1
+ExecStartPost=/bin/bash -c 'for i in $(seq 1 60); do curl -fsS http://127.0.0.1:${SO_PORT}/api/ready && exit 0; sleep 1; done; exit 1'
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillSignal=SIGINT
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+UMask=0077
+StandardOutput=append:/export/home/infa/spectrum-one/logs/so.out
+StandardError=append:/export/home/infa/spectrum-one/logs/so.out
+
+[Install]
+WantedBy=multi-user.target

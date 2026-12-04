@@ -1,0 +1,136 @@
+import { readFileSync } from 'node:fs'
+import { expect, test } from '@playwright/test'
+import { editorText, login, tableRows, watchErrors } from './helpers'
+
+test.describe('Compare room', () => {
+  test('three configs side by side: differences, copy across, edit, save', async ({ page }) => {
+    const errors = watchErrors(page)
+    await login(page)
+    await page.goto('/configs/eh')
+    for (const i of [0, 1, 2]) await tableRows(page).nth(i).getByRole('checkbox').check()
+    await page.getByTestId('selection-bar').getByRole('button', { name: 'Compare' }).click()
+    await expect(page).toHaveURL(/\/studio\/compare/)
+    for (const i of [0, 1, 2]) await expect(page.getByTestId(`compare-col-${i}`)).toBeVisible()
+    const row = page.getByTestId('compare-row-error.table')
+    await expect(row).toContainText('differs')
+    // copy the base value of a differing key into the other two configs
+    await row.hover()
+    await row.getByRole('button', { name: /Copy error\.table to the others/ }).first().click()
+    await expect(page.getByText(/change\(s\) in 2 configs/)).toBeVisible()
+    // edit one cell directly
+    const timeout = page.getByTestId('compare-row-load.granularity')
+    if (await timeout.count()) {
+      await timeout.hover()
+      await timeout.getByRole('button', { name: /^Edit load\.granularity/ }).nth(1).click()
+      await page.getByLabel('Value').fill('hourly')
+      await page.getByRole('button', { name: 'Apply' }).click()
+    }
+    await page.getByTestId('compare-review').click()
+    await expect(page.getByRole('dialog')).toContainText('error.table')
+    await page.getByTestId('compare-save').click()
+    await expect(page.getByText(/Saved 2 configs/)).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Test run and insert gate', () => {
+  test('mock and live test runs explain every step and check', async ({ page }) => {
+    await login(page)
+    await page.goto('/configs/eh/edit?w=wf_charter_cdm_labor_inc&m=cmd_labor_eh_inc&j=biday1rpt_labor_eh_inc')
+    await page.getByTestId('open-testrun').click()
+    await page.getByTestId('testrun-start').click()
+    const report = page.getByTestId('testrun-report')
+    await expect(report).toBeVisible()
+    await expect(report).toContainText('What the job would do')
+    await expect(report).toContainText('Database checks were not run')
+    await expect(page.getByTestId('testrun-steps')).toContainText('Load CHARTER.LABOR_SNAPSHOT', { timeout: 8000 })
+    await page.getByRole('radio', { name: 'Mock + live checks' }).click()
+    await page.getByTestId('testrun-start').click()
+    await expect(report).toContainText('Source table CHARTER.LABOR_SNAPSHOT_INT exists')
+    await expect(report).toContainText('Partition key SNAPSHOT_DT is a target column')
+  })
+
+  test('a config with errors cannot be downloaded as INSERT SQL', async ({ page }) => {
+    await login(page)
+    await page.goto('/studio/sql')
+    await page.getByLabel('Find jobs').fill('labor')
+    await page.locator('table[aria-label="Jobs"] tbody tr').first().getByRole('checkbox').check()
+    await page.getByTestId('picker-confirm').click()
+    await expect(page.getByTestId('download-sql')).toBeEnabled()
+    await page.getByRole('button', { name: 'Edit' }).first().click()
+    const raw = await editorText(page, 'editor-row-json')
+    const row = JSON.parse(raw)
+    delete row.config_json.target
+    await page.getByTestId('editor-row-json').locator('.cm-content').click()
+    await page.keyboard.press('ControlOrMeta+a')
+    await page.keyboard.insertText(JSON.stringify(row))
+    await page.getByRole('button', { name: 'Apply to script' }).click()
+    await expect(page.getByTestId('insert-gate')).toBeVisible()
+    await expect(page.getByTestId('download-sql')).toBeDisabled()
+    // DELETE scripts are still allowed
+    await page.getByRole('radio', { name: 'Delete' }).click()
+    await expect(page.getByTestId('download-sql')).toBeEnabled()
+  })
+})
+
+test.describe('Pipeline builder', () => {
+  test('drafts EH + export across frameworks, draws the flow and inserts them together', async ({ page }) => {
+    const errors = watchErrors(page)
+    await login(page)
+    await page.goto('/studio/pipeline')
+    await page.getByTestId('pipeline-tables').fill('AGENT_CONTACT_TRANS_CHAT\nRESI_SUBSCR_ACTIVITY_SE')
+    await page.getByTestId('pipeline-build').click()
+    const canvas = page.getByTestId('pipeline-canvas')
+    await expect(canvas.getByTestId('pnode-eh')).toHaveCount(2)
+    await expect(canvas.getByTestId('pnode-t2s3')).toHaveCount(2)
+    await expect(canvas).toContainText('Warehouse tables')
+    await expect(canvas).toContainText('S3 destinations')
+    await expect(page.getByTestId('pipeline-insert')).toBeEnabled({ timeout: 10000 })
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('pipeline-sql').click()])
+    expect(dl.suggestedFilename()).toMatch(/pipeline_insert_4_/)
+    await page.getByTestId('pipeline-insert').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Insert 4 configs' }).click()
+    await expect(page.getByText(/Inserted 4 configs across 2 framework/)).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('AI reliability report', () => {
+  test('a structured Glean answer becomes a reasoned, coloured report', async ({ page }) => {
+    const errors = watchErrors(page)
+    await login(page)
+    await page.goto('/ai/reliability?tab=manual')
+    const schema = page.getByPlaceholder('SCHEMA').first()
+    await schema.fill('CHARTER'); await schema.press('Enter')
+    const table = page.getByPlaceholder('TABLE_NAME')
+    await table.fill('LABOR_SNAPSHOT_INT'); await table.press('Enter')
+    await page.getByTestId('discover').click()
+    await page.getByRole('button', { name: 'View prompt' }).first().click()
+    await expect(page.getByRole('dialog')).toContainText('glean-uniform')
+    await page.keyboard.press('Escape')
+    await page.getByLabel(/AI response/).fill(readFileSync(new URL('./fixtures/glean_answer.md', import.meta.url), 'utf8'))
+    await page.getByRole('button', { name: 'Read tests from response' }).click()
+    await expect(page.locator('table[aria-label="Tests"] tbody tr')).toHaveCount(5)
+    await page.getByRole('button', { name: 'Run tests and report' }).click()
+    const report = page.getByTestId('reliability-report').first()
+    await expect(report).toBeVisible({ timeout: 20000 })
+    await expect(report).toContainText('Business key is unique per snapshot')
+    await expect(report).toContainText(/confirmed|not reproduced|unverified/i)
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Help', () => {
+  test('sidebar help explains the current page and its colours', async ({ page }) => {
+    await login(page)
+    await page.goto('/dq/trending')
+    await page.getByTestId('open-help').click()
+    await expect(page.getByTestId('help-drawer')).toContainText('What the colours mean')
+    await expect(page.getByTestId('help-drawer')).toContainText('Rise in rejects')
+    await page.keyboard.press('Escape')
+    await page.goto('/studio/compare')
+    await page.locator('body').click({ position: { x: 5, y: 5 } })
+    await page.keyboard.press('?')
+    await expect(page.getByTestId('help-drawer')).toContainText('base')
+  })
+})

@@ -1,0 +1,3816 @@
+[
+ {
+  "path": "load",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Load/window definition block.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "parse_job_cfg L885",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "load.type",
+  "type": "string",
+  "default": "",
+  "enum": [
+   "A",
+   "M"
+  ],
+  "required": true,
+  "ui_tier": "required",
+  "description": "A = automated (window from control-table START_TIME, advances job pointer); M = manual range load.start..load.end. Anything else raises \"Unsupported load.type\".",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L887, run_job L3734",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "A",
+    "count": 26
+   },
+   {
+    "value": "M",
+    "count": 12
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "load.type == \"M\" iff names contain \"hist\"/\"history\"",
+    "confidence_pct": 100.0,
+    "support_rows": 38,
+    "id": "eh.M_is_hist_job"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "load.granularity",
+  "type": "string",
+  "default": "daily",
+  "enum": [
+   "daily",
+   "weekly",
+   "monthly",
+   "adhoc",
+   "intraday"
+  ],
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Window size. adhoc = always today; intraday = A-only, today in load.timezone; unknown values fall back to daily.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L888, window_end_for_start, build_m_windows",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "daily",
+    "count": 36
+   },
+   {
+    "value": "monthly",
+    "count": 2
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "load.timezone",
+  "type": "string",
+  "default": "America/New_York",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "IANA zone; passed to the stored proc and used to resolve \"today\" for intraday.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L889",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "America/New_York",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "load.start",
+  "type": "string(date YYYY-MM-DD)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when load.type=M (raises)",
+  "ui_tier": "basic",
+  "description": "Inclusive start date of the manual range. Rewritten by history automation. Ignored for A.",
+  "modes": [
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L917-921",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 27,
+  "sample_values": [
+   {
+    "value": "",
+    "count": 4
+   },
+   {
+    "value": "2026-08-11",
+    "count": 3
+   },
+   {
+    "value": "2026-04-23",
+    "count": 2
+   },
+   {
+    "value": "2026-04-09",
+    "count": 2
+   },
+   {
+    "value": "2026-03-29",
+    "count": 2
+   },
+   {
+    "value": "2026-07-01",
+    "count": 2
+   },
+   {
+    "value": "2026-10-01",
+    "count": 2
+   },
+   {
+    "value": "2026-09-08",
+    "count": 2
+   },
+   {
+    "value": "2026-04-30",
+    "count": 1
+   },
+   {
+    "value": "2026-04-03",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "load.end",
+  "type": "string(date YYYY-MM-DD)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when load.type=M (raises)",
+  "ui_tier": "basic",
+  "description": "Inclusive end date of the manual range (clamped to tomorrow midnight). Rewritten by history automation.",
+  "modes": [
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L917-921",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 28,
+  "sample_values": [
+   {
+    "value": "",
+    "count": 4
+   },
+   {
+    "value": "2026-08-11",
+    "count": 3
+   },
+   {
+    "value": "2026-04-09",
+    "count": 2
+   },
+   {
+    "value": "2026-03-29",
+    "count": 2
+   },
+   {
+    "value": "2026-07-01",
+    "count": 2
+   },
+   {
+    "value": "2026-10-12",
+    "count": 2
+   },
+   {
+    "value": "2026-09-08",
+    "count": 2
+   },
+   {
+    "value": "2026-04-30",
+    "count": 1
+   },
+   {
+    "value": "2026-04-24",
+    "count": 1
+   },
+   {
+    "value": "2026-04-03",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "load.lag_days",
+  "type": "integer",
+  "default": null,
+  "enum": null,
+  "required": "conditional: must be >0 and only allowed when load.type=A (raises)",
+  "ui_tier": "advanced",
+  "description": "A-mode: only process windows up to today-(lag_days-1); batches multiple windows.",
+  "modes": [
+   "A"
+  ],
+  "code_read": true,
+  "code_ref": "L892-898",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "load.monthly_automation",
+  "type": "string(Y/N)",
+  "default": "N",
+  "enum": [
+   "Y",
+   "N"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "M-mode history automation: walk load.start toward load.boundary one batch per run, rewriting CONFIG_JSON; flips to N at boundary. Ignored (warn) for A.",
+  "modes": [
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L901, run_job L3580",
+  "frequency": {
+   "rows": 3,
+   "pct_of_mode_rows": 7.9,
+   "mode_rows": 38
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "N",
+    "count": 2
+   },
+   {
+    "value": "Y",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "load.boundary",
+  "type": "string(date YYYY-MM-DD)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: needed when monthly_automation=Y (else warn, plain M)",
+  "ui_tier": "advanced",
+  "description": "Inclusive end date history automation walks toward.",
+  "modes": [
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L902-903",
+  "frequency": {
+   "rows": 3,
+   "pct_of_mode_rows": 7.9,
+   "mode_rows": 38
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": "2026-10-31",
+    "count": 1
+   },
+   {
+    "value": "2026-10-12",
+    "count": 1
+   },
+   {
+    "value": "2026-10-20",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "load.monthly_batch_size",
+  "type": "integer",
+  "default": 1,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Granularity periods processed per history-automation run (<1 or invalid -> 1). Alias: load.history_months.",
+  "modes": [
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L907-913",
+  "frequency": {
+   "rows": 3,
+   "pct_of_mode_rows": 7.9,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 1,
+    "count": 3
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "load.history_months",
+  "type": "integer",
+  "default": 1,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Alias of load.monthly_batch_size (used only when monthly_batch_size absent).",
+  "modes": [
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L907",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "dq_sql",
+  "type": "string(SQL)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "DQ SELECT over the source table producing ERROR_CODE per row; passed to the stored proc. Alias: DQ_SQL. Empty raises.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L922-924",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 31,
+  "sample_values": [
+   {
+    "value": "SELECT LS_DQ.*,CASE WHEN LS_DQ.ERROR_CODE IS NOT NULL THEN 'F' ELSE 'S' END AS DQ_STATUS FROM (SELECT LS.*,NULLIF(TRIM(BOTH '|' FROM ((CASE ...",
+    "count": 2
+   },
+   {
+    "value": "SELECT BA_DQ.*, CASE WHEN BA_DQ.ERROR_CODE IS NOT NULL THEN 'F' ELSE 'S' END AS DQ_STATUS FROM (SELECT BA.*, NULLIF(TRIM(BOTH '|' FROM ((CAS...",
+    "count": 2
+   },
+   {
+    "value": "SELECT PIDQ.*, CASE WHEN PIDQ.ERROR_CODE IS NOT NULL THEN 'F' ELSE 'S' END AS DQ_STATUS FROM (SELECT PI.*, NULLIF(TRIM(BOTH '|' FROM (CASE W...",
+    "count": 2
+   },
+   {
+    "value": "SELECT BOIDQ.*, CASE WHEN BOIDQ.ERROR_CODE IS NOT NULL THEN 'F' ELSE 'S' END AS DQ_STATUS FROM (SELECT A.*, NULLIF(TRIM(BOTH '|' FROM ((CASE...",
+    "count": 2
+   },
+   {
+    "value": "SELECT CPDDQ.*, CASE WHEN CPDDQ.ERROR_CODE IS NOT NULL THEN 'F' ELSE 'S' END AS DQ_STATUS FROM (SELECT A.*, NULLIF(TRIM(BOTH '|' FROM ((CASE...",
+    "count": 2
+   },
+   {
+    "value": "SELECT CRPDQ.*, CASE WHEN CRPDQ.ERROR_CODE IS NOT NULL THEN 'F' ELSE 'S' END AS DQ_STATUS FROM (SELECT A.*, NULLIF(TRIM(BOTH '|' FROM ((CASE...",
+    "count": 2
+   },
+   {
+    "value": "WITH BASE AS (SELECT DISTINCT SNAPSHOT_DT, POLL_DT, EQUIPMENT_KEY, HOUSE_KEY, HUB_CLLI_CD, NODE_NM, HOST_NM, HOST_MODEL, HOST_SOFTWARE_VERSI...",
+    "count": 2
+   },
+   {
+    "value": "SELECT PIDQ.*, CASE WHEN PIDQ.ERROR_CODE IS NOT NULL THEN 'F' ELSE 'S' END AS DQ_STATUS FROM (SELECT PI.*, NULLIF(TRIM(BOTH '|' FROM (CASE W...",
+    "count": 1
+   },
+   {
+    "value": "SELECT PIDQ.*, CASE WHEN PIDQ.ERROR_CODE IS NOT NULL THEN 'F' ELSE 'S' END AS DQ_STATUS FROM (SELECT PI.*, NULLIF(TRIM(BOTH '|' FROM (CASE W...",
+    "count": 1
+   },
+   {
+    "value": "SELECT PIDQ.*, CASE WHEN PIDQ.ERROR_CODE IS NOT NULL THEN 'F' ELSE 'S' END AS DQ_STATUS FROM (   SELECT     PI.*,      /* ========= ERROR_CO...",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "dq_sql references source.table",
+    "confidence_pct": 100.0,
+    "support_rows": 38,
+    "id": "eh.dq_sql_has_source"
+   },
+   {
+    "rule": "dq_sql references target.partition_key",
+    "confidence_pct": 100.0,
+    "support_rows": 38,
+    "id": "eh.dq_sql_has_partition_key"
+   },
+   {
+    "rule": "dq_sql produces an ERROR_CODE column (CASE WHEN ... ERROR_CODE)",
+    "confidence_pct": 100.0,
+    "support_rows": 38,
+    "id": "eh.dq_sql_error_code"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "DQ_SQL",
+  "type": "string(SQL)",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Upper-case alias of dq_sql.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L922",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "source",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Source (staging) table.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L925",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "source.schema",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Source schema (raises if empty).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "req L1030",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "CHARTER",
+    "count": 38
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "source.schema == target.schema == error.schema",
+    "confidence_pct": 100.0,
+    "support_rows": 38,
+    "id": "eh.schemas_equal"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "source.table",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Source/staging table (usually <TARGET>_INT).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "req L1031",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 27,
+  "sample_values": [
+   {
+    "value": "LABOR_SNAPSHOT_INT",
+    "count": 2
+   },
+   {
+    "value": "BUSINESS_ACCOUNT_INT",
+    "count": 2
+   },
+   {
+    "value": "DIGITAL_SELF_SERVICE_TX_IVR_INT",
+    "count": 2
+   },
+   {
+    "value": "RESI_SUBSCR_ACTIVITY_SE_INT",
+    "count": 2
+   },
+   {
+    "value": "BUSINESS_OFFERS_INT",
+    "count": 2
+   },
+   {
+    "value": "COX_PAYMENT_DATA_INT",
+    "count": 2
+   },
+   {
+    "value": "BILLER_OFFERS_INT",
+    "count": 2
+   },
+   {
+    "value": "COX_REVERSE_PAYMENT_DATA_INT",
+    "count": 2
+   },
+   {
+    "value": "CPE_TELEMETRY_INT",
+    "count": 2
+   },
+   {
+    "value": "OFFER_ELIGIBILITY_INT",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "source.table == target.table + \"_INT\"",
+    "confidence_pct": 92.1,
+    "support_rows": 38,
+    "id": "eh.source_table"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "source.system",
+  "type": "string",
+  "default": "",
+  "enum": [
+   "DEDW",
+   "DODS",
+   "TEDW",
+   "TODS",
+   "PEDW",
+   "PODS"
+  ],
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Source system code; mapped to RUN_ENVIRONMENT (DEV/UAT/PROD) for alert emails; unknown -> UNKNOWN (warn).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L1036, SRC_SYSTEM_ENV_MAP L428",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "PEDW",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "source.extra_where",
+  "type": "string(SQL predicate)",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Trusted SQL predicate the stored proc applies to purge/insert/counts (dq_sql unchanged). Alias source.additional_filter_sql.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L930",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "source.additional_filter_sql",
+  "type": "string(SQL predicate)",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Alias of source.extra_where.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L930",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "target",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Target table.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L926",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "target.schema",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Target schema (raises if empty).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "req L1032",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "CHARTER",
+    "count": 38
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "target.schema == SUBJECT_AREA column",
+    "confidence_pct": 100.0,
+    "support_rows": 38,
+    "id": "eh.schema_eq_subject"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "target.table",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Target table loaded by the stored proc.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "req L1033",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 27,
+  "sample_values": [
+   {
+    "value": "LABOR_SNAPSHOT",
+    "count": 2
+   },
+   {
+    "value": "BUSINESS_ACCOUNT",
+    "count": 2
+   },
+   {
+    "value": "DIGITAL_SELF_SERVICE_TX_IVR",
+    "count": 2
+   },
+   {
+    "value": "RESI_SUBSCRIBER_ACTIVITY_SE",
+    "count": 2
+   },
+   {
+    "value": "BUSINESS_OFFERS",
+    "count": 2
+   },
+   {
+    "value": "COX_PAYMENT_DATA",
+    "count": 2
+   },
+   {
+    "value": "BILLER_OFFERS",
+    "count": 2
+   },
+   {
+    "value": "COX_REVERSE_PAYMENT_DATA",
+    "count": 2
+   },
+   {
+    "value": "CPE_TELEMETRY",
+    "count": 2
+   },
+   {
+    "value": "OFFER_ELIGIBILITY",
+    "count": 2
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "target.partition_key",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Partition/date column of the target (passed to proc).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L1037",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": "SNAPSHOT_DT",
+    "count": 35
+   },
+   {
+    "value": "ACTIVITY_AS_OF_DT",
+    "count": 2
+   },
+   {
+    "value": "TIME_KEY",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "target.partition_key == SNAPSHOT_DT",
+    "confidence_pct": 92.1,
+    "support_rows": 38,
+    "id": "eh.partition_key_snapshot"
+   },
+   {
+    "rule": "EH target.partition_key == ORA2S3 source.watermark_column for the same table AND same load.type (A<->A, M<->M)",
+    "confidence_pct": 90.9,
+    "support_rows": 33,
+    "id": "cross.eh_partition_eq_ora_watermark"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "target.partition_mode",
+  "type": "string",
+  "default": "AUTO",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Partition handling mode passed to the stored proc (upper-cased; not validated in Python; only AUTO observed).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L1038",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "AUTO",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "target.partition_name_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Partition name template passed to proc, e.g. P_{YYYYMMDD}.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L1039",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "P_{YYYYMMDD}",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "error",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Error/reject table.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L927",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "error.schema",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Error table schema (raises if empty).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "req L1034",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "CHARTER",
+    "count": 38
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "source.schema == target.schema == error.schema",
+    "confidence_pct": 100.0,
+    "support_rows": 38,
+    "id": "eh.schemas_equal"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "error.table",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Error table receiving rejected rows (convention ERR_<target.table>).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "req L1035",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 27,
+  "sample_values": [
+   {
+    "value": "ERR_LABOR_SNAPSHOT",
+    "count": 2
+   },
+   {
+    "value": "ERR_BUSINESS_ACCOUNT",
+    "count": 2
+   },
+   {
+    "value": "ERR_DIGITAL_SELF_SERVICE_TX_IVR",
+    "count": 2
+   },
+   {
+    "value": "ERR_RESI_SUBSCRIBER_ACTIVITY_SE",
+    "count": 2
+   },
+   {
+    "value": "ERR_BUSINESS_OFFERS",
+    "count": 2
+   },
+   {
+    "value": "ERR_COX_PAYMENT_DATA",
+    "count": 2
+   },
+   {
+    "value": "ERR_BILLER_OFFERS",
+    "count": 2
+   },
+   {
+    "value": "ERR_COX_REVERSE_PAYMENT_DATA",
+    "count": 2
+   },
+   {
+    "value": "ERR_CPE_TELEMETRY",
+    "count": 2
+   },
+   {
+    "value": "ERR_OFFER_ELIGIBILITY",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "error.table == \"ERR_\" + target.table",
+    "confidence_pct": 97.4,
+    "support_rows": 38,
+    "id": "eh.error_table"
+   },
+   {
+    "rule": "error.table == \"ERR_\" + source.table minus \"_INT\" suffix",
+    "confidence_pct": 94.7,
+    "support_rows": 38,
+    "id": "eh.error_table_from_source"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "sp_load",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Stored-procedure load tuning.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L938",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "sp_load.mode",
+  "type": "string",
+  "default": "BULK",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Proc load mode (upper-cased, passed to proc; not validated in Python; only BULK observed).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L939",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "BULK",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "sp_load.chunk_size",
+  "type": "integer",
+  "default": 1000000,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Rows per chunk for proc.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L940",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 1000000,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "sp_load.parallel_level",
+  "type": "integer",
+  "default": 8,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parallel degree for proc.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L941",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 8,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "sp_load.src_alias",
+  "type": "string",
+  "default": "s",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Alias of the source table used inside dq_sql (must match dq_sql FROM alias).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L942",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "a",
+    "count": 37
+   },
+   {
+    "value": "bda",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "logging",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Logging settings.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "parse_runtime L839",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "logging.log_dir",
+  "type": "string(path)",
+  "default": "/tmp",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Directory for the job log file.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L842",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 27,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/labor",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/business_account",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/digital_self_service_tx_ivr",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/resi_subscriber_activity_se",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/business_offers",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/cox_payment_data",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/biller_offers",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/cox_reverse_payment_data",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/cpe_telemetry",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/offer_eligibility",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "EH log_dir entity == ORA2S3 file.output_dir entity for the same table",
+    "confidence_pct": 100.0,
+    "support_rows": 36,
+    "id": "cross.eh_entity_eq_ora_entity"
+   },
+   {
+    "rule": "logging.log_dir == LOGROOT + <entity from MAPPING_NM cmd_<entity>_eh...>",
+    "confidence_pct": 94.7,
+    "support_rows": 38,
+    "id": "eh.logdir_from_entity"
+   },
+   {
+    "rule": "logging.log_dir == LOGROOT + lower(target.table)",
+    "confidence_pct": 94.7,
+    "support_rows": 38,
+    "id": "eh.logdir_from_target"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "logging.log_file_prefix",
+  "type": "string",
+  "default": "dq_load",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Log file name prefix.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L843",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 21.1,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "dq_load",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "lock",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Concurrency lock settings.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L840",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "lock.lock_dir",
+  "type": "string(path)",
+  "default": "/tmp",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Directory for <wf>__<mp>__<job>.lock.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L844",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 27,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/labor",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/business_account",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/digital_self_service_tx_ivr",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/resi_subscriber_activity_se",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/business_offers",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/cox_payment_data",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/biller_offers",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/cox_reverse_payment_data",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/cpe_telemetry",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/offer_eligibility",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "lock.lock_dir == logging.log_dir",
+    "confidence_pct": 100.0,
+    "support_rows": 38,
+    "id": "eh.logdir_eq_lockdir"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "lock.stale_minutes",
+  "type": "integer",
+  "default": 180,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Lock older than this is removed and re-acquired.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L845",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "retry",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Retry policy for Oracle calls.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L841",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "retry.retry_no",
+  "type": "integer",
+  "default": 3,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Max retries.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L847",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 3,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "retry.backoff_base_seconds",
+  "type": "integer",
+  "default": 2,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Exponential backoff base.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L848",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 2,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "retry.backoff_max_seconds",
+  "type": "integer",
+  "default": 30,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Backoff cap.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L849",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 30,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "retry.retryable_oracle_errors",
+  "type": "array<integer>",
+  "default": [
+   54,
+   60,
+   4021,
+   4068,
+   3135,
+   12541,
+   12514
+  ],
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "ORA- codes considered transient. Empty -> defaults.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L851",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "<len 7>",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "newrelic",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "New Relic metrics.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L944",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "newrelic.enabled",
+  "type": "boolean|string",
+  "default": false,
+  "enum": [
+   true,
+   false,
+   "Y",
+   "N"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Post per-window metrics to New Relic (true/1/y/yes).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L945",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "dq_alert",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "DQ reject alert email (uses top-level email recipients).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L946",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "dq_alert.enabled",
+  "type": "boolean|string",
+  "default": false,
+  "enum": [
+   true,
+   false,
+   "Y",
+   "N"
+  ],
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Send DQ alert email when rejects exist.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L947",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "dq_alert.subject_prefix",
+  "type": "string",
+  "default": "DQ Alert",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Email subject prefix.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L948",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "Horizon - B1 Day1 Reporting - EH Alert",
+    "count": 37
+   },
+   {
+    "value": "Horizon - B1 Day1 Reporting - CUSTOMER_PAYMENT EH Alert",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "dq_alert.subject_prefix == \"Horizon - B1 Day1 Reporting - EH Alert\"",
+    "confidence_pct": 97.4,
+    "support_rows": 38,
+    "id": "eh.subject_prefix_default"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "dq_alert.error_code",
+  "type": "string(Y/N)",
+  "default": "Y",
+  "enum": [
+   "Y",
+   "N"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Include ERROR_CODE breakdown (anything but N = Y).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L955",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "Y",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "dq_alert.send_records",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Attach top-N rejected records. Must be an object; a scalar like \"N\" is treated as disabled.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "parse_send_records L813",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "N",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": "Present as scalar \"N\" in all configs; code requires an object, so scalar = disabled (same effect as intended N)."
+ },
+ {
+  "path": "dq_alert.send_records.enabled",
+  "type": "string(Y/N)|boolean",
+  "default": "N",
+  "enum": [
+   "Y",
+   "N",
+   true,
+   false
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Enable attachment.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L828",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "dq_alert.send_records.file_format",
+  "type": "string",
+  "default": "CSV",
+  "enum": [
+   "CSV",
+   "TXT"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Attachment format (invalid -> CSV).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L829",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "dq_alert.send_records.top_n",
+  "type": "integer",
+  "default": 5,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Rows attached / shown (<=0 -> 5).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L832",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "email",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Recipients for dq_alert email.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L957",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "email.from",
+  "type": "string(email)",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "From address; falls back to env HZN_SMTP_FROM.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L963, hzn_resolve_mail_from",
+  "frequency": {
+   "rows": 37,
+   "pct_of_mode_rows": 97.4,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "<email>",
+    "count": 37
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "email.to",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Comma/semicolon separated recipients.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L964",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": "<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>",
+    "count": 36
+   },
+   {
+    "value": "<email>",
+    "count": 1
+   },
+   {
+    "value": "<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<ema...",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "email.cc",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "CC list.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L965",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": "<email>,<email>,<email>,<email>,<email>,<email>,<email>",
+    "count": 36
+   },
+   {
+    "value": "<email>",
+    "count": 1
+   },
+   {
+    "value": "<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<ema...",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "email.bcc",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "BCC list.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L966",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "email.smtp_host",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parsed into EmailCfg but never used (SMTP comes from HZN_SMTP_* env vars).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L958",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "email.smtp_port",
+  "type": "integer",
+  "default": 587,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parsed, unused (env-driven SMTP).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L959",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "email.use_tls",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parsed, unused (env-driven SMTP).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L960",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "email.smtp_user",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parsed, unused.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L961",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "email.smtp_password",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parsed, unused.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L962",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Fail/warn the job when rejects exceed a threshold.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L969",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": [
+   true,
+   false
+  ],
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Enable. QUIRK: tested with `str(v).lower() in (\"true\")` (substring of \"true\"): true/\"true\" enable, \"Y\" does NOT, \"\" DOES.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L970",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.mode",
+  "type": "string",
+  "default": "ANY",
+  "enum": [
+   "ANY",
+   "COUNT",
+   "PERCENT"
+  ],
+  "required": "conditional: validated when enabled (raises on invalid)",
+  "ui_tier": "basic",
+  "description": "ANY = any reject; COUNT = rejects > threshold; PERCENT = reject% > threshold.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L971-974",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "PERCENT",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.threshold",
+  "type": "number",
+  "default": 0.0,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Threshold for COUNT/PERCENT.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L975-976",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 10,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.action",
+  "type": "string",
+  "default": "WARN",
+  "enum": [
+   "WARN",
+   "FAIL"
+  ],
+  "required": "conditional: validated when enabled (case-insensitive)",
+  "ui_tier": "basic",
+  "description": "FAIL raises after metadata RUN_ID update; WARN only alerts.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L977-980",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "fail",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Threshold-alert email (own recipients; does NOT inherit top-level email).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L982",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": [
+   true,
+   false
+  ],
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Send threshold alert. Same substring quirk as abort_on_error.enabled.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L983",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.subject",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Custom subject.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L984",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "Horizon - B1 Day1 Reporting - Threshold Alert",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.error_code",
+  "type": "string(Y/N)",
+  "default": "Y",
+  "enum": [
+   "Y",
+   "N"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Include error-code breakdown.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L987",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "Y",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.from",
+  "type": "string(email)",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "From address (env fallback).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L998",
+  "frequency": {
+   "rows": 37,
+   "pct_of_mode_rows": 97.4,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "<email>",
+    "count": 37
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "abort_on_error.email recipients/from identical to top-level email block",
+    "confidence_pct": 97.4,
+    "support_rows": 38,
+    "id": "eh.abort_email_eq_email"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.to",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Recipients.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L999",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": "<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>",
+    "count": 36
+   },
+   {
+    "value": "<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>",
+    "count": 1
+   },
+   {
+    "value": "<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<ema...",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "abort_on_error.email recipients/from identical to top-level email block",
+    "confidence_pct": 97.4,
+    "support_rows": 38,
+    "id": "eh.abort_email_eq_email"
+   },
+   {
+    "rule": "abort_on_error.email.to == email.to",
+    "confidence_pct": 97.4,
+    "support_rows": 38,
+    "id": "eh.abort_email_to_eq_email_to"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.cc",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "CC.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L1000",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": "<email>,<email>,<email>,<email>,<email>,<email>,<email>",
+    "count": 36
+   },
+   {
+    "value": "<email>,<email>,<email>, <email>, <email>, <email>, <email>, <email>, <email>, <email>, <email>, <email>, <email>, <email>, <email>, <email>...",
+    "count": 1
+   },
+   {
+    "value": "<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<email>,<ema...",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "abort_on_error.email recipients/from identical to top-level email block",
+    "confidence_pct": 97.4,
+    "support_rows": 38,
+    "id": "eh.abort_email_eq_email"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.bcc",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "BCC.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L1001",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "",
+    "count": 38
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "abort_on_error.email recipients/from identical to top-level email block",
+    "confidence_pct": 97.4,
+    "support_rows": 38,
+    "id": "eh.abort_email_eq_email"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.send_records",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Attach top-N rejects {enabled, file_format, top_n}.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L988",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.send_records.enabled",
+  "type": "string(Y/N)|boolean",
+  "default": "N",
+  "enum": [
+   "Y",
+   "N",
+   true,
+   false
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Enable attachment.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L828",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.send_records.file_format",
+  "type": "string",
+  "default": "CSV",
+  "enum": [
+   "CSV",
+   "TXT"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Attachment format.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L829",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.send_records.top_n",
+  "type": "integer",
+  "default": 5,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Rows attached.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L832",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.smtp_host",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parsed, unused.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L993",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.smtp_port",
+  "type": "integer",
+  "default": 587,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parsed, unused.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L994",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.use_tls",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parsed, unused.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L995",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.smtp_user",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parsed, unused.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L996",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "abort_on_error.email.smtp_password",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parsed, unused.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L997",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Row-volume variance check vs prior runs (audit table). Absent/malformed -> disabled.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "parse_volume_check_cfg L2604",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.enabled",
+  "type": "boolean|string",
+  "default": false,
+  "enum": [
+   true,
+   false,
+   "Y",
+   "N"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Enable (true/y/yes/1).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2612",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.mode",
+  "type": "string",
+  "default": "PERCENT",
+  "enum": [
+   "PERCENT",
+   "COUNT"
+  ],
+  "required": "conditional: validated when enabled",
+  "ui_tier": "advanced",
+  "description": "Threshold unit.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2615",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.direction",
+  "type": "string",
+  "default": "BOTH",
+  "enum": [
+   "INCREASE",
+   "DECREASE",
+   "BOTH"
+  ],
+  "required": "conditional: validated when enabled",
+  "ui_tier": "advanced",
+  "description": "Which deviation breaches.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2619",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.baseline",
+  "type": "string",
+  "default": "LAST_RUN",
+  "enum": [
+   "LAST_RUN",
+   "AVG_LAST_N"
+  ],
+  "required": "conditional: validated when enabled",
+  "ui_tier": "advanced",
+  "description": "Baseline computation.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2624",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.baseline_runs",
+  "type": "integer",
+  "default": 5,
+  "enum": null,
+  "required": "conditional: >0 when enabled",
+  "ui_tier": "advanced",
+  "description": "N for AVG_LAST_N.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2668",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.min_baseline_count",
+  "type": "integer",
+  "default": 0,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Skip check when baseline below this.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2699",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.threshold",
+  "type": "number",
+  "default": 0.0,
+  "enum": null,
+  "required": "conditional: >0 required unless direction=BOTH with both upward/downward given",
+  "ui_tier": "advanced",
+  "description": "Legacy single tolerance (% or rows).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2650",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.upward_threshold",
+  "type": "number",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "BOTH only: increase-side tolerance (falls back to threshold).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2639",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.downward_threshold",
+  "type": "number",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "BOTH only: decrease-side tolerance.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2640",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.on_breach",
+  "type": "string",
+  "default": "CONTINUE",
+  "enum": [
+   "ABORT",
+   "CONTINUE"
+  ],
+  "required": "conditional: validated when enabled",
+  "ui_tier": "advanced",
+  "description": "ABORT fails the job on breach.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2629",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.email",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Volume alert email {enabled, subject, from, to, cc, bcc, smtp_*}.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2672",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.email.enabled",
+  "type": "boolean|string",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Send volume alert.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2673",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.email.subject",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Subject.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2674",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.email.from",
+  "type": "string(email)",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "From.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2684",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.email.to",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "To (alert skipped if empty).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2685",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.email.cc",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "CC.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2686",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "volume_check.email.bcc",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "BCC.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L2687",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "analyze",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Post-load DBMS_STATS gathering. Rewritten by history automation (forced N while backfilling, Y at boundary).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "parse_analyze_cfg L3165",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "analyze.enabled",
+  "type": "string(Y/N)|boolean",
+  "default": "N",
+  "enum": [
+   "Y",
+   "N"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Enable stats gathering (y/yes/true/1).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3170",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "Y",
+    "count": 37
+   },
+   {
+    "value": "N",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "analyze.scope",
+  "type": "string",
+  "default": "A",
+  "enum": [
+   "A",
+   "P"
+  ],
+  "required": "conditional: validated when enabled",
+  "ui_tier": "advanced",
+  "description": "A = whole table, P = partitions.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3173",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "A",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "analyze.source",
+  "type": "string",
+  "default": "AUTO",
+  "enum": [
+   "MODIFIED",
+   "STALE",
+   "AUTO"
+  ],
+  "required": "conditional: validated when enabled",
+  "ui_tier": "advanced",
+  "description": "How partitions are picked (dictionary views).",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3176",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "AUTO",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "analyze.on_failure",
+  "type": "string",
+  "default": "IGNORE",
+  "enum": [
+   "IGNORE",
+   "WARN",
+   "FAIL"
+  ],
+  "required": "conditional: validated when enabled",
+  "ui_tier": "advanced",
+  "description": "FAIL raises before job pointer advances.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3180",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "WARN",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "analyze.since_days",
+  "type": "integer",
+  "default": null,
+  "enum": null,
+  "required": "conditional: >=0",
+  "ui_tier": "advanced",
+  "description": "MODIFIED window = TRUNC(SYSDATE-N); default job start.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3184",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "analyze.subpartitions",
+  "type": "string(Y/N)|boolean",
+  "default": "N",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Gather subpartitions.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3197",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "analyze.estimate_percent",
+  "type": "number",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "null = AUTO_SAMPLE_SIZE.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3198",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 0.1,
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "analyze.degree",
+  "type": "integer",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "null = AUTO_DEGREE.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3199",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "analyze.max_partitions",
+  "type": "integer",
+  "default": 400,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Safety ceiling.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3200",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "analyze.timeout_seconds",
+  "type": "integer",
+  "default": 3600,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Per-call timeout.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3201",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "analyze.audit",
+  "type": "string(Y/N)|boolean",
+  "default": "Y",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Write STAGE=ANALYZE audit row.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": true,
+  "code_ref": "L3202",
+  "frequency": {
+   "rows": 38,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "Y",
+    "count": 38
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "dq_alert.top_n",
+  "type": "integer",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "hidden",
+  "description": "DEAD: code reads dq_alert.send_records.top_n (object form); top-level top_n is ignored. Default 5 applies anyway.",
+  "modes": [
+   "A",
+   "M"
+  ],
+  "code_read": false,
+  "code_ref": null,
+  "frequency": {
+   "rows": 26,
+   "pct_of_mode_rows": 68.4,
+   "mode_rows": 38
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 5,
+    "count": 26
+   }
+  ],
+  "derivation": [],
+  "status": "dead_in_config",
+  "notes": null
+ }
+]

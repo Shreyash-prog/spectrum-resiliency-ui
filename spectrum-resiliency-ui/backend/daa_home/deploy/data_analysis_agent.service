@@ -1,0 +1,44 @@
+# /etc/systemd/system/data_analysis_agent.service
+# install.sh replaces SERVICE_USER / SERVICE_GROUP / SERVICE_HOME.
+
+[Unit]
+Description=Data Analysis Agent (web UI; runs Claude Code per user against Oracle through an MCP server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=SERVICE_USER
+Group=SERVICE_GROUP
+WorkingDirectory=/opt/app/Informatica/scripts/data_analysis_agent
+Environment=DAA_HOME=/opt/app/Informatica/scripts/data_analysis_agent
+Environment=DAA_CFG_FILE=/opt/app/Informatica/sql1/data_analysis_agent.cfg
+# Claude Code is installed per user at ~/.local/bin; make it visible to the service.
+Environment=HOME=SERVICE_HOME
+Environment=PATH=SERVICE_HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Uncomment if the server reaches the internet through a proxy:
+# Environment=HTTPS_PROXY=http://proxy.example:8080
+# Environment=NO_PROXY=localhost,127.0.0.1,.cox.com
+ExecStart=/opt/app/Informatica/scripts/data_analysis_agent/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2 --timeout-keep-alive 75
+Restart=on-failure
+RestartSec=5
+
+# Hardening. The service needs to write: its log dir, the data root (uploads + per-user Claude config dirs, v6.0.1:
+# /opt/app/Informatica/scripts/daa_data) and Claude Code's own state under $HOME/.claude. Everything else is read-only.
+# A ReadWritePaths entry that does not exist stops the unit from starting at all: keep it in step with settings.yaml.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/log/data_analysis_agent
+ReadWritePaths=/opt/app/Informatica/scripts/daa_data
+ReadWritePaths=SERVICE_HOME/.claude
+ReadWritePaths=SERVICE_HOME/.claude.json
+# Headless Chromium (charts/diagrams for PDF and Excel) keeps its profile in /tmp (PrivateTmp) but may touch these:
+ReadWritePaths=-SERVICE_HOME/.cache
+ReadWritePaths=-SERVICE_HOME/.config
+ReadWritePaths=-SERVICE_HOME/.pki
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

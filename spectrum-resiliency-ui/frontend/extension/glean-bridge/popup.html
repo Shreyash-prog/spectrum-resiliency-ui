@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Glean Bridge</title>
+<style>
+body{font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;width:330px;margin:0;padding:14px;color:#0f172a}
+h1{font-size:15px;margin:0 0 2px}.sub{color:#64748b;font-size:12px;margin:0 0 10px}
+dl{display:grid;grid-template-columns:90px 1fr;gap:3px 8px;margin:0 0 12px;font-size:12px}dt{color:#64748b}dd{margin:0;word-break:break-all}
+textarea{width:100%;box-sizing:border-box;height:64px;font:12px system-ui;padding:6px;border:1px solid #cbd5e1;border-radius:8px}
+button{width:100%;margin-top:8px;padding:8px;border:0;border-radius:8px;background:linear-gradient(90deg,#0b66c3,#06b6d4);color:#fff;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}#out{white-space:pre-wrap;font-size:12px;background:#f1f5f9;border-radius:8px;padding:8px;margin-top:8px;max-height:220px;overflow:auto;display:none}
+.ok{color:#059669;font-weight:600}
+</style></head>
+<body>
+<h1>Glean Bridge</h1><p class="sub">Connects the Spectrum Resiliency Studio to your Glean.</p>
+<dl><dt>Studio</dt><dd id="studio">-</dd><dt>Issued to</dt><dd id="user">-</dd><dt>Glean</dt><dd id="glean">-</dd><dt>Key</dt><dd id="fp">-</dd><dt>Version</dt><dd id="ver">-</dd><dt>Queue</dt><dd id="queue">-</dd></dl>
+<textarea id="prompt">Reply with the single word: ready</textarea>
+<button id="run">Test with Glean</button>
+<div id="out"></div>
+<script src="popup.js"></script>
+</body></html>

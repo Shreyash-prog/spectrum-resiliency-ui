@@ -1,0 +1,112 @@
+# ---------------------------------------------------------------------------
+# Data Analysis Agent - SECRETS file
+#
+# Install at:  /opt/app/Informatica/sql1/data_analysis_agent.cfg
+# Permissions: chmod 640, owned by root (or the deploying admin) with the
+#              service account's group. The app refuses to start if "other"
+#              can read this file, or any file named under source=.
+#
+# Database credentials live in three dedicated files, one per environment,
+# that contain NOTHING but database credentials:
+#     /opt/app/Informatica/sql1/daa_db_DEV.cfg
+#     /opt/app/Informatica/sql1/daa_db_UAT.cfg
+#     /opt/app/Informatica/sql1/daa_db_PROD.cfg
+# Each has an [EDW] and an [ODS] section with user / password / dsn.
+# Create them once with:  python scripts/make_db_cfg.py --from-horizon
+# (copies the values out of the Horizon variable files) or --template.
+# The targets below read them as EDW.user, EDW.password, EDW.dsn, etc.
+#
+# Adding a database or an environment = a section in the env file + a
+# [target:ENV/DB] section here + restart. Adding a schema = allowed_schemas.
+# ---------------------------------------------------------------------------
+
+[security]
+# Encrypts users' Claude tokens at rest. install.sh generates it. Losing it means every user re-pastes their token.
+token_encryption_key = REPLACE_WITH_44_CHAR_FERNET_KEY
+
+# ---------------------------------------------------------------------------
+# App tables (DAA_*): created ONCE as CHARTER on DEV EDW; used for every env.
+# ---------------------------------------------------------------------------
+[app_db]
+source = /opt/app/Informatica/sql1/daa_db_DEV.cfg
+user_key = EDW.user
+password_key = EDW.password
+dsn_key = EDW.dsn
+
+# ---------------------------------------------------------------------------
+# DEV
+# ---------------------------------------------------------------------------
+[target:DEV/EDW]
+display_name = DEV - EDW (dedw)
+source = /opt/app/Informatica/sql1/daa_db_DEV.cfg
+user_key = EDW.user
+password_key = EDW.password
+dsn_key = EDW.dsn
+# add more schemas as they are approved, comma-separated (no inline comments on value lines)
+allowed_schemas = CHARTER
+default_schema = CHARTER
+row_cap = 500
+timeout_sec = 60
+sort_order = 10
+
+[target:DEV/ODS]
+display_name = DEV - ODS (dods)
+source = /opt/app/Informatica/sql1/daa_db_DEV.cfg
+user_key = ODS.user
+password_key = ODS.password
+dsn_key = ODS.dsn
+allowed_schemas = CHARTER_HR
+default_schema = CHARTER_HR
+sort_order = 11
+
+# ---------------------------------------------------------------------------
+# UAT
+# ---------------------------------------------------------------------------
+[target:UAT/EDW]
+display_name = UAT - EDW (tedw)
+source = /opt/app/Informatica/sql1/daa_db_UAT.cfg
+user_key = EDW.user
+password_key = EDW.password
+dsn_key = EDW.dsn
+allowed_schemas = CHARTER
+default_schema = CHARTER
+sort_order = 20
+
+[target:UAT/ODS]
+display_name = UAT - ODS (tods)
+source = /opt/app/Informatica/sql1/daa_db_UAT.cfg
+user_key = ODS.user
+password_key = ODS.password
+dsn_key = ODS.dsn
+allowed_schemas = CHARTER_HR
+default_schema = CHARTER_HR
+sort_order = 21
+
+# ---------------------------------------------------------------------------
+# PROD
+# ---------------------------------------------------------------------------
+[target:PROD/EDW]
+display_name = PROD - EDW (pedw)
+source = /opt/app/Informatica/sql1/daa_db_PROD.cfg
+user_key = EDW.user
+password_key = EDW.password
+dsn_key = EDW.dsn
+allowed_schemas = CHARTER
+default_schema = CHARTER
+row_cap = 500
+timeout_sec = 60
+pool_max = 4
+sort_order = 30
+
+[target:PROD/ODS]
+display_name = PROD - ODS (pods)
+source = /opt/app/Informatica/sql1/daa_db_PROD.cfg
+user_key = ODS.user
+password_key = ODS.password
+dsn_key = ODS.dsn
+allowed_schemas = CHARTER_HR
+default_schema = CHARTER_HR
+row_cap = 500
+timeout_sec = 60
+pool_max = 4
+sort_order = 31

@@ -1,0 +1,7675 @@
+[
+ {
+  "path": "mode",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "TABLE_TO_S3",
+   "S3_TO_S3"
+  ],
+  "required": true,
+  "ui_tier": "required",
+  "description": "Selects pipeline; case-insensitive. Block table_to_s3_config or s3_to_s3_config is then required.",
+  "modes": [
+   "TABLE_TO_S3",
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "main L7875",
+  "frequency": {
+   "rows": 126,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 126
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "TABLE_TO_S3",
+    "count": 118
+   },
+   {
+    "value": "S3_TO_S3",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when mode=TABLE_TO_S3",
+  "ui_tier": "required",
+  "description": "All TABLE_TO_S3 settings.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4300",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when mode=S3_TO_S3",
+  "ui_tier": "required",
+  "description": "All S3_TO_S3 settings.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6268",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "purge",
+  "type": "object",
+  "default": {
+   "enabled": false
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Top-level (NOT under runtime, despite docstring) local file purge after run.",
+  "modes": [
+   "TABLE_TO_S3",
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4338, L7804",
+  "frequency": {
+   "rows": 126,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 126
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "purge.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Enable purge.",
+  "modes": [
+   "TABLE_TO_S3",
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3346",
+  "frequency": {
+   "rows": 126,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 126
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 126
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "purge.when",
+  "type": "string",
+  "default": "on_success",
+  "enum": [
+   "on_success",
+   "always"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "When to purge (other values = never).",
+  "modes": [
+   "TABLE_TO_S3",
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6218",
+  "frequency": {
+   "rows": 126,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 126
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "on_success",
+    "count": 126
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "purge.rules",
+  "type": "array<object>",
+  "default": [],
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Purge rules.",
+  "modes": [
+   "TABLE_TO_S3",
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3348",
+  "frequency": {
+   "rows": 126,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 126
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": "<len 5>",
+    "count": 91
+   },
+   {
+    "value": "<len 3>",
+    "count": 27
+   },
+   {
+    "value": "<len 4>",
+    "count": 8
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "purge.rules == txt family: [OUT/encrypted *.gpg,*.done ; OUT/compressed *.gz,*.done ; OUT/extract *.txt,*.done ; log_dir *.log ; LOGROOT/bi_wrapper *.log] | csv family: [OUT/compressed *.gz,*.done ; OUT/extract *.csv,*.done ; log_dir *.log] (any uniform older_than_days)",
+    "confidence_pct": 99.2,
+    "support_rows": 118,
+    "id": "ora.purge_by_family"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "purge.rules[].path",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required per rule (raises)",
+  "ui_tier": "advanced",
+  "description": "Directory walked recursively.",
+  "modes": [
+   "TABLE_TO_S3",
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3351",
+  "frequency": {
+   "rows": 126,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 126
+  },
+  "distinct_values": 184,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/bi_wrapper",
+    "count": 99
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/cox_payment_data/compressed",
+    "count": 24
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/cox_payment_data/extract",
+    "count": 24
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/cox_payment_data",
+    "count": 24
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/biller_offers/encrypted",
+    "count": 18
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/biller_offers/compressed",
+    "count": 18
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/biller_offers/extract",
+    "count": 18
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/biller_offers",
+    "count": 18
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/resi_subscriber_activity_se/encrypted",
+    "count": 8
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/resi_subscriber_activity_se/compressed",
+    "count": 8
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "log purge rule path == LOGROOT + <entity> (not the shard log_dir) ; i.e. path is log_dir with shard suffix _N stripped",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.purge_log_rule_is_entity"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "purge.rules[].include_globs",
+  "type": "array<string>",
+  "default": [
+   "*"
+  ],
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "fnmatch globs on file name.",
+  "modes": [
+   "TABLE_TO_S3",
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3352",
+  "frequency": {
+   "rows": 126,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 126
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "<len 2>",
+    "count": 335
+   },
+   {
+    "value": "<len 1>",
+    "count": 233
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "extract purge glob == \"*\" + extension of file.name_template",
+    "confidence_pct": 99.2,
+    "support_rows": 118,
+    "id": "ora.purge_extract_glob_ext"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "purge.rules[].older_than_days",
+  "type": "integer",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required per rule (raises)",
+  "ui_tier": "advanced",
+  "description": "Delete files with mtime older than N days.",
+  "modes": [
+   "TABLE_TO_S3",
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3353",
+  "frequency": {
+   "rows": 126,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 126
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": 5,
+    "count": 549
+   },
+   {
+    "value": 200,
+    "count": 10
+   },
+   {
+    "value": 14,
+    "count": 9
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "older_than_days identical across all rules of a row",
+    "confidence_pct": 100.0,
+    "support_rows": 126,
+    "id": "ora.purge_days_uniform"
+   },
+   {
+    "rule": "all purge rules older_than_days == 5",
+    "confidence_pct": 96.8,
+    "support_rows": 126,
+    "id": "ora.purge_days5"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Window definition.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4301, L6269",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Window definition.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4301, L6269",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.type",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "A",
+   "M"
+  ],
+  "required": true,
+  "ui_tier": "required",
+  "description": "M = manual start..end; anything else behaves as A (watermark from control-table START_TIME/END_TIME).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "build_windows L2608",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "M",
+    "count": 77
+   },
+   {
+    "value": "A",
+    "count": 41
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "load.type == M iff names contain hist/history",
+    "confidence_pct": 99.2,
+    "support_rows": 118,
+    "id": "ora.M_is_hist_name"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.type",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "A",
+   "M"
+  ],
+  "required": true,
+  "ui_tier": "required",
+  "description": "M = manual start..end; anything else behaves as A (watermark from control-table START_TIME/END_TIME).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "build_windows L2608",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "M",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.granularity",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "adhoc",
+   "daily",
+   "weekly",
+   "monthly",
+   "hourly",
+   "minute"
+  ],
+  "required": true,
+  "ui_tier": "required",
+  "description": "Window size (key must exist; invalid raises). Determines template tokens: weekly/monthly add {yyyymmdd_start},{yyyymmdd_end}; weekly adds {iso_year},{iso_week}.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2598, L2726",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": "daily",
+    "count": 77
+   },
+   {
+    "value": "monthly",
+    "count": 39
+   },
+   {
+    "value": "adhoc",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "granularity == monthly iff file.name_template contains \"_hist_\"",
+    "confidence_pct": 89.0,
+    "support_rows": 118,
+    "id": "ora.gran_monthly_hist_name"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.granularity",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "adhoc",
+   "daily",
+   "weekly",
+   "monthly",
+   "hourly",
+   "minute"
+  ],
+  "required": true,
+  "ui_tier": "required",
+  "description": "Window size (key must exist; invalid raises). Determines template tokens: weekly/monthly add {yyyymmdd_start},{yyyymmdd_end}; weekly adds {iso_year},{iso_week}.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2598, L2726",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "daily",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.start",
+  "type": "string(date)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when load.type=M (raises)",
+  "ui_tier": "basic",
+  "description": "YYYY-MM-DD or YYYY-MM-DD HH:MM:SS. Rewritten by month automation. Present but unused for A.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "parse_manual_start_end L2518",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 59,
+  "sample_values": [
+   {
+    "value": "2026-08-11",
+    "count": 25
+   },
+   {
+    "value": "2023-12-01",
+    "count": 12
+   },
+   {
+    "value": "2026-10-01",
+    "count": 5
+   },
+   {
+    "value": "2026-06-03",
+    "count": 3
+   },
+   {
+    "value": "2026-08-01",
+    "count": 3
+   },
+   {
+    "value": "2026-06-02",
+    "count": 3
+   },
+   {
+    "value": "2026-10-12",
+    "count": 3
+   },
+   {
+    "value": "2026-07-27",
+    "count": 3
+   },
+   {
+    "value": "2023-11-30",
+    "count": 2
+   },
+   {
+    "value": "2026-04-08",
+    "count": 2
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.start",
+  "type": "string(date)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when load.type=M (raises)",
+  "ui_tier": "basic",
+  "description": "YYYY-MM-DD or YYYY-MM-DD HH:MM:SS. Rewritten by month automation. Present but unused for A.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "parse_manual_start_end L2518",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 6,
+  "sample_values": [
+   {
+    "value": "2026-06-06",
+    "count": 3
+   },
+   {
+    "value": "2026-05-15",
+    "count": 1
+   },
+   {
+    "value": "2026-05-28",
+    "count": 1
+   },
+   {
+    "value": "2026-05-29",
+    "count": 1
+   },
+   {
+    "value": "2026-05-21",
+    "count": 1
+   },
+   {
+    "value": "2026-05-20",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.end",
+  "type": "string(date)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when load.type=M (raises)",
+  "ui_tier": "basic",
+  "description": "Inclusive end of manual range.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2519",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 64,
+  "sample_values": [
+   {
+    "value": "2026-08-11",
+    "count": 26
+   },
+   {
+    "value": "2026-10-12",
+    "count": 6
+   },
+   {
+    "value": "2026-06-03",
+    "count": 3
+   },
+   {
+    "value": "2026-08-25",
+    "count": 3
+   },
+   {
+    "value": "2026-03-31",
+    "count": 3
+   },
+   {
+    "value": "2026-06-30",
+    "count": 3
+   },
+   {
+    "value": "2026-06-02",
+    "count": 3
+   },
+   {
+    "value": "2026-07-27",
+    "count": 3
+   },
+   {
+    "value": "2026-09-07",
+    "count": 2
+   },
+   {
+    "value": "2026-09-30",
+    "count": 2
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.end",
+  "type": "string(date)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when load.type=M (raises)",
+  "ui_tier": "basic",
+  "description": "Inclusive end of manual range.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2519",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 5,
+  "sample_values": [
+   {
+    "value": "2026-06-09",
+    "count": 3
+   },
+   {
+    "value": "2026-06-02",
+    "count": 2
+   },
+   {
+    "value": "2026-05-15",
+    "count": 1
+   },
+   {
+    "value": "2026-05-28",
+    "count": 1
+   },
+   {
+    "value": "2026-05-20",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.timezone",
+  "type": "string",
+  "default": "America/New_York",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Zone for \"now\" when building A windows.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2601",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.timezone",
+  "type": "string",
+  "default": "America/New_York",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Zone for \"now\" when building A windows.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2601",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.interval_minutes",
+  "type": "integer",
+  "default": 1440,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Window size for minute granularity / bootstrap.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2599",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.interval_minutes",
+  "type": "integer",
+  "default": 1440,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Window size for minute granularity / bootstrap.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2599",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.cap_mode",
+  "type": "string",
+  "default": "",
+  "enum": [
+   "",
+   "completed_day"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "A-mode: completed_day caps windows at today 00:00 (exclude today).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2617",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.cap_mode",
+  "type": "string",
+  "default": "",
+  "enum": [
+   "",
+   "completed_day"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "A-mode: completed_day caps windows at today 00:00 (exclude today).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2617",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.lag_days",
+  "type": "integer",
+  "default": 0,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "A-mode (day granularities): cap end N days earlier.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2626",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.lag_days",
+  "type": "integer",
+  "default": 0,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "A-mode (day granularities): cap end N days earlier.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2626",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.lag_intervals",
+  "type": "integer",
+  "default": 0,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "A-mode hourly/minute: cap end N intervals earlier.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2627",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.lag_intervals",
+  "type": "integer",
+  "default": 0,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "A-mode hourly/minute: cap end N intervals earlier.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2627",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.bootstrap_start_mode",
+  "type": "string",
+  "default": "previous_interval",
+  "enum": [
+   "previous_interval",
+   "today_only"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "A-mode when START_TIME is NULL.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2635",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.bootstrap_start_mode",
+  "type": "string",
+  "default": "previous_interval",
+  "enum": [
+   "previous_interval",
+   "today_only"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "A-mode when START_TIME is NULL.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2635",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.week_start",
+  "type": "integer",
+  "default": 0,
+  "enum": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "weekly: 0=Mon..6=Sun.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2667",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.week_start",
+  "type": "integer",
+  "default": 0,
+  "enum": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "weekly: 0=Mon..6=Sun.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2667",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.max_windows_per_run",
+  "type": "integer",
+  "default": 0,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Throttle windows per run (0 = unlimited).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2718",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.max_windows_per_run",
+  "type": "integer",
+  "default": 0,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Throttle windows per run (0 = unlimited).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2718",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.debug_max_windows_print",
+  "type": "integer",
+  "default": 500,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Log verbosity for windows.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2730",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.load.debug_max_windows_print",
+  "type": "integer",
+  "default": 500,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Log verbosity for windows.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2730",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.manual_stage",
+  "type": "string",
+  "default": "",
+  "enum": [
+   "",
+   "ALL",
+   "ALL_STAGES",
+   "EXTRACT",
+   "SPLIT",
+   "COMPRESS",
+   "ENCRYPT",
+   "UPLOAD"
+  ],
+  "required": "conditional: non-ALL value only valid for load.type=M (raises)",
+  "ui_tier": "advanced",
+  "description": "Stage to resume from (M only); CLI --manual_stage overrides; falls back to runtime.manual_stage.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4515",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "ALL_STAGES",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.monthly_automation",
+  "type": "string(Y/N)",
+  "default": "N",
+  "enum": [
+   "Y",
+   "N"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "M-only self-advancing history backfill toward load.boundary (rewrites CONFIG_JSON).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "_ma_parse_month_settings L4008",
+  "frequency": {
+   "rows": 6,
+   "pct_of_mode_rows": 5.1,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "N",
+    "count": 6
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.boundary",
+  "type": "string(date)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: needed when monthly_automation=Y",
+  "ui_tier": "advanced",
+  "description": "Inclusive end of month automation.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4010",
+  "frequency": {
+   "rows": 6,
+   "pct_of_mode_rows": 5.1,
+   "mode_rows": 118
+  },
+  "distinct_values": 4,
+  "sample_values": [
+   {
+    "value": "2026-10-12",
+    "count": 3
+   },
+   {
+    "value": "2026-10-19",
+    "count": 1
+   },
+   {
+    "value": "2026-10-21",
+    "count": 1
+   },
+   {
+    "value": "2026-10-31",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.load.monthly_batch_size",
+  "type": "integer",
+  "default": 1,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Periods per automation run.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4012",
+  "frequency": {
+   "rows": 6,
+   "pct_of_mode_rows": 5.1,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 1,
+    "count": 6
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Runtime/ops settings.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "main L7878/7881",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Runtime/ops settings.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "main L7878/7881",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.log_dir",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Log directory.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L7884",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 65,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/cox_payment_data",
+    "count": 24
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/labor",
+    "count": 4
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/agent_contact_transaction_chat",
+    "count": 3
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/contact_function_group_ref",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/disconnect_line",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/agent_contact_transaction_call",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/tech_labor_management",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/tech_labor_activity",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/account",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/customer_premises_equipment",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "runtime.log_dir basename starts with <entity> (may carry suffix like _hist / _1)",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.logdir_startswith_entity"
+   },
+   {
+    "rule": "runtime.log_dir == LOGROOT + <entity> + (\"_\" + str(N+1) if JOB_NM ends with _<N> shard suffix else \"\")",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.logdir_shard"
+   },
+   {
+    "rule": "runtime.log_dir == LOGROOT + <entity> (entity = basename of file.output_dir)",
+    "confidence_pct": 81.4,
+    "support_rows": 118,
+    "id": "ora.logdir_from_entity"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.log_dir",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Log directory.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L7884",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 6,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/premises",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/customer_premises_equipment",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/business_sub_account_activity",
+    "count": 1
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/work_order",
+    "count": 1
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/business_sales_performance",
+    "count": 1
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/business_account",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.log_file_name_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "advanced",
+  "description": "Tokens {workflow_nm},{mapping_nm},{job_nm},{run_id},{log_ts}.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L7822",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "{workflow_nm}__{mapping_nm}__{job_nm}__{run_id}__{log_ts}.log",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.log_file_name_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "advanced",
+  "description": "Tokens {workflow_nm},{mapping_nm},{job_nm},{run_id},{log_ts}.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L7822",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "{workflow_nm}__{mapping_nm}__{job_nm}__{run_id}__{log_ts}.log",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.lock_dir",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Lock directory.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L7889",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 65,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/cox_payment_data",
+    "count": 24
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/labor",
+    "count": 4
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/agent_contact_transaction_chat",
+    "count": 3
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/contact_function_group_ref",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/disconnect_line",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/agent_contact_transaction_call",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/tech_labor_management",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/tech_labor_activity",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/account",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/customer_premises_equipment",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "runtime.lock_dir == runtime.log_dir",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.logdir_eq_lockdir"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.lock_dir",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Lock directory.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L7889",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 6,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/premises",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/customer_premises_equipment",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/business_sub_account_activity",
+    "count": 1
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/work_order",
+    "count": 1
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/business_sales_performance",
+    "count": 1
+   },
+   {
+    "value": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/business_account",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "runtime.lock_dir == runtime.log_dir",
+    "confidence_pct": 100.0,
+    "support_rows": 8,
+    "id": "s3.logdir_eq_lockdir"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.on_error",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "stop",
+   "continue"
+  ],
+  "required": true,
+  "ui_tier": "basic",
+  "description": "Key required. stop = abort on first failure; continue = keep processing other files/destinations.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4398, L6328",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "stop",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.on_error",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "stop",
+   "continue"
+  ],
+  "required": true,
+  "ui_tier": "basic",
+  "description": "Key required. stop = abort on first failure; continue = keep processing other files/destinations.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4398, L6328",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "stop",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.stale_minutes",
+  "type": "integer",
+  "default": 360,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Stale lock steal threshold (0 disables).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L7896",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.stale_minutes",
+  "type": "integer",
+  "default": 360,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Stale lock steal threshold (0 disables).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L7896",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.append_timestamp_to_log_filename",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Append __<ts> if template lacks {log_ts}.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L7831",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.append_timestamp_to_log_filename",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Append __<ts> if template lacks {log_ts}.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L7831",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.max_retries",
+  "type": "integer",
+  "default": 5,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Legacy retry fallback when retry_policy absent.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "build_retry_policy L925",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.max_retries",
+  "type": "integer",
+  "default": 5,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Legacy retry fallback when retry_policy absent.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "build_retry_policy L925",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.backoff_base_sec",
+  "type": "integer",
+  "default": 2,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Legacy retry fallback.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L926",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.backoff_base_sec",
+  "type": "integer",
+  "default": 2,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Legacy retry fallback.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L926",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.backoff_max_sec",
+  "type": "integer",
+  "default": 60,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Legacy retry fallback.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L927",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.backoff_max_sec",
+  "type": "integer",
+  "default": 60,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Legacy retry fallback.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L927",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.recovery",
+  "type": "object",
+  "default": {
+   "enabled": true
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Stage-aware resume.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4392",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.recovery",
+  "type": "object",
+  "default": {
+   "enabled": true
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Stage-aware resume.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4392",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.recovery.enabled",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Enable resume from audit.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4393",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.recovery.enabled",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Enable resume from audit.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4393",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.recovery.resume_mode",
+  "type": "string",
+  "default": "SKIP_SUCCESS",
+  "enum": [
+   "SKIP_SUCCESS"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Only SKIP_SUCCESS has behavior.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4394",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.recovery.resume_mode",
+  "type": "string",
+  "default": "SKIP_SUCCESS",
+  "enum": [
+   "SKIP_SUCCESS"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Only SKIP_SUCCESS has behavior.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4394",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "SKIP_SUCCESS",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.recovery.scope",
+  "type": "string",
+  "default": "SAME_RUN",
+  "enum": [
+   "SAME_RUN",
+   "ANY_RUN"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Read and logged only; no behavioral branch in this version.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4395",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.recovery.scope",
+  "type": "string",
+  "default": "SAME_RUN",
+  "enum": [
+   "SAME_RUN",
+   "ANY_RUN"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Read and logged only; no behavioral branch in this version.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4395",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "SAME_RUN",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.recovery.success_statuses",
+  "type": "array<string>",
+  "default": [
+   "SUCCESS",
+   "SKIPPED"
+  ],
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Audit statuses counted as done.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4396",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.recovery.success_statuses",
+  "type": "array<string>",
+  "default": [
+   "SUCCESS",
+   "SKIPPED"
+  ],
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Audit statuses counted as done.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4396",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.count_mode",
+  "type": "string",
+  "default": "WC_L",
+  "enum": [
+   "WC_L",
+   "PYTHON",
+   "NONE",
+   "S3_BYTES"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Row-count method (TABLE_TO_S3: WC_L|PYTHON|NONE; S3_TO_S3 additionally S3_BYTES).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3085, L6428",
+  "frequency": {
+   "rows": 3,
+   "pct_of_mode_rows": 2.5,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "PYTHON",
+    "count": 3
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.count_mode",
+  "type": "string",
+  "default": "WC_L",
+  "enum": [
+   "WC_L",
+   "PYTHON",
+   "NONE",
+   "S3_BYTES"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Row-count method (TABLE_TO_S3: WC_L|PYTHON|NONE; S3_TO_S3 additionally S3_BYTES).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3085, L6428",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.count_excludes_header",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Subtract header line from counts.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3086",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.count_excludes_header",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Subtract header line from counts.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3086",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.manual_stage",
+  "type": "string",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Fallback for load.manual_stage.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4517",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.pipeline",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Parallelism (TABLE_TO_S3 only).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4541",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.pipeline.max_workers",
+  "type": "integer",
+  "default": 8,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Thread pool size for split/compress/encrypt/upload.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4542",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.runtime.pipeline_max_workers",
+  "type": "integer",
+  "default": 8,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Legacy alias of runtime.pipeline.max_workers.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4542",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.work_dir",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Local staging dir (download/, encrypted/).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6367",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 6,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/premises/s3_transfer",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/customer_premises_equipment/s3_transfer",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/business_sub_account_activity/s3_transfer",
+    "count": 1
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/work_order/s3_transfer",
+    "count": 1
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/business_sales_performance/s3_transfer",
+    "count": 1
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/business_account/s3_transfer",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "runtime.work_dir == TGTROOT + basename(log_dir) (+ optional suffix)",
+    "confidence_pct": 100.0,
+    "support_rows": 8,
+    "id": "s3.workdir_tgt"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.retry_policy",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Retry policy; missing keys default 5/2/60.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L910, L6278",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.retry_policy",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Retry policy; missing keys default 5/2/60.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L910, L6278",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.retry_policy.max_retries",
+  "type": "integer",
+  "default": 5,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Max retries.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L918",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 3,
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.retry_policy.max_retries",
+  "type": "integer",
+  "default": 5,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Max retries.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L918",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 3,
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.retry_policy.backoff_base_sec",
+  "type": "integer",
+  "default": 2,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Backoff base.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L919",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 2,
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.retry_policy.backoff_base_sec",
+  "type": "integer",
+  "default": 2,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Backoff base.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L919",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 2,
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.retry_policy.backoff_max_sec",
+  "type": "integer",
+  "default": 60,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Backoff cap.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L920",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 30,
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.retry_policy.backoff_max_sec",
+  "type": "integer",
+  "default": 60,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Backoff cap.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L920",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 30,
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.aws_creds",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "AWS credential source.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4387, L6317",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.aws_creds",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "AWS credential source.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4387, L6317",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.aws_creds.file_path",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "aws_profiles.json with profiles[] (bucket -> profile routing).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4388",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "/export/home/infa/.aws/cci_charter/aws_profiles.json",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.aws_creds.file_path",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "aws_profiles.json with profiles[] (bucket -> profile routing).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4388",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "/export/home/infa/.aws/cci_charter/aws_profiles.json",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.newrelic",
+  "type": "object",
+  "default": {
+   "enabled": true
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "New Relic metrics.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4339, L6275",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.newrelic",
+  "type": "object",
+  "default": {
+   "enabled": true
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "New Relic metrics.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4339, L6275",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.newrelic.enabled",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Post metrics.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L1993",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.newrelic.enabled",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Post metrics.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L1993",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.watermark",
+  "type": "object",
+  "default": {
+   "enabled": true
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "A-mode control-table START_TIME/END_TIME advance.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6180, L7793",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.watermark",
+  "type": "object",
+  "default": {
+   "enabled": true
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "A-mode control-table START_TIME/END_TIME advance.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6180, L7793",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.watermark.enabled",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Advance watermark on success (A only).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6181",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.watermark.enabled",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Advance watermark on success (A only).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6181",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.encryption",
+  "type": "object",
+  "default": {
+   "enabled": false
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "GPG encryption.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4329, L6334",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.encryption",
+  "type": "object",
+  "default": {
+   "enabled": false
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "GPG encryption.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4329, L6334",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.encryption.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Produce .gpg artifacts.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4365",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 114
+   },
+   {
+    "value": false,
+    "count": 4
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "encryption.enabled == any(destination.upload_variant contains \"ENCRYPTED\")",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.enc_disabled_variants"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.encryption.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Produce .gpg artifacts.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4365",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.encryption.gpg_bin",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when encryption.enabled",
+  "ui_tier": "advanced",
+  "description": "gpg executable.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2468",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "/usr/bin/gpg",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.encryption.gpg_bin",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when encryption.enabled",
+  "ui_tier": "advanced",
+  "description": "gpg executable.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2468",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "/usr/bin/gpg",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.encryption.recipient",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when encryption.enabled",
+  "ui_tier": "basic",
+  "description": "Recipient key fingerprint/uid.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2469",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 4,
+  "sample_values": [
+   {
+    "value": "C051 37B0 AFB7 A26F 0DEB FCD3 D63C 3A7B 61CC 7D96",
+    "count": 86
+   },
+   {
+    "value": "F3FD A997 05BF 5EB2 274B 0832 1DF5 85C5 693E 6EF4",
+    "count": 27
+   },
+   {
+    "value": "F211 0347 B1F1 EE1B 6EE7 5C59 6F51 9A7A BC46 291D",
+    "count": 3
+   },
+   {
+    "value": "9E66 78C3 2F9C E096 D757  6C91 C19E BF1E DE24 3E4D",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "encryption.recipient is determined by encryption.gpg_home (1:1 keyring->fingerprint)",
+    "confidence_pct": 100.0,
+    "support_rows": 126,
+    "id": "ora.gpg_pair"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.encryption.recipient",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when encryption.enabled",
+  "ui_tier": "basic",
+  "description": "Recipient key fingerprint/uid.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2469",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "C051 37B0 AFB7 A26F 0DEB FCD3 D63C 3A7B 61CC 7D96",
+    "count": 7
+   },
+   {
+    "value": "9E66 78C3 2F9C E096 D757  6C91 C19E BF1E DE24 3E4D",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.encryption.gpg_home",
+  "type": "string(path)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "GNUPGHOME keyring dir.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2470",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 5,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/scripts/biday1rpt_horizon/.gnupg_prd",
+    "count": 86
+   },
+   {
+    "value": "/opt/app/Informatica/scripts/biday1rpt_horizon/.gnupg_dch38_prod",
+    "count": 27
+   },
+   {
+    "value": "/opt/app/Informatica/scripts/biday1rpt_horizon/.gnupg_prod",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/scripts/biday1rpt_horizon/.gnupg_dch43_prod",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/scripts/biday1rpt_horizon/.gnupg_dch42_prd",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.encryption.gpg_home",
+  "type": "string(path)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "GNUPGHOME keyring dir.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2470",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/scripts/biday1rpt_horizon/.gnupg_prd",
+    "count": 7
+   },
+   {
+    "value": "/opt/app/Informatica/scripts/biday1rpt_horizon/.gnupg_prod",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Upload destinations.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4323, L6271",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Upload destinations.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4323, L6271",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations",
+  "type": "array<object>",
+  "default": null,
+  "enum": null,
+  "required": "conditional: if empty/missing, legacy single-destination keys target.s3_path/key_template/exists_behavior/audit_status_on_skip become required",
+  "ui_tier": "required",
+  "description": "Destinations list.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4355, L6292",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "<len 2>",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.destinations",
+  "type": "array<object>",
+  "default": null,
+  "enum": null,
+  "required": "conditional: if empty/missing, legacy single-destination keys target.s3_path/key_template/exists_behavior/audit_status_on_skip become required",
+  "ui_tier": "required",
+  "description": "Destinations list.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4355, L6292",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "<len 1>",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.audit_targetname_template",
+  "type": "string",
+  "default": "{dest}:{filename}",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Audit TARGETNAME format (python str.format with dest, filename).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4367",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "{dest}:{filename}",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.audit_targetname_template",
+  "type": "string",
+  "default": "{dest}:{filename}",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Audit TARGETNAME format (python str.format with dest, filename).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4367",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "{dest}:{filename}",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.execution_type",
+  "type": "string",
+  "default": "parallel",
+  "enum": [
+   "parallel",
+   "sequence"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "sequence = finish dest1 for all files before dest2.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4663",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "sequence",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.s3_path",
+  "type": "string(s3 uri)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when no destinations",
+  "ui_tier": "advanced",
+  "description": "Legacy single destination.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4359",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.s3_path",
+  "type": "string(s3 uri)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when no destinations",
+  "ui_tier": "advanced",
+  "description": "Legacy single destination.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4359",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.key_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when no destinations",
+  "ui_tier": "advanced",
+  "description": "Legacy single destination.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4361",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.key_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when no destinations",
+  "ui_tier": "advanced",
+  "description": "Legacy single destination.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4361",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.exists_behavior",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "skip",
+   "overwrite",
+   "fail"
+  ],
+  "required": "conditional: required when no destinations",
+  "ui_tier": "advanced",
+  "description": "Legacy single destination.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4362",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.exists_behavior",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "skip",
+   "overwrite",
+   "fail"
+  ],
+  "required": "conditional: required when no destinations",
+  "ui_tier": "advanced",
+  "description": "Legacy single destination.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4362",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.audit_status_on_skip",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when no destinations",
+  "ui_tier": "advanced",
+  "description": "Legacy single destination.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4363",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.audit_status_on_skip",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when no destinations",
+  "ui_tier": "advanced",
+  "description": "Legacy single destination.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4363",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.enabled",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Legacy single destination enable.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4360",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations[].name",
+  "type": "string",
+  "default": "default",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Destination label (audit/targetname).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4736",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "cx-prod",
+    "count": 118
+   },
+   {
+    "value": "ct-prod",
+    "count": 118
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "name == \"cx-prod\" iff s3 bucket cci-edie-charter-integration-prod; \"ct-prod\" iff ext-pi-cox-bi",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.cx_bucket_profile"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.destinations[].name",
+  "type": "string",
+  "default": "default",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Destination label (audit/targetname).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4736",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "ct-prod",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations[].s3_path",
+  "type": "string(s3 uri)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "s3://bucket/prefix.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3548",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 138,
+  "sample_values": [
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/payments/full",
+    "count": 24
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/eio/ibmi/prod/payments/full",
+    "count": 24
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/biller_offers/history",
+    "count": 17
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/bi/prd/biller_offers/history",
+    "count": 17
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/resi_subscriber_activity_se/history",
+    "count": 7
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/bi/prd/resi_subscriber_activity_se/history",
+    "count": 7
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/labor/history",
+    "count": 2
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/labor/incremental",
+    "count": 2
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/des/inbound/infogix_pin",
+    "count": 2
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/des/prod/inbound/infogix_pin",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "s3_path leaf == \"history\" iff load.type == M (else \"incremental\")",
+    "confidence_pct": 100.0,
+    "support_rows": 87,
+    "id": "ora.s3_kind_from_type"
+   },
+   {
+    "rule": "ct-prod path tail after bucket-root == cx-prod path tail (same \"<entity>/<kind>\" suffix)",
+    "confidence_pct": 96.6,
+    "support_rows": 118,
+    "id": "ora.ct_suffix_eq_cx_suffix"
+   },
+   {
+    "rule": "txt family: cx-prod = s3://cci-edie-charter-integration-prod/data/bi/<entity>/<kind>, ct-prod = s3://ext-pi-cox-bi/data/bi/prd/<entity>/<kind>, kind = history if load.type=M else incremental",
+    "confidence_pct": 94.3,
+    "support_rows": 88,
+    "id": "ora.s3_bi_template_txt"
+   },
+   {
+    "rule": "s3_path leaf == \"history\" iff granularity == monthly",
+    "confidence_pct": 85.1,
+    "support_rows": 87,
+    "id": "ora.s3_kind_from_gran"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.destinations[].s3_path",
+  "type": "string(s3 uri)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "s3://bucket/prefix.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3548",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 8,
+  "sample_values": [
+   {
+    "value": "s3://ext-pi-cox-bi/data/bi/prd/business_sub_account_activity/incremental",
+    "count": 1
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/bi/dev/work_order/history",
+    "count": 1
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/bi/prd/premises/history",
+    "count": 1
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/bi/prd/premises/incremental",
+    "count": 1
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/bi/prd/customer_premises_equipment/incremental",
+    "count": 1
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/bi/prd/customer_premises_equipment/history",
+    "count": 1
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/bi/prd/business_sales_performance/incremental",
+    "count": 1
+   },
+   {
+    "value": "s3://ext-pi-cox-bi/data/bi/prd/business_account/incremental",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "target s3_path tail \"<entity>/<kind>\" == source_s3.s3_path tail",
+    "confidence_pct": 100.0,
+    "support_rows": 8,
+    "id": "s3.target_tail_eq_source_tail"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations[].key_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Object key under s3_path; tokens {yyyymmdd},{yyyymm},{yyyy},{mm},{dd},{hhmm},{yyyymmdd_start},{yyyymmdd_end},{filename},{part_idx},{total_parts}; S3_TO_S3 adds {target_yyyymmdd},{target_yyyy},{target_mm},{target_dd}.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3549",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 4,
+  "sample_values": [
+   {
+    "value": "snapshot_dt={yyyymmdd}/{filename}",
+    "count": 172
+   },
+   {
+    "value": "dt={yyyymmdd}/{filename}",
+    "count": 58
+   },
+   {
+    "value": "{filename}",
+    "count": 4
+   },
+   {
+    "value": "batch_dt={yyyymmdd}/{filename}",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "all destinations share the same key_template",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.dest_keys_equal"
+   },
+   {
+    "rule": "key_template == \"snapshot_dt={yyyymmdd}/{filename}\" for txt family; \"dt={yyyymmdd}/{filename}\" (or batch_dt / bare {filename}) for csv family",
+    "confidence_pct": 98.3,
+    "support_rows": 118,
+    "id": "ora.key_dt_iff_csv"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.destinations[].key_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Object key under s3_path; tokens {yyyymmdd},{yyyymm},{yyyy},{mm},{dd},{hhmm},{yyyymmdd_start},{yyyymmdd_end},{filename},{part_idx},{total_parts}; S3_TO_S3 adds {target_yyyymmdd},{target_yyyy},{target_mm},{target_dd}.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3549",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "snapshot_dt={target_yyyymmdd}/{filename}",
+    "count": 8
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "target key_template == source key_template with {yyyymmdd} -> {target_yyyymmdd}",
+    "confidence_pct": 100.0,
+    "support_rows": 8,
+    "id": "s3.target_key_template"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations[].exists_behavior",
+  "type": "string",
+  "default": "skip",
+  "enum": [
+   "skip",
+   "overwrite",
+   "fail"
+  ],
+  "required": true,
+  "ui_tier": "basic",
+  "description": "Behavior if object exists (key required; empty value -> skip).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3550, L2181",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "overwrite",
+    "count": 236
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.destinations[].exists_behavior",
+  "type": "string",
+  "default": "skip",
+  "enum": [
+   "skip",
+   "overwrite",
+   "fail"
+  ],
+  "required": true,
+  "ui_tier": "basic",
+  "description": "Behavior if object exists (key required; empty value -> skip).",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3550, L2181",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "overwrite",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations[].aws_profile",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Explicit profile; else routed by bucket from aws_profiles.json.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3508",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "cx-prod",
+    "count": 118
+   },
+   {
+    "value": "ct-prod",
+    "count": 118
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "destinations[].aws_profile == destinations[].name",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.dest_names_profiles"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.destinations[].aws_profile",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Explicit profile; else routed by bucket from aws_profiles.json.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3508",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "ct-prod",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations[].upload_variant",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "RAW",
+   "COMPRESSED",
+   "ENCRYPTED",
+   "COMPRESSED_ENCRYPTED"
+  ],
+  "required": "conditional: required (TABLE_TO_S3; raises)",
+  "ui_tier": "required",
+  "description": "Which local artifact to upload; must have been produced (compression/encryption enabled accordingly).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3394",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": "COMPRESSED",
+    "count": 118
+   },
+   {
+    "value": "COMPRESSED_ENCRYPTED",
+    "count": 114
+   },
+   {
+    "value": "RAW",
+    "count": 4
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "ct-prod upload_variant == COMPRESSED_ENCRYPTED if encryption.enabled else RAW/COMPRESSED; cx-prod == COMPRESSED if compression.enabled else RAW",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.variant_from_enc"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations[].enabled",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Skip destination when false.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4369",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations[].execution_type",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "parallel",
+   "sequence"
+  ],
+  "required": "conditional: must equal target.execution_type (raises)",
+  "ui_tier": "advanced",
+  "description": "Per-destination override (must be consistent).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4667",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations[].audit_status_on_skip",
+  "type": "string",
+  "default": "SKIPPED",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Audit status when skipped.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5628, L7703",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.target.destinations[].audit_status_on_skip",
+  "type": "string",
+  "default": "SKIPPED",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Audit status when skipped.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5628, L7703",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "SKIPPED",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.target.destinations[].done_file",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Per-destination done_file override (enabled, name_template, output_dir, upload.*), merged over block done_file.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "build_dest_done_cfg L3318",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Oracle source.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4302",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.table",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "SCHEMA.TABLE (schema split for alerts).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3007",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 44,
+  "sample_values": [
+   {
+    "value": "CHARTER.COX_PAYMENT_DATA",
+    "count": 24
+   },
+   {
+    "value": "CHARTER.BILLER_OFFERS",
+    "count": 18
+   },
+   {
+    "value": "CHARTER.RESI_SUBSCRIBER_ACTIVITY_SE",
+    "count": 8
+   },
+   {
+    "value": "CHARTER.AGENT_CONTACT_TRANSACTION_CHAT",
+    "count": 3
+   },
+   {
+    "value": "CHARTER.CONTACT_FUNCTION_GROUP_REF",
+    "count": 2
+   },
+   {
+    "value": "CHARTER.DISCONNECT_LINE",
+    "count": 2
+   },
+   {
+    "value": "CHARTER.AGENT_CONTACT_TRANSACTION_CALL",
+    "count": 2
+   },
+   {
+    "value": "CHARTER.TECH_LABOR_MANAGEMENT",
+    "count": 2
+   },
+   {
+    "value": "CHARTER.TECH_LABOR_ACTIVITY",
+    "count": 2
+   },
+   {
+    "value": "CHARTER.ACCOUNT",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "ORA2S3 source.table == EH target.schema + \".\" + target.table (export reads the EH-loaded table)",
+    "confidence_pct": 100.0,
+    "support_rows": 36,
+    "id": "cross.eh_target_eq_ora_source"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.watermark_column",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required unless source.window_column given",
+  "ui_tier": "required",
+  "description": "Column filtered as col >= :start AND col < :end per window.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3037-3039",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 8,
+  "sample_values": [
+   {
+    "value": "SNAPSHOT_DT",
+    "count": 79
+   },
+   {
+    "value": "ACTIVITY_AS_OF_DT",
+    "count": 25
+   },
+   {
+    "value": "TIME_KEY",
+    "count": 8
+   },
+   {
+    "value": "ACTIVITY_DT",
+    "count": 2
+   },
+   {
+    "value": "REPORT_DT",
+    "count": 1
+   },
+   {
+    "value": "INSTALL_COMPLETION_DT",
+    "count": 1
+   },
+   {
+    "value": "POLL_DT",
+    "count": 1
+   },
+   {
+    "value": "RETENTION_EVENT_DT",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "TABLE_TO_S3 load.type=A => source.watermark_column == SNAPSHOT_DT (M/history rows instead use a business date: TIME_KEY, ACTIVITY_AS_OF_DT, ACTIVITY_DT, POLL_DT, ... plus extra_where SNAPSHOT_DT = DATE ...)",
+    "confidence_pct": 100.0,
+    "support_rows": 41,
+    "id": "ora.A_watermark_snapshot"
+   },
+   {
+    "rule": "EH target.partition_key == ORA2S3 source.watermark_column for the same table AND same load.type (A<->A, M<->M)",
+    "confidence_pct": 90.9,
+    "support_rows": 33,
+    "id": "cross.eh_partition_eq_ora_watermark"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.window_column",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Overrides watermark_column for window filter.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3037",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.select_list",
+  "type": "array<object>",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Ordered output columns; absent -> SELECT *.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3009",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 28,
+  "sample_values": [
+   {
+    "value": "<len 19>",
+    "count": 32
+   },
+   {
+    "value": "<len 47>",
+    "count": 20
+   },
+   {
+    "value": "<len 10>",
+    "count": 9
+   },
+   {
+    "value": "<len 16>",
+    "count": 6
+   },
+   {
+    "value": "<len 23>",
+    "count": 4
+   },
+   {
+    "value": "<len 45>",
+    "count": 4
+   },
+   {
+    "value": "<len 32>",
+    "count": 4
+   },
+   {
+    "value": "<len 41>",
+    "count": 4
+   },
+   {
+    "value": "<len 15>",
+    "count": 4
+   },
+   {
+    "value": "<len 49>",
+    "count": 3
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "select_list contains {expr: TO_CHAR(<watermark_column>, 'YYYY-MM-DD'), alias: <watermark_column>}",
+    "confidence_pct": 96.6,
+    "support_rows": 118,
+    "id": "ora.select_watermark_tochar"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.select_list[].expr",
+  "type": "string(SQL expr)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required per item",
+  "ui_tier": "basic",
+  "description": "Column expression.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3017",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 825,
+  "sample_values": [
+   {
+    "value": "CREATE_DT",
+    "count": 116
+   },
+   {
+    "value": "CREATE_BY",
+    "count": 116
+   },
+   {
+    "value": "TO_CHAR(SNAPSHOT_DT, 'YYYY-MM-DD')",
+    "count": 112
+   },
+   {
+    "value": "SITE_ID",
+    "count": 85
+   },
+   {
+    "value": "SITE_KEY",
+    "count": 69
+   },
+   {
+    "value": "CUSTOMER_KEY",
+    "count": 59
+   },
+   {
+    "value": "ACCOUNT_NBR",
+    "count": 54
+   },
+   {
+    "value": "FRANCHISE_KEY",
+    "count": 50
+   },
+   {
+    "value": "FRANCHISE_NBR",
+    "count": 38
+   },
+   {
+    "value": "COMPANY_DIVISION_NBR",
+    "count": 37
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.select_list[].alias",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required per item",
+  "ui_tier": "basic",
+  "description": "Header / alias.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3018",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 819,
+  "sample_values": [
+   {
+    "value": "CREATE_DT",
+    "count": 116
+   },
+   {
+    "value": "CREATE_BY",
+    "count": 116
+   },
+   {
+    "value": "SNAPSHOT_DT",
+    "count": 115
+   },
+   {
+    "value": "SITE_ID",
+    "count": 85
+   },
+   {
+    "value": "SITE_KEY",
+    "count": 69
+   },
+   {
+    "value": "CUSTOMER_KEY",
+    "count": 59
+   },
+   {
+    "value": "ACCOUNT_NBR",
+    "count": 54
+   },
+   {
+    "value": "FRANCHISE_KEY",
+    "count": 50
+   },
+   {
+    "value": "FRANCHISE_NBR",
+    "count": 38
+   },
+   {
+    "value": "COMPANY_DIVISION_NBR",
+    "count": 37
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.select_list[].quote",
+  "type": "boolean",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Force quoting of this column regardless of file.format.quoting.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2786",
+  "frequency": {
+   "rows": 1,
+   "pct_of_mode_rows": 0.8,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 10
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.select_columns",
+  "type": "array<object>",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Legacy alias of select_list.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3011",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.extra_where",
+  "type": "string(SQL predicate)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "ANDed to window filter. For M, a SNAPSHOT_DT = DATE 'YYYY-MM-DD' inside it sets the S3 partition date. Alias additional_filter_sql.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3043, L4500",
+  "frequency": {
+   "rows": 77,
+   "pct_of_mode_rows": 65.3,
+   "mode_rows": 118
+  },
+  "distinct_values": 41,
+  "sample_values": [
+   {
+    "value": "SNAPSHOT_DT = DATE '2026-10-12'",
+    "count": 23
+   },
+   {
+    "value": "SNAPSHOT_DT = DATE '2026-09-24'",
+    "count": 6
+   },
+   {
+    "value": "SNAPSHOT_DT = DATE '2026-09-08'",
+    "count": 4
+   },
+   {
+    "value": "SNAPSHOT_DT = DATE '2026-06-02'",
+    "count": 3
+   },
+   {
+    "value": "SNAPSHOT_DT = DATE '2026-08-11'",
+    "count": 3
+   },
+   {
+    "value": "SNAPSHOT_DT = DATE '2026-08-25'",
+    "count": 2
+   },
+   {
+    "value": "SNAPSHOT_DT = DATE '2026-08-12'",
+    "count": 2
+   },
+   {
+    "value": "SNAPSHOT_DT = DATE '2026-09-22'",
+    "count": 1
+   },
+   {
+    "value": "SNAPSHOT_DT = DATE '2026-10-19'",
+    "count": 1
+   },
+   {
+    "value": "SNAPSHOT_DT = DATE '2026-04-07'",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "source.extra_where present iff load.type == M",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.extra_where_M_only"
+   },
+   {
+    "rule": "granularity=daily & type=M: extra_where == \"<SNAPSHOT_DT> = DATE '<load.end>'\" (+ optional extra predicates)",
+    "confidence_pct": 100.0,
+    "support_rows": 38,
+    "id": "ora.extra_where_daily_eq_end"
+   },
+   {
+    "rule": "cox_payment_data shards: MAPPING_NM cmd_cox_payment_data_<SITE>_s3_hist => extra_where \"... AND SITE_ID = <SITE>\" and name_template \"Cox_payment_data_full_<SITE>_{yyyymmdd}.csv\"",
+    "confidence_pct": 100.0,
+    "support_rows": 23,
+    "id": "cross.cox_site_id"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.additional_filter_sql",
+  "type": "string",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Alias of extra_where.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3045",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.fetch_size",
+  "type": "integer",
+  "default": 5000,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "cursor.fetchmany size.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3084",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 4,
+  "sample_values": [
+   {
+    "value": 1000000,
+    "count": 51
+   },
+   {
+    "value": 100000,
+    "count": 39
+   },
+   {
+    "value": 50000,
+    "count": 27
+   },
+   {
+    "value": 10000,
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.order_by",
+  "type": "string",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "ORDER BY clause (alias order_by_sql).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3025",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.order_by_sql",
+  "type": "string",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Alias of order_by.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3027",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.source.validate_select_list",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Fail fast if select_list aliases != table columns (membership+order). Code default is TRUE (docstring says False).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2931",
+  "frequency": {
+   "rows": 29,
+   "pct_of_mode_rows": 24.6,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 26
+   },
+   {
+    "value": false,
+    "count": 3
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Local extract file.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4303",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.output_dir",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Base dir; extract/, compressed/, encrypted/ subdirs are created under it.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4400",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 43,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/cox_payment_data/",
+    "count": 24
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/biller_offers/",
+    "count": 18
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/resi_subscriber_activity_se/",
+    "count": 8
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/labor/",
+    "count": 4
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/agent_contact_transaction_chat/",
+    "count": 3
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/contact_function_group_ref/",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/disconnect_line/",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/agent_contact_transaction_call/",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/tech_labor_management/",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/tech_labor_activity/",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "file.output_dir == TGTROOT + <entity> (+ optional \"/\")",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.output_dir_root"
+   },
+   {
+    "rule": "file.output_dir ends with \"/\"",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.output_dir_trailing_slash"
+   },
+   {
+    "rule": "EH log_dir entity == ORA2S3 file.output_dir entity for the same table",
+    "confidence_pct": 100.0,
+    "support_rows": 36,
+    "id": "cross.eh_entity_eq_ora_entity"
+   },
+   {
+    "rule": "file.output_dir == TGTROOT + lower(table without schema) + \"/\"",
+    "confidence_pct": 98.3,
+    "support_rows": 118,
+    "id": "ora.output_dir_from_table"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.name_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Extract file name; window tokens ({yyyymmdd} etc.).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4489",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 93,
+  "sample_values": [
+   {
+    "value": "biller_offers_daily_hist_{yyyymmdd_start}_{yyyymmdd_end}.txt",
+    "count": 17
+   },
+   {
+    "value": "resi_subscriber_activity_se_daily_hist_{yyyymmdd_start}_{yyyymmdd_end}.txt",
+    "count": 7
+   },
+   {
+    "value": "labor_daily_hist_{yyyymmdd}.txt",
+    "count": 2
+   },
+   {
+    "value": "labor_daily_{yyyymmdd}.txt",
+    "count": 2
+   },
+   {
+    "value": "agent_contact_transaction_chat_daily_hist_{yyyymmdd_start}_{yyyymmdd_end}.txt",
+    "count": 2
+   },
+   {
+    "value": "contact_function_group_ref_daily_{yyyymmdd}.txt",
+    "count": 1
+   },
+   {
+    "value": "disconnect_line_daily_hist_{yyyymmdd_start}_{yyyymmdd_end}.txt",
+    "count": 1
+   },
+   {
+    "value": "agent_contact_transaction_call_daily_{yyyymmdd}.txt",
+    "count": 1
+   },
+   {
+    "value": "tech_labor_management_daily_{yyyymmdd}.txt",
+    "count": 1
+   },
+   {
+    "value": "line_details_daily_{yyyymmdd}.txt",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "file.name_template == <entity> + \"_daily_hist_{yyyymmdd_start}_{yyyymmdd_end}.txt\" when granularity=monthly",
+    "confidence_pct": 100.0,
+    "support_rows": 39,
+    "id": "ora.name_monthly_hist"
+   },
+   {
+    "rule": "tokens {yyyymmdd_start}/{yyyymmdd_end} used only with weekly/monthly granularity (they are undefined for daily)",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.name_tokens_match_gran"
+   },
+   {
+    "rule": "txt family: name_template == <entity>_daily_{yyyymmdd}.txt (A/daily) | <entity>_daily_hist_{yyyymmdd}.txt (M/daily) | <entity>_daily_hist_{yyyymmdd_start}_{yyyymmdd_end}.txt (M/monthly) | <entity>_monthly_{yyyymm}.txt (A/adhoc)",
+    "confidence_pct": 100.0,
+    "support_rows": 88,
+    "id": "ora.name_by_type_gran"
+   },
+   {
+    "rule": "cox_payment_data shards: MAPPING_NM cmd_cox_payment_data_<SITE>_s3_hist => extra_where \"... AND SITE_ID = <SITE>\" and name_template \"Cox_payment_data_full_<SITE>_{yyyymmdd}.csv\"",
+    "confidence_pct": 100.0,
+    "support_rows": 23,
+    "id": "cross.cox_site_id"
+   },
+   {
+    "rule": "txt family A/daily: name_template == <entity>_daily_{yyyymmdd}.txt (strict; 5 rows use <entity>_{yyyymmdd}.txt)",
+    "confidence_pct": 85.3,
+    "support_rows": 34,
+    "id": "ora.name_strict_daily_A"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.format",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "CSV writer settings.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3065",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.format.delimiter",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "basic",
+  "description": "Field delimiter.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3066",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "|",
+    "count": 117
+   },
+   {
+    "value": ",",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "file.format.delimiter == \"|\" regardless of extension",
+    "confidence_pct": 99.2,
+    "support_rows": 118,
+    "id": "ora.csv_comma_delim"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.format.header",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Write header row.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3067",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.format.null_value",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "advanced",
+  "description": "NULL representation (empty string allowed, key required).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3068",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.format.quoting",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "all",
+   "minimal",
+   "none"
+  ],
+  "required": true,
+  "ui_tier": "advanced",
+  "description": "csv quoting mode.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3069",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "minimal",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.format.quotechar",
+  "type": "string(1 char)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "advanced",
+  "description": "Quote character.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3071",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "\"",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.format.escapechar",
+  "type": "string(0-1 char)",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Escape char; \"\" = none.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3075",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "\\",
+    "count": 117
+   },
+   {
+    "value": "",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.format.encoding",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "advanced",
+  "description": "File encoding.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3081",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "utf-8",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.format.line_ending",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "\n",
+   "\r\n",
+   "\\n",
+   "\\r\\n"
+  ],
+  "required": true,
+  "ui_tier": "advanced",
+  "description": "Line terminator (escaped forms normalized).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3082",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "\n",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.format.quote_header",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Quote header cells when per-column quoting active.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3096",
+  "frequency": {
+   "rows": 1,
+   "pct_of_mode_rows": 0.8,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": false,
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.split",
+  "type": "object",
+  "default": {
+   "enabled": false
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Line-safe size split.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5011",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.split.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Enable split.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5012",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 117
+   },
+   {
+    "value": false,
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.split.size",
+  "type": "string",
+  "default": "",
+  "enum": null,
+  "required": "conditional: needed when split.enabled (e.g. \"1 GB\")",
+  "ui_tier": "basic",
+  "description": "<int><unit> using size_unit_map units B/KB/MB/GB/TB.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5013, parse_size_to_bytes",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "1 GB",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.split.include_header_in_parts",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Header in each part.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5016",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file.split.first_part_ind",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Whether first part also gets a part index suffix.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5014",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 91
+   },
+   {
+    "value": false,
+    "count": 27
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "file.split.first_part_ind == false iff csv family with \"_full_\"/\"_delta_\" payments naming (Cox_*payment*)",
+    "confidence_pct": 99.2,
+    "support_rows": 118,
+    "id": "ora.first_part_ind_csv"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.compression",
+  "type": "object",
+  "default": {
+   "enabled": false
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Compression.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4328",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.compression.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Produce compressed artifact.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4364",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 116
+   },
+   {
+    "value": false,
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "compression.enabled == any(destination.upload_variant contains \"COMPRESSED\")",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.comp_variants"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.compression.type",
+  "type": "string",
+  "default": null,
+  "enum": [
+   "gzip",
+   "bz2",
+   "zip"
+  ],
+  "required": "conditional: required when compression.enabled",
+  "ui_tier": "basic",
+  "description": "Codec; extension derived (.gz/.bz2/.zip).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L2435",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "gzip",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.done_file",
+  "type": "object",
+  "default": {
+   "enabled": false
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Manifest done file (lines \"<file> | <count>[ | <size>]\").",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4337",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.done_file.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Write done file.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4376",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 116
+   },
+   {
+    "value": false,
+    "count": 2
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.done_file.name_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when done_file.enabled",
+  "ui_tier": "basic",
+  "description": "Done name; \".done\" appended if missing.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3256",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 92,
+  "sample_values": [
+   {
+    "value": "biller_offers_daily_hist_{yyyymmdd_start}_{yyyymmdd_end}.txt.done",
+    "count": 17
+   },
+   {
+    "value": "resi_subscriber_activity_se_daily_hist_{yyyymmdd_start}_{yyyymmdd_end}.txt.done",
+    "count": 7
+   },
+   {
+    "value": "labor_daily_hist_{yyyymmdd}.txt.done",
+    "count": 2
+   },
+   {
+    "value": "labor_daily_{yyyymmdd}.txt.done",
+    "count": 2
+   },
+   {
+    "value": "infogix_pin_daily_hist_{yyyymmdd}.txt.done",
+    "count": 2
+   },
+   {
+    "value": "agent_contact_transaction_chat_daily_hist_{yyyymmdd_start}_{yyyymmdd_end}.txt.done",
+    "count": 2
+   },
+   {
+    "value": "contact_function_group_ref_daily_{yyyymmdd}.txt.done",
+    "count": 1
+   },
+   {
+    "value": "disconnect_line_daily_hist_{yyyymmdd_start}_{yyyymmdd_end}.txt.done",
+    "count": 1
+   },
+   {
+    "value": "agent_contact_transaction_call_daily_{yyyymmdd}.txt.done",
+    "count": 1
+   },
+   {
+    "value": "tech_labor_management_daily_{yyyymmdd}.txt.done",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "done_file.name_template derivation (general form), restricted to done_file.enabled=true",
+    "confidence_pct": 100.0,
+    "support_rows": 116,
+    "id": "ora.done_name_enabled_only"
+   },
+   {
+    "rule": "done_file.name_template == file.name_template + \".done\" (txt family) OR file.name_template with extension replaced by \".done\" (csv family)",
+    "confidence_pct": 98.3,
+    "support_rows": 118,
+    "id": "ora.done_name_general"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.done_file.output_dir",
+  "type": "string(path)",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when done_file.enabled",
+  "ui_tier": "basic",
+  "description": "Where done file is written.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3255",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 43,
+  "sample_values": [
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/cox_payment_data/compressed",
+    "count": 24
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/biller_offers/encrypted",
+    "count": 18
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/resi_subscriber_activity_se/encrypted",
+    "count": 8
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/labor/encrypted",
+    "count": 4
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/agent_contact_transaction_chat/encrypted",
+    "count": 3
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/contact_function_group_ref/encrypted",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/disconnect_line/encrypted",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/agent_contact_transaction_call/encrypted",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/tech_labor_management/encrypted",
+    "count": 2
+   },
+   {
+    "value": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/tech_labor_activity/encrypted",
+    "count": 2
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "done_file.output_dir == file.output_dir + (\"/compressed\" if csv family else \"/encrypted\")",
+    "confidence_pct": 97.5,
+    "support_rows": 118,
+    "id": "ora.done_dir_by_family"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.done_file.upload",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Upload done file to each destination.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5770",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.done_file.upload.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Enable upload.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5771",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.done_file.upload.key_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": "conditional: required when upload.enabled",
+  "ui_tier": "basic",
+  "description": "Key template for done file.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5772",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 4,
+  "sample_values": [
+   {
+    "value": "snapshot_dt={yyyymmdd}/{filename}",
+    "count": 86
+   },
+   {
+    "value": "dt={yyyymmdd}/{filename}",
+    "count": 29
+   },
+   {
+    "value": "{filename}",
+    "count": 2
+   },
+   {
+    "value": "batch_dt={yyyymmdd}/{filename}",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "done_file.upload.key_template == every destinations[].key_template",
+    "confidence_pct": 100.0,
+    "support_rows": 118,
+    "id": "ora.dest_key_eq_done_key"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.done_file.upload.exists_behavior",
+  "type": "string",
+  "default": "overwrite",
+  "enum": [
+   "skip",
+   "overwrite",
+   "fail"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Exists behavior for done file.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L5773",
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "overwrite",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file_size",
+  "type": "object",
+  "default": {
+   "enabled": false
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Record artifact sizes in audit/done.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4330",
+  "frequency": {
+   "rows": 37,
+   "pct_of_mode_rows": 31.4,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [
+   {
+    "rule": "file_size block present iff csv family",
+    "confidence_pct": 90.7,
+    "support_rows": 118,
+    "id": "ora.file_size_present"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file_size.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Enable size capture.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4331",
+  "frequency": {
+   "rows": 37,
+   "pct_of_mode_rows": 31.4,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 37
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file_size.unit",
+  "type": "string",
+  "default": "",
+  "enum": [
+   "B",
+   "KB",
+   "MB",
+   "GB"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Unit (empty -> B with warning; invalid raises).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4332, calculate_file_size",
+  "frequency": {
+   "rows": 37,
+   "pct_of_mode_rows": 31.4,
+   "mode_rows": 118
+  },
+  "distinct_values": 3,
+  "sample_values": [
+   {
+    "value": "GB",
+    "count": 27
+   },
+   {
+    "value": "MB",
+    "count": 8
+   },
+   {
+    "value": "KB",
+    "count": 2
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.file_size.include_in_done",
+  "type": "string(Y/N)",
+  "default": "N",
+  "enum": [
+   "Y",
+   "N"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Add size column to done manifest.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4334",
+  "frequency": {
+   "rows": 35,
+   "pct_of_mode_rows": 29.7,
+   "mode_rows": 118
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "N",
+    "count": 33
+   },
+   {
+    "value": "Y",
+    "count": 2
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count",
+  "type": "object",
+  "default": {
+   "enabled": true
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Zero-record file check. ABSENT block => check ENABLED with action WARN, no email.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4308",
+  "frequency": {
+   "rows": 51,
+   "pct_of_mode_rows": 43.2,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count.enabled",
+  "type": "boolean",
+  "default": true,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Enable zero-record check.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4309",
+  "frequency": {
+   "rows": 51,
+   "pct_of_mode_rows": 43.2,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 51
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count.action",
+  "type": "string",
+  "default": "warn",
+  "enum": [
+   "WARN",
+   "FAIL"
+  ],
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Case-insensitive; unknown -> WARN.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4310",
+  "frequency": {
+   "rows": 50,
+   "pct_of_mode_rows": 42.4,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "WARN",
+    "count": 50
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count.email",
+  "type": "object",
+  "default": {
+   "enabled": false
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Aggregated alert email.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4314",
+  "frequency": {
+   "rows": 51,
+   "pct_of_mode_rows": 43.2,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count.email.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Send alert.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3880",
+  "frequency": {
+   "rows": 51,
+   "pct_of_mode_rows": 43.2,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": true,
+    "count": 51
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count.email.to",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Recipients.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3883",
+  "frequency": {
+   "rows": 51,
+   "pct_of_mode_rows": 43.2,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "<email>,<email>,<email>,<email>,<email>,<email>",
+    "count": 51
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count.email.cc",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "CC.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3884",
+  "frequency": {
+   "rows": 51,
+   "pct_of_mode_rows": 43.2,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "",
+    "count": 51
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "validate_file_count.email.cc and bcc empty",
+    "confidence_pct": 100.0,
+    "support_rows": 51,
+    "id": "ora.validate_email_eq_none"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count.email.bcc",
+  "type": "string(csv emails)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "BCC.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3885",
+  "frequency": {
+   "rows": 51,
+   "pct_of_mode_rows": 43.2,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "",
+    "count": 51
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count.email.from",
+  "type": "string(email)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "From (env HZN_SMTP_FROM fallback).",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3889",
+  "frequency": {
+   "rows": 50,
+   "pct_of_mode_rows": 42.4,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "<email>",
+    "count": 50
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count.email.subject",
+  "type": "string",
+  "default": "Zero records file alert",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Subject prefix; \" | <TABLE> | <date>\" appended.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L3900",
+  "frequency": {
+   "rows": 51,
+   "pct_of_mode_rows": 43.2,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "Horizon - B1 Day1 Reporting - Zero Record Alert",
+    "count": 51
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.data_reprocess",
+  "type": "object",
+  "default": {
+   "enabled": false
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "One-shot clear of local+S3 artifacts before extract; auto-reset to enabled=false after success.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4344",
+  "frequency": {
+   "rows": 1,
+   "pct_of_mode_rows": 0.8,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.data_reprocess.enabled",
+  "type": "boolean",
+  "default": false,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Enable.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4345",
+  "frequency": {
+   "rows": 1,
+   "pct_of_mode_rows": 0.8,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": false,
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.data_reprocess.scope",
+  "type": "string",
+  "default": "",
+  "enum": [
+   "ALL",
+   "THIS_RUN",
+   "HIST",
+   "INC"
+  ],
+  "required": "conditional: required when data_reprocess.enabled (raises)",
+  "ui_tier": "advanced",
+  "description": "HIST = files with _hist in name; INC = without; THIS_RUN = exact run files.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4346, L4822",
+  "frequency": {
+   "rows": 1,
+   "pct_of_mode_rows": 0.8,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "HIST",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.size_unit_map",
+  "type": "object",
+  "default": {
+   "B": 1,
+   "KB": 1024,
+   "MB": 1048576,
+   "GB": 1073741824,
+   "TB": 1099511627776
+  },
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Unit table for file.split.size.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L4348",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.source_s3",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Source S3 location.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6270",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.source_s3.s3_path",
+  "type": "string(s3 uri)",
+  "default": null,
+  "enum": null,
+  "required": true,
+  "ui_tier": "required",
+  "description": "Source prefix.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6378",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 8,
+  "sample_values": [
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/business_sub_account_activity/incremental",
+    "count": 1
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/work_order/history",
+    "count": 1
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/premises/history",
+    "count": 1
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/premises/incremental",
+    "count": 1
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/customer_premises_equipment/incremental",
+    "count": 1
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/customer_premises_equipment/history",
+    "count": 1
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/business_sales_performance/incremental",
+    "count": 1
+   },
+   {
+    "value": "s3://cci-edie-charter-integration-prod/data/bi/business_account/incremental",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.source_s3.aws_profile",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Source profile.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6380",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "cx-prod",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.source_s3.include_globs",
+  "type": "array<string>",
+  "default": [
+   "*"
+  ],
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Object name globs.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6383",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "<len 2>",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.source_s3.key_template",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Key template locating files per window date.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6387",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "snapshot_dt={yyyymmdd}/{filename}",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.datetime",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Filename datetime parsing.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6393",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.datetime.filename_patterns",
+  "type": "array<object>",
+  "default": [],
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Items {regex, format, group}.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6394",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.datetime.filename_patterns[].regex",
+  "type": "string(regex)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Regex.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6435",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.datetime.filename_patterns[].format",
+  "type": "string(strptime)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Date format.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6436",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.datetime.filename_patterns[].group",
+  "type": "integer",
+  "default": 1,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Capture group.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6437",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Filename-based routing rules.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6399",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing.unmatched_files",
+  "type": "string",
+  "default": "TRANSFER",
+  "enum": [
+   "TRANSFER",
+   "SKIP"
+  ],
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Files matching no rule.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6401",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "SKIP",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing.rules",
+  "type": "array<object>",
+  "default": [],
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "First matching rule wins.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6400",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "<len 1>",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing.rules[].name",
+  "type": "string",
+  "default": "rule_<idx>",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Label.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6408",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 2,
+  "sample_values": [
+   {
+    "value": "daily_files",
+    "count": 5
+   },
+   {
+    "value": "history_files",
+    "count": 3
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "rule name == \"history_files\" iff filename_pattern contains \"_hist_\" else \"daily_files\"",
+    "confidence_pct": 100.0,
+    "support_rows": 8,
+    "id": "s3.rule_name_from_pattern"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing.rules[].filename_pattern",
+  "type": "string(regex)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "basic",
+  "description": "re.search against basename; capture groups hold dates.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6411",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 8,
+  "sample_values": [
+   {
+    "value": "business_sub_account_activity_daily_(\\d{8})",
+    "count": 1
+   },
+   {
+    "value": "work_order_daily_hist_(\\d{8})_(\\d{8})",
+    "count": 1
+   },
+   {
+    "value": "premises_daily_hist_(\\d{8})_(\\d{8})",
+    "count": 1
+   },
+   {
+    "value": "premises_daily_(\\d{8})",
+    "count": 1
+   },
+   {
+    "value": "customer_premises_equipment_daily_(\\d{8})",
+    "count": 1
+   },
+   {
+    "value": "customer_premises_equipment_daily_hist_(\\d{8})",
+    "count": 1
+   },
+   {
+    "value": "business_sales_performance_daily_(\\d{8})",
+    "count": 1
+   },
+   {
+    "value": "business_account_daily_(\\d{8})",
+    "count": 1
+   }
+  ],
+  "derivation": [
+   {
+    "rule": "filename_pattern starts with <entity from source s3_path> + \"_daily\"",
+    "confidence_pct": 100.0,
+    "support_rows": 8,
+    "id": "s3.pattern_from_entity"
+   }
+  ],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing.rules[].transfer_mode",
+  "type": "string",
+  "default": "ALL",
+  "enum": [
+   "ALL",
+   "PARTITION_DATE",
+   "DATE_RANGE"
+  ],
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Which matching files transfer.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6780",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "ALL",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing.rules[].date_extract_group",
+  "type": "integer",
+  "default": 1,
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Group holding YYYYMMDD.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6787",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 1,
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing.rules[].target_partition_strategy",
+  "type": "string",
+  "default": "WINDOW_DATE",
+  "enum": [
+   "WINDOW_DATE",
+   "FILE_DATE",
+   "CURRENT_DATE"
+  ],
+  "required": false,
+  "ui_tier": "basic",
+  "description": "Source of {target_yyyymmdd}.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6852",
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "WINDOW_DATE",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "used",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing.rules[].date_range",
+  "type": "object",
+  "default": {},
+  "enum": null,
+  "required": "conditional: start/end needed for DATE_RANGE",
+  "ui_tier": "advanced",
+  "description": "DATE_RANGE bounds.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6806",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing.rules[].date_range.start",
+  "type": "string(date)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "YYYY-MM-DD or YYYYMMDD.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6807",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.file_routing.rules[].date_range.end",
+  "type": "string(date)",
+  "default": "",
+  "enum": null,
+  "required": false,
+  "ui_tier": "advanced",
+  "description": "Inclusive end.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": true,
+  "code_ref": "L6808",
+  "frequency": {
+   "rows": 0,
+   "pct_of_mode_rows": 0.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "read_by_code_absent_in_configs",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.encryption.type",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "hidden",
+  "description": "DEAD: encryption is always gpg; key never read.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": false,
+  "code_ref": null,
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "gpg",
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "dead_in_config",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.pipeline",
+  "type": "object",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "hidden",
+  "description": "DEAD for S3_TO_S3: pipeline/max_workers is only read in TABLE_TO_S3.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": false,
+  "code_ref": null,
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 0,
+  "sample_values": [],
+  "derivation": [],
+  "status": "dead_in_config",
+  "notes": null
+ },
+ {
+  "path": "s3_to_s3_config.runtime.pipeline.max_workers",
+  "type": "integer",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "hidden",
+  "description": "DEAD for S3_TO_S3: only read in TABLE_TO_S3.",
+  "modes": [
+   "S3_TO_S3"
+  ],
+  "code_read": false,
+  "code_ref": null,
+  "frequency": {
+   "rows": 8,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 8
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": 8,
+    "count": 8
+   }
+  ],
+  "derivation": [],
+  "status": "dead_in_config",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.encryption.type",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "hidden",
+  "description": "DEAD: encryption is always gpg; key never read.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": false,
+  "code_ref": null,
+  "frequency": {
+   "rows": 118,
+   "pct_of_mode_rows": 100.0,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "gpg",
+    "count": 118
+   }
+  ],
+  "derivation": [],
+  "status": "dead_in_config",
+  "notes": null
+ },
+ {
+  "path": "table_to_s3_config.validate_file_count.alert",
+  "type": "string",
+  "default": null,
+  "enum": null,
+  "required": false,
+  "ui_tier": "hidden",
+  "description": "DEAD (typo of \"action\"): ignored, so action defaults to WARN.",
+  "modes": [
+   "TABLE_TO_S3"
+  ],
+  "code_read": false,
+  "code_ref": null,
+  "frequency": {
+   "rows": 1,
+   "pct_of_mode_rows": 0.8,
+   "mode_rows": 118
+  },
+  "distinct_values": 1,
+  "sample_values": [
+   {
+    "value": "WARN",
+    "count": 1
+   }
+  ],
+  "derivation": [],
+  "status": "dead_in_config",
+  "notes": null
+ }
+]

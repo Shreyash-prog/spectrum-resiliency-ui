@@ -1,0 +1,264 @@
+/* The workspace card page (after sign-in). Scoped under .ws-root; light/dark follow the app's `dark` class. */
+.ws-root { --ink: #0B1F3A; --electric: #007BFF; --cyan: #00D9FF; position: relative; min-height: 100vh; color: #fff; background: #030B1D; font-family: 'Geist Variable', system-ui, sans-serif; overflow-x: hidden; isolation: isolate; -webkit-font-smoothing: antialiased; }
+html:not(.dark) .ws-root { background: #f6f9fe; }
+.ws-root *, .ws-root *::before, .ws-root *::after { box-sizing: border-box; }
+
+/* light-trail film behind the cards */
+.ws-root .amb { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.ws-root .film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ws-root .film-shade { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 45%, rgb(3 11 29 / .05), rgb(3 11 29 / .45)), linear-gradient(180deg, rgb(3 11 29 / .35), transparent 25%, transparent 75%, rgb(3 11 29 / .35)); }
+html:not(.dark) .ws-root .film-shade { background: linear-gradient(180deg, rgb(255 255 255 / .74), rgb(246 249 254 / .66)); }
+
+/* navy glass header band, identical in both modes */
+.ws-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 40px;
+  background: linear-gradient(180deg, rgb(11 31 58 / .96), rgb(11 31 58 / .9)); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border-bottom: 1px solid rgb(255 255 255 / .16); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 10px 30px -18px rgb(0 0 0 / .6); color: #fff; }
+.ws-top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, #00D9FF 30%, #007BFF 70%, transparent); opacity: .55; }
+.ws-brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+.ws-brand svg { width: 40px; height: 40px; filter: drop-shadow(0 0 10px rgb(0 160 255 / .5)); }
+.ws-brand b { display: block; font-size: 22px; font-weight: 650; letter-spacing: -0.035em; line-height: 1; }
+.ws-brand i { display: block; margin-top: 4px; font-style: normal; font-size: 10.5px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: #00D9FF; }
+.ws-right { display: flex; align-items: center; gap: 12px; }
+.ws-chip { font-size: 12px; padding: 6px 12px; border-radius: 999px; color: #ffcf6e; background: rgb(255 207 110 / .1); border: 1px solid rgb(255 207 110 / .45); white-space: nowrap; }
+.ws-user { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: 999px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .2); transition: background .2s, scale .2s; }
+.ws-user:hover { background: rgb(255 255 255 / .18); scale: 1.03; }
+.ws-user:focus-visible { outline: 2px solid #00D9FF; outline-offset: 2px; }
+.ws-user .uface { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #1a3a66; flex: none; }
+.ws-user .uface svg { width: 100%; height: 100%; display: block; }
+.ws-user .who { font-size: 13px; line-height: 1.2; color: #fff; } .ws-user .who small { display: block; color: rgb(255 255 255 / .88); font-size: 11.5px; }
+.ws-menu { position: absolute; right: 0; top: calc(100% + 10px); width: 260px; padding: 8px; border-radius: 16px; z-index: 40; color: #EAF2FF;
+  background: linear-gradient(160deg, rgb(16 34 66 / .97), rgb(6 16 36 / .98)); border: 1px solid rgb(255 255 255 / .14); box-shadow: 0 30px 70px -20px rgb(30 32 48 / .7); }
+.ws-menu .hd { padding: 8px 10px 10px; border-bottom: 1px solid rgb(255 255 255 / .1); margin-bottom: 6px; }
+.ws-menu .hd b { display: block; font-size: 14px; } .ws-menu .hd small { color: #b9c8de; font-size: 12px; }
+.ws-menu .pill { display: inline-block; margin-top: 6px; margin-right: 4px; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgb(255 255 255 / .1); color: #dbe8f8; }
+.ws-menu button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border-radius: 10px; font-size: 13.5px; }
+.ws-menu button:hover, .ws-menu button:focus-visible { background: rgb(255 255 255 / .1); }
+.ws-menu button.danger { color: #ff9aa7; }
+.ws-menu svg { width: 16px; height: 16px; opacity: .8; }
+
+/* the deck */
+.ws-main { position: relative; z-index: 1; padding: 0 40px 8vh; max-width: 1520px; margin: 0 auto; min-height: calc(100vh - 70px); display: flex; flex-direction: column; justify-content: center; }
+.ws-deck { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 22px; perspective: 1600px; }
+.ws-slot { position: relative; aspect-ratio: 5 / 8.8; outline: none; color: #fff; }
+.ws-slot:focus-visible .tilt { outline: 3px solid #00D9FF; outline-offset: 4px; border-radius: 24px; }
+.ws-slot .tilt { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .25s ease-out; }
+.ws-slot .flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2,.85,.25,1); }
+.ws-slot:hover .flip, .ws-slot:focus-within .flip, .ws-slot.flipped .flip { transform: rotateY(180deg); }
+.ws-slot .face { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 34px 60px -24px rgb(0 0 0 / .75), 0 0 46px -14px rgb(var(--c) / .8), inset 0 1px 0 rgb(255 255 255 / .35); }
+html:not(.dark) .ws-slot .face { box-shadow: 0 30px 50px -26px rgb(var(--c) / .7), 0 12px 24px -14px rgb(11 31 58 / .3), inset 0 1px 0 rgb(255 255 255 / .35); }
+.ws-slot .front { background: linear-gradient(165deg, rgb(var(--c2)), rgb(var(--c)) 55%, rgb(var(--c3))); }
+.ws-slot .front::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 18%, rgb(255 255 255 / .35), transparent 45%), repeating-linear-gradient(115deg, rgb(255 255 255 / .05) 0 2px, transparent 2px 14px); }
+.ws-slot .word { position: absolute; left: 0; right: 0; top: 11%; text-align: center; font-size: clamp(30px, 3.2vw, 52px); font-weight: 800; letter-spacing: -0.04em; line-height: .86; text-transform: uppercase; color: rgb(255 255 255 / .92); text-shadow: 0 4px 24px rgb(0 0 0 / .18); }
+.ws-slot .word em { display: block; font-style: normal; color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / .8); }
+.ws-slot .num { position: absolute; left: 16px; top: 14px; font-size: 13px; font-weight: 600; letter-spacing: .08em; color: rgb(255 255 255 / .85); }
+.ws-slot .ico { position: absolute; right: 12px; top: 10px; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgb(255 255 255 / .2); border: 1px solid rgb(255 255 255 / .35); }
+.ws-slot .ico svg { width: 20px; height: 20px; }
+.ws-slot .who { position: absolute; left: 50%; bottom: 15%; width: 96%; translate: -50% 0; transition: translate .5s cubic-bezier(.2, 0, 0, 1); }
+.ws-slot:hover .who { translate: -50% -6px; }
+.ws-slot .who svg { width: 100%; height: auto; overflow: visible; display: block; }
+.ws-slot .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 16px 14px; background: linear-gradient(180deg, transparent, rgb(var(--c3) / .92) 60%); }
+.ws-slot .name b { display: block; font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+.ws-slot .name small { font-size: 12px; color: rgb(255 255 255 / .86); }
+.ws-slot .lock { position: absolute; left: 44px; top: 11px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .04em; background: rgb(255 255 255 / .92); color: #0B1F3A; }
+.ws-slot .back { transform: rotateY(180deg); padding: 22px 20px 18px; display: flex; flex-direction: column; background: linear-gradient(170deg, rgb(var(--c3)), rgb(var(--c)) 130%); }
+.ws-slot .back::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 85% 0%, rgb(255 255 255 / .22), transparent 50%); pointer-events: none; }
+.ws-slot .back > * { position: relative; }
+.ws-slot .back .k { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgb(255 255 255 / .85); }
+.ws-slot .back h2 { margin-top: 6px; font-size: 22px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
+.ws-slot .back p { margin-top: 8px; font-size: 13px; line-height: 1.45; color: rgb(255 255 255 / .92); }
+.ws-slot .back ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; font-size: 13px; min-height: 0; overflow: hidden; }
+.ws-slot .back > .k, .ws-slot .back > h2, .ws-slot .back > p, .ws-slot .back > .open { flex: none; }  /* the Open button can never be pushed off the card */
+.ws-slot .back li { display: flex; gap: 8px; align-items: flex-start; }
+.ws-slot .back li::before { content: ''; flex: none; width: 6px; height: 6px; margin-top: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgb(255 255 255 / .25); }
+.ws-slot .back .live { margin-top: auto; padding-top: 12px; font-size: 12px; color: rgb(255 255 255 / .9); display: flex; align-items: center; gap: 7px; }
+.ws-slot .back .live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: ws-pulse 1.8s infinite; flex: none; }
+@keyframes ws-pulse { 50% { opacity: .3; } }
+.ws-slot .open { all: unset; box-sizing: border-box; cursor: pointer; position: relative; overflow: hidden; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 12px; font-size: 14px; font-weight: 600; color: rgb(var(--c3)); background: #fff; box-shadow: 0 10px 24px -12px rgb(30 32 48 / .45); transition: translate .2s, box-shadow .2s; }
+.ws-slot .open::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(var(--c) / .25) 50%, transparent 70%); translate: -120% 0; transition: translate .6s; }
+.ws-slot .open:hover { translate: 0 -2px; box-shadow: 0 16px 30px -12px rgb(0 0 0 / .6), 0 0 0 3px rgb(255 255 255 / .35); } .ws-slot .open:hover::after { translate: 120% 0; }
+.ws-slot .open:active { scale: .97; }
+.ws-slot .open:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.ws-slot .shine { position: absolute; inset: 0; border-radius: 22px; pointer-events: none; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / .28), transparent 60%); opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light; }
+.ws-slot:hover .shine { opacity: 1; }
+
+/* deal-in: cards fly up face-down and turn over one after another */
+.ws-slot { opacity: 0; translate: 0 70px; rotate: 0 0 1 -4deg; }
+.ws-slot.in { animation: ws-deal .7s cubic-bezier(.2, 0, 0, 1) forwards; }
+.ws-slot.in .flip { animation: ws-turn .7s cubic-bezier(.2, 0, 0, 1); }
+@keyframes ws-deal { to { opacity: 1; translate: 0 0; rotate: 0 0 1 0deg; } }
+@keyframes ws-turn { from { transform: rotateY(-180deg); } }
+
+/* illustration motion */
+.ws-slot .art .gear { animation: ws-spin 14s linear infinite; } @keyframes ws-spin { to { rotate: 360deg; } }
+.ws-slot .art .knob1 { animation: ws-k1 4s ease-in-out infinite; } @keyframes ws-k1 { 0%, 45% { transform: translateX(0); } 55%, 100% { transform: translateX(-16px); } }
+.ws-slot .art .knob2 { animation: ws-k2 5s ease-in-out infinite; transform-box: fill-box; } @keyframes ws-k2 { 50% { transform: translateX(-22px); } }
+.ws-slot .art .fillbar { animation: ws-k2w 5s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; } @keyframes ws-k2w { 50% { transform: scaleX(.66); } }
+.ws-slot .art .trend { stroke-dasharray: 220; stroke-dashoffset: 220; animation: ws-draw 3.6s ease-in-out infinite; } @keyframes ws-draw { 40%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -220; } }
+.ws-slot .art .ping { transform-box: fill-box; transform-origin: center; animation: ws-ping 1.8s ease-out infinite; } @keyframes ws-ping { to { transform: scale(3.2); opacity: 0; } }
+.ws-slot .art .lens { animation: ws-lens 6s ease-in-out infinite; } @keyframes ws-lens { 50% { transform: translate(-10px, -4px); } }
+.ws-slot .art .orb { transform-box: fill-box; transform-origin: center; animation: ws-orb 3.4s ease-in-out infinite; } @keyframes ws-orb { 50% { transform: scale(1.05); filter: brightness(1.1); } }
+.ws-slot .art .orbit-ring { transform-box: fill-box; transform-origin: center; animation: ws-ring 8s linear infinite; } @keyframes ws-ring { to { transform: rotate(360deg); } }
+.ws-slot .art .bub1 { animation: ws-bob 4s ease-in-out infinite; } .ws-slot .art .bub2 { animation: ws-bob 4s ease-in-out -2s infinite; } @keyframes ws-bob { 50% { translate: 0 -4px; } }
+.ws-slot .art .flow { animation: ws-flow 2.4s linear infinite; } .ws-slot .art .flow.f2 { animation-delay: -1.2s; } @keyframes ws-flow { from { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { transform: translateX(56px); opacity: 0; } }
+.ws-slot .art .shield { transform-box: fill-box; transform-origin: center bottom; animation: ws-shield 5s ease-in-out infinite; } @keyframes ws-shield { 50% { transform: translateY(-4px); } }
+.ws-slot .art .tick { stroke-dasharray: 40; stroke-dashoffset: 40; animation: ws-tick 5s ease-in-out infinite; } @keyframes ws-tick { 20%, 90% { stroke-dashoffset: 0; } }
+.ws-slot .art .row { animation: ws-rowin 6s ease-in-out infinite; } .ws-slot .art .r1 { animation-delay: .3s; } .ws-slot .art .r2 { animation-delay: .6s; } .ws-slot .art .r3 { animation-delay: .9s; } @keyframes ws-rowin { 0%, 100% { opacity: 1; } 8% { opacity: .35; } }
+.ws-slot .art .key { animation: ws-key 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 30% 50%; } @keyframes ws-key { 50% { rotate: 14deg; } }
+.ws-slot .art .beat { stroke-dasharray: 60 200; animation: ws-beat 2.2s linear infinite; } @keyframes ws-beat { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+.ws-slot .art .file { offset-path: path('M30 150 H150'); animation: ws-file 3.2s cubic-bezier(.5,0,.5,1) infinite; } .ws-slot .art .file.f2 { animation-delay: -1.6s; } @keyframes ws-file { from { offset-distance: 0%; opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+
+.ws-zoom { position: fixed; z-index: 60; border-radius: 22px; pointer-events: none; box-shadow: 0 40px 80px -30px rgb(30 32 48 / .45); }
+
+@media (max-width: 1180px) { .ws-deck { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ws-slot { aspect-ratio: 5 / 6.4; } }
+@media (max-width: 760px) {
+  .ws-top { padding: 12px 16px; flex-wrap: wrap; } .ws-user .who, .ws-chip { display: none; } .ws-user { padding: 3px; }
+  .ws-slot .word { top: 17%; } .ws-slot .lock { left: 38px; top: 12px; font-size: 10px; padding: 3px 7px; }
+  .ws-main { padding: 20px 16px 40px; justify-content: flex-start; }
+  .ws-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .ws-slot { aspect-ratio: 5 / 7.6; }
+  .ws-slot .back { padding: 16px 14px 14px; } .ws-slot .back h2 { font-size: 18px; } .ws-slot .back p { display: none; } .ws-slot .back ul { font-size: 12px; margin-top: 8px; }
+}
+html[data-motion='off'] .ws-slot .art *, html[data-motion='off'] .ws-slot .back .live::before { animation: none !important; }
+html[data-motion='off'] .ws-slot { opacity: 1; translate: 0 0; rotate: none; }
+html[data-motion='off'] .ws-slot.in, html[data-motion='off'] .ws-slot.in .flip { animation: none; }
+html[data-motion='off'] .ws-slot .flip { transition: none; }
+
+/* ---- v1.6: cards that belong to the space scene ---------------------------------------------------------- */
+/* dark: saturated glass with a rim and glow in the card's own colour */
+html.dark .ws-slot .face { box-shadow: 0 34px 60px -26px rgb(30 32 48 / .7), 0 0 0 1.5px rgb(var(--c2) / .75), 0 0 44px -6px rgb(var(--c) / .7), inset 0 1px 0 rgb(255 255 255 / .4); }
+html.dark .ws-slot .front { background: linear-gradient(165deg, rgb(var(--c2) / .94), rgb(var(--c) / .9) 55%, rgb(var(--c3) / .94)); }
+html.dark .ws-slot:hover .face { box-shadow: 0 40px 70px -26px rgb(30 32 48 / .7), 0 0 0 2px rgb(var(--c2)), 0 0 70px -4px rgb(var(--c) / .9), inset 0 1px 0 rgb(255 255 255 / .45); }
+
+/* light: the same saturated card as dark (the reference keeps its hero card identical in both themes), softer shadow */
+html:not(.dark) .ws-slot .face { box-shadow: 0 30px 50px -28px rgb(var(--c3) / .7), 0 0 0 1px rgb(var(--c) / .35), inset 0 1px 0 rgb(255 255 255 / .4); }
+html:not(.dark) .ws-slot:hover .face { box-shadow: 0 40px 64px -28px rgb(var(--c3) / .75), 0 0 0 1.5px rgb(var(--c2) / .8), inset 0 1px 0 rgb(255 255 255 / .45); }
+
+/* lively: each card floats on its own rhythm once dealt */
+.ws-slot.in .tilt { animation: ws-float 9s cubic-bezier(.45,0,.55,1) infinite; }
+.ws-slot.in:nth-child(2) .tilt { animation-delay: -1.2s; } .ws-slot.in:nth-child(3) .tilt { animation-delay: -2.4s; }
+.ws-slot.in:nth-child(4) .tilt { animation-delay: -3.6s; } .ws-slot.in:nth-child(5) .tilt { animation-delay: -4.8s; } .ws-slot.in:nth-child(6) .tilt { animation-delay: -6s; }
+.ws-slot:hover .tilt { animation-play-state: paused; }
+@keyframes ws-float { 50% { translate: 0 -6px; } }
+html[data-motion='off'] .ws-slot.in .tilt { animation: none; }
+html.dark .ws-slot .num { color: #fff; text-shadow: 0 1px 6px rgb(30 32 48 / .45); }
+.ws-slot .num { padding: 2px 7px; margin: -2px 0 0 -6px; border-radius: 999px; color: #fff; background: rgb(3 11 29 / .5); text-shadow: none; }
+
+/* ---------- v1.7 floating top bar (cards page and workspaces), theme-aware, after the reference ---------- */
+.ws-top { position: sticky; top: 12px; z-index: 30; margin: 12px 16px 0; padding: 10px 14px 10px 18px; border-radius: 20px; gap: 14px;
+  color: rgb(38 48 77); background: rgb(255 255 255 / .86); border: 1px solid rgb(233 233 236); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 1px 2px rgb(16 16 20 / .04), 0 14px 34px -20px rgb(16 16 20 / .25); }
+.ws-top::after { display: none; }
+html.dark .ws-top { color: rgb(var(--ink)); background: rgb(var(--surface) / .94); border-color: rgb(var(--clay-edge) / .25); }
+.ws-top .ws-brand { color: inherit; } .ws-top .ws-brand b { font-size: 19px; font-weight: 650; }
+.ws-top .ws-brand svg { width: 34px; height: 34px; filter: none; }
+.ws-top .ws-brand i { color: rgb(var(--brand-600)); font-size: 9.5px; }
+.ws-top .ws-chip { color: rgb(var(--warn)); background: rgb(var(--warn) / .12); border-color: rgb(var(--warn) / .4); }
+.ws-top .ws-user { background: rgb(var(--sunken)); border-color: rgb(var(--line)); } .ws-top .ws-user:hover { background: rgb(var(--hover)); }
+.ws-top .ws-user .who { color: rgb(var(--ink)); } .ws-top .ws-user .who small { color: rgb(var(--ink-3)); }
+
+.ws-top .sp-thm { background: rgb(var(--sunken)); border-color: rgb(var(--line)); }
+.ws-top .sp-snd { color: rgb(var(--ink)); background: rgb(var(--sunken)); border-color: rgb(var(--line)); }
+.ws-top .sp-thm:focus-visible, .ws-top .sp-snd:focus-visible, .ws-top .ws-user:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+.ws-main { min-height: calc(100vh - 84px); }
+@media (max-width: 760px) { .ws-top { margin: 8px 8px 0; padding: 8px 10px; top: 8px; border-radius: 16px; } }
+
+/* ---------- cards page background: the supplied loops, as is ---------- */
+.ws-bg { position: absolute; inset: 0; background: #04102a; }
+html:not(.dark) .ws-bg { background: #cfe3fb; }
+.ws-bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; opacity: 0; transition: opacity .6s ease; }
+.ws-bg video.on { opacity: 1; }
+
+/* v1.9 smoothness. Measured with e2e-so/motion-perf.mjs: the costs on this page were (1) the top bar blurring a video
+   that changes every frame, (2) every card's illustration repainting continuously, (3) drop-shadow filters on the art.
+   The bar is a solid fill; a card's illustration animates while it is hovered or focused and rests on its finished
+   drawing otherwise. The cards still float and the background still loops. */
+.ws-root .ws-top, .ws-root .ws-top * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.ws-top { background: rgb(255 255 255 / .95); }
+
+.ws-slot:not(:hover):not(:focus-within) .art * { animation: none !important; }
+.ws-slot:not(:hover):not(:focus-within) .art :is(.trend, .tick) { stroke-dashoffset: 0; }
+
+/* v1.9 contrast: secondary text in the top bar and on the coloured card faces */
+
+
+.ws-slot .name small { color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
+
+/* ---------- v1.10 motion: unhurried and continuous (after the demand portal's easing) ---------- */
+/* flip: symmetric ease-in-out over 1.05 s, so it starts and lands softly; a short hover intent (90 ms) means sweeping
+   the pointer across the deck does not flip every card; turning back starts at once */
+.ws-slot .flip { transition: transform 1.05s cubic-bezier(.65, 0, .35, 1); will-change: transform; }
+.ws-slot:hover .flip, .ws-slot:focus-within .flip { transition-delay: 90ms; }
+/* tilt trails the pointer instead of snapping to it, and settles back slowly */
+.ws-slot .tilt { transition: transform .7s cubic-bezier(.2, 0, 0, 1); will-change: transform; }
+/* glow and shine fade with the flip */
+.ws-slot .face { transition: box-shadow .7s cubic-bezier(.2, 0, 0, 1); }
+.ws-slot .shine { transition: opacity .6s cubic-bezier(.2, 0, 0, 1); }
+/* dealing: each card lands softly (1 s), turning over as it arrives */
+.ws-slot.in { animation: ws-deal 1s cubic-bezier(.2, 0, 0, 1) forwards; }
+.ws-slot.in .flip { animation: ws-turn 1.2s cubic-bezier(.2, 0, 0, 1); }
+/* floating is slower and smaller, and pauses where it is on hover */
+.ws-slot.in .tilt { animation-duration: 11s; }
+@keyframes ws-float { 50% { translate: 0 -5px; } }
+.ws-slot .open { transition: transform .3s cubic-bezier(.34, 1.4, .64, 1), background-color .16s, box-shadow .3s cubic-bezier(.2, 0, 0, 1); }
+.ws-slot .open:hover { transform: translateY(-1px); }
+.ws-slot .open:active { transform: scale(.97); transition-duration: 90ms; }
+html[data-motion='off'] .ws-slot .flip, html[data-motion='off'] .ws-slot .tilt { transition: none; }
+.ws-zoom { inset: 0; left: 0; top: 0; width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; will-change: clip-path, opacity; }
+/* v1.11: tilt, lift and flip are springs driven from cardSpring.ts; CSS only draws */
+.ws-slot .tilt, .ws-slot .flip { transition: none !important; }
+.ws-slot:hover .flip, .ws-slot:focus-within .flip, .ws-slot.flipped .flip { transform: none; }
+.ws-slot.in .flip { animation: none; }
+/* v1.12: the backdrop is drawn in code (CardsBackdrop.tsx) */
+.ws-bg .ws-sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- v1.14 motion (tokens in area.css) ---------- */
+.ws-slot.in { animation: ws-deal .52s cubic-bezier(.22, 1, .36, 1) forwards; }
+.ws-slot.in.instant { animation: none; opacity: 1; translate: 0 0; rotate: none; }   /* back from a workspace: already on the table */
+.ws-slot .face { transition: box-shadow .2s cubic-bezier(.22, 1, .36, 1); }
+.ws-slot .shine { transition: opacity .2s cubic-bezier(.22, 1, .36, 1); }
+.ws-slot .open { transition: transform .18s cubic-bezier(.22, 1, .36, 1), background-color .15s, box-shadow .18s cubic-bezier(.22, 1, .36, 1); }
+.ws-slot .open:active { transform: scale(.97); transition-duration: .1s; }
+
+/* ---------- v1.26: the cards page is alive: drifting colour behind the deck, a heading, breathing ground glow, one soft sheen per card ---------- */
+.ws-aurora { position: absolute; inset: -10% -5%; overflow: hidden; pointer-events: none; }
+.ws-aurora i { position: absolute; width: 46vw; height: 46vw; max-width: 760px; max-height: 760px; border-radius: 50%; filter: blur(90px); opacity: .5; will-change: transform; mix-blend-mode: normal; }
+.ws-aurora i:nth-child(1) { left: -6%; top: -6%; background: radial-gradient(circle at 40% 40%, rgb(0 166 200 / .75), transparent 66%); animation: ws-drift-a 34s ease-in-out infinite alternate; }
+.ws-aurora i:nth-child(2) { right: -8%; top: 6%; background: radial-gradient(circle at 50% 50%, rgb(255 112 67 / .65), transparent 66%); animation: ws-drift-b 40s ease-in-out infinite alternate; }
+.ws-aurora i:nth-child(3) { left: 22%; bottom: -26%; background: radial-gradient(circle at 50% 50%, rgb(22 139 255 / .7), transparent 66%); animation: ws-drift-c 46s ease-in-out infinite alternate; }
+.ws-aurora i:nth-child(4) { right: 26%; bottom: -30%; background: radial-gradient(circle at 50% 50%, rgb(20 170 125 / .6), transparent 66%); animation: ws-drift-a 52s ease-in-out infinite alternate-reverse; }
+html:not(.dark) .ws-aurora i { opacity: .3; }
+@keyframes ws-drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(12vw, 9vh, 0) scale(1.18); } }
+@keyframes ws-drift-b { from { transform: translate3d(0, 0, 0) scale(1.1); } to { transform: translate3d(-14vw, 12vh, 0) scale(.92); } }
+@keyframes ws-drift-c { from { transform: translate3d(0, 0, 0) scale(.95); } to { transform: translate3d(10vw, -10vh, 0) scale(1.2); } }
+
+.ws-intro { text-align: center; margin: 0 auto 4vh; max-width: 640px; }
+.ws-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgb(var(--brand-600)); margin: 0 0 8px; opacity: 0; animation: ws-rise .7s .05s cubic-bezier(.2, 0, 0, 1) forwards; }
+.ws-lead { font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 0; color: rgb(var(--ink)); opacity: 0; animation: ws-rise .8s .18s cubic-bezier(.2, 0, 0, 1) forwards; }
+html:not(.dark) .ws-root .ws-lead { color: #0B1F3B; }   /* the cards page scopes its tokens for the dark hero: say the light-mode colour outright, or the heading is white on white */
+html:not(.dark) .ws-root .ws-eyebrow { color: #1D4ED8; }
+.dark .ws-lead { color: #f2f6ff; }
+@keyframes ws-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* a pool of the card's own colour under it that breathes, and a slow sheen that crosses the face once in a while */
+.ws-slot::before { content: ''; position: absolute; left: 10%; right: 10%; bottom: -26px; height: 56px; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(var(--c) / .6), transparent); filter: blur(14px); opacity: .55; animation: ws-breathe 5.2s ease-in-out infinite; }
+.ws-slot:nth-child(2n)::before { animation-delay: -1.7s; } .ws-slot:nth-child(3n)::before { animation-delay: -3.1s; }
+.ws-slot:hover::before { opacity: .95; transform: scale(1.12); transition: opacity .35s, transform .35s; }
+@keyframes ws-breathe { 50% { opacity: .9; transform: scaleX(1.08); } }
+.ws-slot .front::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .28) 50%, transparent 62%); transform: translateX(-120%); animation: ws-sheen 9s ease-in-out infinite; }
+.ws-slot:nth-child(2) .front::after { animation-delay: 1.2s; } .ws-slot:nth-child(3) .front::after { animation-delay: 2.4s; } .ws-slot:nth-child(4) .front::after { animation-delay: 3.6s; } .ws-slot:nth-child(5) .front::after { animation-delay: 4.8s; } .ws-slot:nth-child(6) .front::after { animation-delay: 6s; }
+@keyframes ws-sheen { 0%, 62% { transform: translateX(-120%); } 82%, 100% { transform: translateX(120%); } }
+.ws-slot:hover { z-index: 3; }
+html[data-motion='off'] .ws-aurora i, html[data-motion='off'] .ws-slot::before, html[data-motion='off'] .ws-slot .front::after { animation: none; }
+html[data-motion='off'] .ws-eyebrow, html[data-motion='off'] .ws-lead { animation: none; opacity: 1; }
+
+/* the Motion switch beside the sound switch: a labelled pill, not an icon alone */
+.sp-snd.sp-motion { width: auto; min-width: 44px; padding: 0 12px; gap: 6px; display: inline-flex; align-items: center; font: 600 12.5px/1 inherit; font-family: inherit; white-space: nowrap; }
+.ws-menu button[role='menuitemcheckbox'] { width: 100%; display: flex; align-items: center; gap: 10px; }
+
+/* Light mode: the profile chip and the amber chip sat on a near-white page with white / pale-amber text (nothing readable). */
+html:not(.dark) .ws-user { background: rgb(255 255 255 / .92); border: 1px solid rgb(11 31 58 / .22); box-shadow: 0 2px 8px -4px rgb(11 31 58 / .35); }
+html:not(.dark) .ws-user:hover { background: #fff; }
+html:not(.dark) .ws-user .who { color: #0b1f3a; }
+html:not(.dark) .ws-user .who small { color: #3d5478; }
+html:not(.dark) .ws-chip { color: #7a4b00; background: rgb(255 207 110 / .35); border-color: rgb(122 75 0 / .45); }

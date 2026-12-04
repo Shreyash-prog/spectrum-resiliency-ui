@@ -1,0 +1,37 @@
+/* Pulse Board in the light theme: a pale clay surface with dark text. The dark theme keeps its navy circuit board.
+   The board is drawn with fixed colours, so the light theme restyles them from here (CSS wins over SVG attributes). No violet anywhere. */
+html:not(.dark) .pb-root { background: linear-gradient(160deg, #f7faff 0%, #e8f0fc 60%, #dbe7fa 100%); color: #0b1f3b; border: 1px solid rgb(11 31 59 / .12);
+  box-shadow: inset 0 2px 3px rgb(255 255 255 / .9), inset 0 -12px 24px rgb(37 99 235 / .06), 0 22px 44px -26px rgb(11 31 59 / .35); }
+html:not(.dark) .pb-root [class*='text-white'] { color: #0b1f3b; }
+html:not(.dark) .pb-root .text-white\/80 { color: #3a4c6b; }
+html:not(.dark) .pb-root [class~='bg-white/10'] { background: rgb(11 31 59 / .12); }
+html:not(.dark) .pb-root svg text { fill: #0b1f3b; }
+html:not(.dark) .pb-root svg text[fill='#94A3B8'] { fill: #4b5d80; }
+html:not(.dark) .pb-root svg [fill='#0F172A'] { fill: #e4ecf9; }
+html:not(.dark) .pb-root svg [fill='#0E2A5C'] { fill: #d6e4fb; }
+html:not(.dark) .pb-root svg [fill='#042F2E'] { fill: #d3f0ec; }
+html:not(.dark) .pb-root svg [fill='#0B1222'] { fill: #f4f8ff; }
+html:not(.dark) .pb-root svg [fill='#1E293B'] { fill: #cfdcf2; }
+html:not(.dark) .pb-root svg pattern circle { fill: #2563eb; }
+html:not(.dark) .pb-root svg [stroke='#334155'] { stroke: #9fb2d3; }
+
+/* Light theme, stations and wires: the drawing uses bright colours made for the dark board, which fade out on a pale surface. Each hexagon and
+   used wire carries its colour (--pb-c); here it is mixed toward navy until it holds 3:1 against the board. Icons and lanes get the same care.
+   State is told apart by colour AND shape: a tick (done), a dashed spinning ring (working), a question mark (waiting for you), a cross (sent back). */
+html:not(.dark) .pb-root .pb-hex { stroke-width: 2.6; }
+html:not(.dark) .pb-root g[data-state='working'] .pb-hex, html:not(.dark) .pb-root g[data-state='done'] .pb-hex { stroke: color-mix(in srgb, var(--pb-c) 48%, #0b1f3b); }
+html:not(.dark) .pb-root g[data-state='waiting'] .pb-hex { stroke: #a85a05; }
+html:not(.dark) .pb-root g[data-state='rejected'] .pb-hex { stroke: #b3203a; }
+html:not(.dark) .pb-root g[data-state='off'] .pb-hex { stroke: #7e92b6; fill: #eef3fb; }
+html:not(.dark) .pb-root g[data-state='working'] .pb-hex { fill: #fff; filter: none; }
+html:not(.dark) .pb-root g[data-state='done'] .pb-hex { filter: none; }
+html:not(.dark) .pb-root .pb-wire-used { stroke: color-mix(in srgb, var(--pb-c) 55%, #0b1f3b); stroke-opacity: .85; filter: none; }
+html:not(.dark) .pb-root .pb-wire { stroke: #7f93b8; stroke-opacity: .75; }
+html:not(.dark) .pb-root .pb-lane { stroke-opacity: .55; stroke: #5b7fc4; fill-opacity: .1; }
+html:not(.dark) .pb-root svg svg[stroke='#fff'] { stroke: #12305f; }
+html:not(.dark) .pb-root svg svg[stroke='#94A3B8'] { stroke: #667a9f; }
+html:not(.dark) .pb-root svg circle[fill='#0B1222'] { fill: #fff; }
+html:not(.dark) .pb-root svg text[fill='#93C5FD'] { fill: #1c4fa8; }
+html:not(.dark) .pb-root svg text[fill='#67E8F9'] { fill: #0b6277; }
+html:not(.dark) .pb-root svg text[fill='#6EE7B7'], html:not(.dark) .pb-root svg text[fill='#FED7AA'] { fill: #0b1f3b; }
+html:not(.dark) .pb-root svg rect[fill='#0B1222'] { fill: #fff; }

@@ -1,0 +1,61 @@
+# Access control - all access decisions are made from this file.
+# Edit and reload (no code changes required).
+# Roles: ADMIN (full), EDITOR (CRUD), VIEWER (read-only)
+
+access_control:
+  default_role: "VIEWER"
+
+  # Domain-wide allowance: any email ending in these domains gets default_role.
+  allowed_domains:
+    - "cox.com"
+    - "spectrum.com"
+    - "charter.com"
+
+  # Specific users with elevated roles.
+  users:
+    - email: "yogesh.vasisht@cox.com"
+      role: "ADMIN"
+      name: "Yogesh Vasisht"
+    - email: "vinoth.shankar@cox.com"
+      role: "ADMIN"
+      name: "Vinoth Shankar"
+    - email: "suresh.undevalli@cox.com"
+      role: "ADMIN"
+      name: "Suresh Undevalli"
+    - email: "ravi.jakkala2@cox.com"
+      role: "EDITOR"
+      name: "Ravi Jakkala"
+    - email: "swetha.sreeram@cox.com"
+      role: "EDITOR"
+      name: "Swetha Sreeram"
+    - email: "balakumar.kunthu@cox.com"
+      role: "EDITOR"
+      name: "Balakumar Kunthu"
+    - email: "rupa.gade@cox.com"
+      role: "EDITOR"
+      name: "Rupa Gade"
+    - email: "akash.singh3@cox.com"
+      role: "ADMIN"
+      name: "Akash Singh"
+
+  # Explicit blocklist (always denied even if domain matches).
+  blocked_emails: []
+
+  # Permissions per role.
+  permissions:
+    ADMIN:
+      - read
+      - create
+      - update
+      - delete
+      - manage_connections
+      - manage_users
+      - view_audit
+    EDITOR:
+      - read
+      - create
+      - update
+      - delete
+      - view_audit
+    VIEWER:
+      - read

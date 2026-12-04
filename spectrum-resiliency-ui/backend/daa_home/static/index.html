@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F5F7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+  <title>Spectrum Data Analysis Agent</title>
+  <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<!-- ======================================================= Sign in ===== -->
+<section id="view-auth" class="auth hidden">
+  <div class="auth-card" role="main">
+    <div class="auth-brand">
+      <img class="auth-logo" src="/static/brand/logo.png" alt="Spectrum" onerror="this.style.display='none'">
+      <h1>Data Analysis Agent</h1>
+      <p>Ask the warehouse a question. Get the SQL, the rows, the chart and the answer.</p>
+    </div>
+
+    <form id="form-login" class="form" autocomplete="on" novalidate>
+      <h2>Sign In</h2>
+      <label class="field">
+        <span>Work email</span>
+        <input type="email" name="email" required autocomplete="username" placeholder="name@spectrum.com">
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+      <p class="form-msg error" id="login-error" role="alert"></p>
+      <button type="submit" class="btn primary large block">Sign In</button>
+      <p class="form-switch">New here? <a href="#" id="link-register">Request access</a></p>
+    </form>
+
+    <form id="form-register" class="form hidden" autocomplete="on" novalidate>
+      <h2>Request Access</h2>
+      <p class="form-lead">An administrator reviews each request. You can sign in once it is approved.</p>
+      <label class="field">
+        <span>Your name</span>
+        <input type="text" name="display_name" required maxlength="100" autocomplete="name">
+      </label>
+      <label class="field">
+        <span>Work email</span>
+        <input type="email" name="email" required autocomplete="username" placeholder="name@spectrum.com">
+      </label>
+      <label class="field">
+        <span>Password <small>12 characters or more</small></span>
+        <input type="password" name="password" required minlength="12" autocomplete="new-password">
+      </label>
+      <p class="form-msg error" id="register-error" role="alert"></p>
+      <p class="form-msg ok" id="register-ok" role="status"></p>
+      <button type="submit" class="btn primary large block">Send Request</button>
+      <p class="form-switch">Already approved? <a href="#" id="link-login">Sign in</a></p>
+    </form>
+
+    <p class="auth-foot"><span class="lock"><svg class="ic sm" aria-hidden="true"><use href="#i-lock"/></svg>Every query is read-only and logged</span><span>Horizon BI · Day1 Reporting</span></p>
+  </div>
+</section>
+
+<!-- ========================================================== App ===== -->
+<section id="view-app" class="app hidden">
+
+  <aside class="rail" id="rail" aria-label="Sidebar">
+    <div class="rail-head">
+      <a href="#/" class="rail-brand" aria-label="Home">
+        <img class="rail-logo" src="/static/brand/logo.png" alt="Spectrum" onerror="this.style.display='none'">
+        <span class="rail-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </a>
+      <button id="btn-rail" class="rail-toggle" aria-label="Hide Sidebar" title="Hide Sidebar (Alt+S)">
+        <svg class="ic" aria-hidden="true"><use href="#i-panel-left"/></svg>
+      </button>
+    </div>
+    <span class="rail-product">Data Analysis Agent</span>
+
+    <div class="target">
+      <div class="target-row">
+        <span class="target-label">Environment</span>
+        <div class="seg" id="env-seg" role="radiogroup" aria-label="Environment"></div>
+      </div>
+      <div class="target-row">
+        <span class="target-label">Database</span>
+        <div class="seg" id="db-seg" role="radiogroup" aria-label="Database"></div>
+      </div>
+      <p class="target-note" id="target-note"></p>
+      <button id="btn-new" class="btn block" title="New Chat (Alt+N)">
+        <svg class="ic" aria-hidden="true"><use href="#i-square-pen"/></svg>
+        <span class="label">New Chat</span>
+      </button>
+    </div>
+
+    <nav class="history" id="conv-list" aria-label="Past conversations"></nav>
+    <div class="history-meter" id="history-meter"></div>
+
+    <div class="rail-foot">
+      <div class="who">
+        <span class="avatar" id="avatar"></span>
+        <span class="who-text">
+          <span class="who-name" id="user-name"></span>
+          <span class="who-claude" id="claude-status"></span>
+        </span>
+      </div>
+      <nav class="rail-menu" aria-label="Account">
+        <a href="#/skills" class="rail-link"><svg class="ic" aria-hidden="true"><use href="#i-wand-sparkles"/></svg><span>Skills</span></a>
+        <a href="#/stacks" class="rail-link"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Stacks</span></a>
+        <a href="#/reports" class="rail-link"><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg><span>Reports</span></a>
+        <a href="#/admin" id="nav-admin" class="rail-link hidden"><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg><span>Admin Console</span><span class="badge" id="admin-badge"></span></a>
+        <button id="btn-settings" class="rail-link"><svg class="ic" aria-hidden="true"><use href="#i-key-round"/></svg><span>Claude Account</span></button>
+        <a href="#/password" class="rail-link"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Change Password</span></a>
+        <a href="#/help" class="rail-link"><svg class="ic" aria-hidden="true"><use href="#i-circle-help"/></svg><span>Help</span></a>
+        <button id="btn-logout" class="rail-link"><svg class="ic" aria-hidden="true"><use href="#i-log-out"/></svg><span>Sign Out</span></button>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ---------------------------------------------------------- chat --- -->
+  <main class="stage page" id="page-chat">
+    <header class="stage-head">
+      <div class="stage-lead">
+        <button id="btn-rail-open" class="rail-toggle inline hidden" aria-label="Show Sidebar" title="Show Sidebar (Alt+S)">
+          <svg class="ic" aria-hidden="true"><use href="#i-panel-left"/></svg>
+        </button>
+      </div>
+      <div class="stage-title">
+        <div class="titles">
+          <h2 id="conv-title">Choose where to look, then ask</h2>
+          <span class="subtitle"><span class="chip" id="conv-target"></span></span>
+        </div>
+      </div>
+      <div class="stage-trail">
+        <span class="guard" id="guard-note" hidden><svg class="ic" aria-hidden="true"><use href="#i-triangle-alert"/></svg><span class="label"></span></span>
+        <button id="btn-memory" class="icon-btn" aria-label="Memory" aria-expanded="false" title="What the agent remembers for this conversation (Alt+M)">
+          <svg class="ic" aria-hidden="true"><use href="#i-brain"/></svg><span class="memdot" aria-hidden="true"></span>
+        </button>
+        <button id="btn-flow" class="icon-btn" aria-label="How It Works" aria-expanded="false" title="How the agent works on your question (Alt+W)">
+          <svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg><span class="livedot" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="signal" id="signal" aria-hidden="true"></div>
+    </header>
+
+    <div id="token-banner" class="banner hidden">
+      <span><svg class="ic" aria-hidden="true"><use href="#i-key-round"/></svg> Connect your Claude account to start asking questions.</span>
+      <button id="btn-banner-settings" class="btn small">Connect</button>
+    </div>
+
+    <div id="messages" class="thread" aria-live="polite"></div>
+
+    <form id="form-ask" class="composer">
+      <div class="composer-extras" id="composer-extras"></div>
+      <section id="clarify" class="clarify hidden" aria-live="polite" aria-label="Questions from the agent">
+        <header class="clarify-head">
+          <span class="clarify-title"></span>
+          <span class="clarify-wait"></span>
+          <button type="button" class="btn ghost tiny clarify-skip" title="Hide these questions; the agent uses its recommendations">Skip</button>
+        </header>
+        <div class="clarify-body"></div>
+        <footer class="clarify-foot">
+          <button type="button" class="btn primary small clarify-send">Send Answers</button>
+          <button type="button" class="btn small clarify-recommend">Use Recommendations</button>
+          <span class="clarify-note"></span>
+        </footer>
+      </section>
+      <div class="composer-box">
+        <button type="button" id="btn-attach" class="icon-btn" aria-label="Attach Documents" title="Attach documents (up to 10 per message)">
+          <svg class="ic" aria-hidden="true"><use href="#i-paperclip"/></svg>
+        </button>
+        <input type="file" id="file-input" multiple hidden>
+        <button type="button" id="btn-modes" class="icon-btn" aria-label="Run Options" aria-haspopup="dialog" aria-expanded="false" title="Run options: Thinking and Memory">
+          <svg class="ic" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg>
+        </button>
+        <textarea id="question" rows="1" placeholder="Ask a question about this database…" maxlength="4000"></textarea>
+        <button type="submit" id="btn-send" class="send" aria-label="Send">
+          <svg class="ic" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+        </button>
+        <button type="button" id="btn-stop" class="send stop hidden" aria-label="Stop and keep what was found">
+          <svg class="ic" aria-hidden="true"><use href="#i-square"/></svg><span class="label">Stop</span>
+        </button>
+      </div>
+      <p class="composer-hint" id="composer-hint">Enter sends, Shift+Enter adds a line. Switch environment or database on the left at any time; the next question uses it.</p>
+    </form>
+  </main>
+
+  <!-- -------------------------------------------------------- viewer --- -->
+  <aside id="viewer" class="viewer hidden" aria-label="Viewer">
+    <div id="viewer-grip" class="viewer-grip" role="separator" aria-orientation="vertical" aria-label="Resize the viewer: drag left to widen, right to narrow, double-click for full screen" tabindex="0" title="Drag to resize · double-click for full screen"></div>
+    <header class="viewer-head">
+      <span class="viewer-title" id="viewer-title"></span>
+      <span class="row">
+        <button id="viewer-narrow" class="icon-btn" title="Narrower (Alt+→)" aria-label="Narrower"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <button id="viewer-widen" class="icon-btn" title="Wider (Alt+←)" aria-label="Wider"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+        <button id="viewer-full" class="btn ghost small" title="Fill the whole window (Alt+Enter)">Full Screen</button>
+        <a id="viewer-newtab" class="btn ghost small hidden" target="_blank" rel="noopener">Open in New Tab</a>
+        <a id="viewer-download" class="btn ghost small hidden" download>Download</a>
+        <button id="viewer-close" class="icon-btn" aria-label="Close" title="Close (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </span>
+    </header>
+    <div id="viewer-body" class="viewer-body"></div>
+  </aside>
+
+  <!-- -------------------------------------------------------- skills --- -->
+  <main class="stage page hidden" id="page-skills">
+    <header class="stage-head">
+      <div class="stage-lead"></div>
+      <div class="stage-title"><div class="titles"><h2>Skills</h2><span class="subtitle"><span class="chip" id="skills-target"></span></span></div></div>
+      <div class="stage-trail"></div>
+    </header>
+    <div class="page-body">
+      <section class="card-section">
+        <p class="panel-lead">A skill is a saved way of answering a kind of question — written by the tool from an answer that worked, or from a few sentences of yours. Run it by name or with <code>/</code> in the chat; every run starts a new chat on the selected database. Nothing here runs on its own.</p>
+        <div id="skills-body"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ------------------------------------------------------- reports --- -->
+  <main class="stage page hidden" id="page-stacks">
+    <header class="stage-head">
+      <div class="stage-lead"></div>
+      <div class="stage-title"><div class="titles"><h2>Stacks</h2><span class="subtitle"><span class="chip" id="stacks-target"></span></span></div></div>
+      <div class="stage-trail"></div>
+    </header>
+    <div class="page-body">
+      <section class="card-section">
+        <p class="panel-lead">A stack runs several skills one after another as a single question — each skill's outputs feed the next. Run it by name or with <code>/</code> in the chat; every run starts a new chat on the selected database.</p>
+        <div id="stacks-body"></div>
+      </section>
+    </div>
+  </main>
+
+  <main class="stage page hidden" id="page-reports">
+    <header class="stage-head">
+      <div class="stage-lead"></div>
+      <div class="stage-title"><div class="titles"><h2>Reports</h2></div></div>
+      <div class="stage-trail"></div>
+    </header>
+    <div class="page-body">
+      <section class="card-section">
+        <p class="panel-lead">Multi-section reports the agent built for you (PDF, Excel, HTML, Markdown), newest first. Open the conversation to ask for changes and build again.</p>
+        <input type="search" id="reports-filter" class="filter" placeholder="Filter by title or conversation">
+        <div id="reports-list" class="reports-list"></div>
+        <p id="reports-empty" class="muted hidden">No reports yet. In a conversation, ask for example: "Build a PDF and Excel report on monthly activations by region with a trend chart, a KPI summary and the queries behind it".</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- --------------------------------------------------------- admin --- -->
+  <main class="stage page hidden" id="page-admin">
+    <header class="stage-head">
+      <div class="stage-lead"></div>
+      <div class="stage-title"><div class="titles"><h2>Admin Console</h2></div></div>
+      <div class="stage-trail"></div>
+    </header>
+    <div class="page-body">
+      <section class="card-section">
+        <div class="section-head">
+          <h3>Access Requests</h3>
+          <span class="muted" id="pending-note"></span>
+        </div>
+        <div id="pending-list" class="pending-list"></div>
+      </section>
+
+      <section class="card-section">
+        <div class="section-head">
+          <h3>Accounts</h3>
+          <input type="search" id="user-filter" class="filter" placeholder="Filter by name or email">
+        </div>
+        <div class="table-wrap"><table class="data" id="user-table"><thead><tr>
+          <th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Claude</th><th class="num">Conversations</th><th class="num">Questions</th><th>Last sign-in</th><th data-nosort></th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="card-section">
+        <div class="section-head"><h3>Activity, Last 30 Days</h3></div>
+        <div class="activity-grid">
+          <div class="table-wrap"><table class="data" id="activity-table"><thead><tr>
+            <th>Environment</th><th>Database</th><th class="num">Questions</th><th class="num">Queries</th><th class="num">Blocked</th><th class="num">Est. cost</th>
+          </tr></thead><tbody></tbody></table></div>
+          <div class="chart-box"><div id="activity-chart" class="echart" style="height:240px"></div></div>
+        </div>
+        <h4 class="sub">Most Recent Questions</h4>
+        <div class="table-wrap"><table class="data" id="recent-table"><thead><tr>
+          <th>When</th><th>Who</th><th>Target</th><th>Question</th><th class="num">Queries</th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="card-section" id="scorecard">
+        <div class="section-head">
+          <h3>Engine Scorecard</h3>
+          <span class="muted" id="score-note"></span>
+          <select id="score-target" class="select-small" aria-label="Target"><option value="">All targets</option></select>
+          <select id="score-days" class="select-small" aria-label="Window"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select>
+        </div>
+        <p class="muted small">Computed on request from the evaluation of every answer (critics, coverage, run economics, your thumbs, corrections). Issue rates are over the answers that were checked (Thinking on); regression runs are excluded. Nothing runs on a schedule.</p>
+        <div class="table-wrap"><table class="data" id="score-table"><thead><tr><th>Engine</th><th>Metric</th><th class="num">Value</th><th>Context</th></tr></thead><tbody></tbody></table></div>
+        <p class="muted small" id="blame-list"></p>
+        <h4 class="sub">By Mode</h4>
+        <p class="muted small">Thinking off · check · deep (Thinking) × Memory off · use · learn, as the people chose them. "Not checked" answers have no grade by design.</p>
+        <div class="table-wrap"><table class="data" id="mode-table"><thead><tr><th>Thinking</th><th>Memory</th><th class="num">Answers</th><th class="num">Graded</th><th class="num">Grade A</th><th class="num">Repaired</th><th class="num">Model critic</th><th class="num">Time</th><th class="num">Cost</th></tr></thead><tbody></tbody></table></div>
+        <h4 class="sub">By Target</h4>
+        <div class="table-wrap"><table class="data" id="target-table"><thead><tr><th>Target</th><th class="num">Answers</th><th class="num">Checked</th><th class="num">Grade A</th><th class="num">Coverage</th><th class="num">Blocking</th><th class="num">Guard / 100</th><th class="num">Cost</th></tr></thead><tbody></tbody></table></div>
+        <h4 class="sub">Findings by Code</h4>
+        <p class="muted small">What the critics raise most, and how often people marked a finding wrong ("disputed"). A code with many disputes is a noisy critic, not a bad agent.</p>
+        <div class="table-wrap"><table class="data" id="code-table"><thead><tr><th>Critic · code</th><th class="num">Raised</th><th class="num">Disputed</th></tr></thead><tbody></tbody></table></div>
+        <h4 class="sub">By Prompt Version</h4>
+        <div class="table-wrap"><table class="data" id="pv-table"><thead><tr><th>Prompt version</th><th class="num">Answers</th><th class="num">Grade A</th><th class="num">Coverage</th><th class="num">SQL issues</th><th class="num">Number issues</th><th class="num">Corrected</th><th class="num">Cost</th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="card-section" id="disk">
+        <div class="section-head">
+          <h3>Files on the Server</h3>
+          <span class="muted" id="disk-note"></span>
+          <button id="btn-disk-purge" class="btn small ghost" title="Run the housekeeping now for everyone: expired query results, orphan transcripts, stale datasets">Clean up now</button>
+        </div>
+        <p class="muted small">What the product keeps per person and how long. Housekeeping runs when someone asks a question (at most once an hour per person); nothing runs on a schedule.</p>
+        <div class="table-wrap"><table class="data" id="disk-table"><thead><tr><th>Kind</th><th class="num">Files</th><th class="num">Size</th><th>Retention</th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="card-section" id="regression">
+        <div class="section-head">
+          <h3>Regression and Replay</h3>
+          <span class="muted" id="cases-note"></span>
+        </div>
+        <div class="reg-bar">
+          <select id="reg-target" class="select-small" aria-label="Target"></select>
+          <button id="btn-reg-run" class="btn small" title="Ask every active case again through the full agent, on your own seat"><svg class="ic sm" aria-hidden="true"><use href="#i-play"/></svg> Run regression</button>
+          <button id="btn-reg-stop" class="btn small ghost" disabled>Stop</button>
+          <button id="btn-replay" class="btn small ghost" title="Re-run the deterministic engines over the stored questions: no model, no database"><svg class="ic sm" aria-hidden="true"><use href="#i-flask-conical"/></svg> Replay engines</button>
+          <span class="muted small" id="reg-status"></span>
+        </div>
+        <pre id="replay-out" class="replay-out"></pre>
+        <div class="table-wrap"><table class="data" id="cases-table"><thead><tr><th>#</th><th>Target</th><th>Question</th><th>Origin</th><th>Status</th><th>Last</th><th data-nosort></th></tr></thead><tbody></tbody></table></div>
+        <h4 class="sub">Runs</h4>
+        <div class="table-wrap"><table class="data" id="runs-table"><thead><tr><th>Started</th><th>Kind</th><th>Target</th><th>Status</th><th class="num">Passed</th><th class="num">Cost</th><th>Prompt</th></tr></thead><tbody></tbody></table></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ------------------------------------------------------ password --- -->
+  <main class="stage page hidden" id="page-password">
+    <header class="stage-head">
+      <div class="stage-lead"></div>
+      <div class="stage-title"><div class="titles"><h2>Change Password</h2></div></div>
+      <div class="stage-trail"></div>
+    </header>
+    <div class="page-body narrow">
+      <form id="form-password" class="form card" autocomplete="on">
+        <p class="form-lead">Use 12 characters or more. Changing your password signs out your other sessions.</p>
+        <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+        <label class="field"><span>New password</span><input type="password" name="new_password" minlength="12" autocomplete="new-password" required></label>
+        <label class="field"><span>New password again</span><input type="password" name="again" minlength="12" autocomplete="new-password" required></label>
+        <p class="form-msg error" id="password-error" role="alert"></p>
+        <p class="form-msg ok" id="password-ok" role="status"></p>
+        <div class="row"><button type="submit" class="btn primary">Change Password</button><a href="#/" class="btn">Back to Conversations</a></div>
+      </form>
+    </div>
+  </main>
+
+  <!-- ---------------------------------------------------------- help --- -->
+  <main class="stage page hidden" id="page-help">
+    <header class="stage-head">
+      <div class="stage-lead"></div>
+      <div class="stage-title"><div class="titles"><h2>Help</h2></div></div>
+      <div class="stage-trail"></div>
+    </header>
+    <div class="page-body narrow help">
+      <nav class="help-nav">
+        <a href="#/help/start">Getting started</a>
+        <a href="#/help/flow">Watching the agent work</a>
+        <a href="#/help/memory">Memory: resuming, decisions, your usual</a>
+        <a href="#/help/critique">Critique, grades and the regression harness</a>
+        <a href="#/help/skills">Skills: save, run, stack</a>
+        <a href="#/help/modes">Thinking and Memory: the two switches</a>
+        <a href="#/help/switch">Switching environment or database</a>
+        <a href="#/help/documents">Attaching documents (incl. ZIP, images)</a>
+        <a href="#/help/asking">Asking well: specific or generic requests</a>
+        <a href="#/help/profile">Data quality: profiling, trends, anomalies</a>
+        <a href="#/help/questions">Questions from the agent, discrepancies</a>
+        <a href="#/help/longruns">Long-running questions</a>
+        <a href="#/help/charts">Charts, diagrams and the side viewer</a>
+        <a href="#/help/files">Downloadable files and images</a>
+        <a href="#/help/design">Design changes, your images, custom visuals</a>
+        <a href="#/help/dashboards">Dashboards</a>
+        <a href="#/help/reports">Reports and documents (PDF, Word, Markdown, HTML, Excel)</a>
+        <a href="#/help/visuals">Charts beyond the basics (templates, custom scripts)</a>
+        <a href="#/help/limits">Limits and what is logged</a>
+        <a href="#/help/appearance">Appearance, keyboard shortcuts</a>
+      </nav>
+
+      <section id="help-start" class="help-section">
+        <h3>Getting started</h3>
+        <p>Behind every question, a <strong>discovery engine</strong> finds the tables for you: it ranks the data dictionary against your words (abbreviations such as ACCT, NBR, CHNL are understood — partly learned from the dictionary's own comments), works out each column's role (date, load date, measure, dimension, key, flag), proposes join paths from declared and inferred keys, and remembers what worked: every query that succeeds teaches a <strong>knowledge engine</strong> which tables answered which words, which joins and date columns were used — nobody types that in, and it never stores data rows. Queries get an <em>advice</em> note when they would scan a partitioned table without its partition key or wrap an indexed column in a function; an identical statement asked again within ten minutes is served from the saved result instead of hitting Oracle. Everything stays read-only. A <strong>memory engine</strong> (brain icon, top right) remembers where a stopped run was, what a conversation settled and how you usually want things — see <a href="#/help/memory">Memory</a>.</p>
+        <ol>
+          <li>Connect your Claude account once: <em>Claude Account</em> in the sidebar, paste the token from <code>claude setup-token</code>, save. It lasts a year.</li>
+          <li>Pick an environment and a database on the left, then ask in plain English. The agent looks at the schema, writes a read-only SQL query, runs it and explains the result. The SQL and rows are shown under each answer.</li>
+          <li>Follow-up questions stay in the same conversation, so "now split that by region" works. To carry a finding into another conversation, copy it into the question ("Earlier I found that ACCOUNT.SNAPSHOT_DT is the load date. Using that, …").</li>
+        </ol>
+      </section>
+
+      <section id="help-flow" class="help-section">
+        <h3>Watching the agent work ("How it works")</h3>
+        <p>The activity icon at the top right of a chat (or <kbd>Alt</kbd>+<kbd>W</kbd>) opens a floating panel that draws, live, the route your question takes through the tool's components. The graph forms up as the run goes: a component appears the first time it is used, a line draws itself when a route is first taken, a dot travels along it on every call and every result, the working component pulses blue, a finished one turns green with a tick, one that is waiting for you pulses orange, and a <strong>rejected route turns red</strong> (a statement the SQL guard refused, a tool that failed or timed out, a hard stop at intake, a policy denial).</p>
+        <ul>
+          <li><strong>Request engines</strong> (top row): document engine, catalog, intent engine, inference engine, planning engine, communication engine, clarify, orchestrator — they run before Claude starts and are replayed in order when the brief arrives; the caption reads "Calling inference engine: 2 asks", "Assigning engine: analysis, ~12 min, ≤120 calls".</li>
+          <li><strong>Agent ⇄ Oracle MCP</strong>: Claude Code on your seat, and the MCP server that holds every tool. Each call travels agent → MCP → the tool; the result travels back.</li>
+          <li><strong>Behind the MCP server</strong>: catalog tools, document tools, the SQL guard and Oracle (the guard → Oracle line is the only way to the database, and it goes red when a statement is refused), the analysis engine (datasets, DuckDB, profiler, anomaly detection), chart, diagram, file and image engines, Visual Studio, the dashboard vision engine, Document Studio, the ETL/Informatica engine, the renderers (PDF, Word, HTML, Excel) and the headless Chromium check. The three studio engines carry three small dots: plan → communicator → build. A number on a node counts its calls.</li>
+          <li><strong>Curation engine → answer</strong>: the coverage audit and the saved message.</li>
+        </ul>
+        <p>Hover any node for its technical description; the list icon hides the node names. The panel floats over the chat, remembers whether you left it open, and always shows the current question — a new question redraws it, opening another conversation clears it. It is fed by the same stream of events as the answer, so nothing extra runs on the server.</p>
+      </section>
+
+      <section id="help-memory" class="help-section">
+        <h3>Memory: resuming a stopped run, decisions, your usual</h3>
+        <p>The brain icon at the top right of a chat (or <kbd>Alt</kbd>+<kbd>M</kbd>) shows what the tool remembers for the open conversation. Nothing in it is typed in: a <strong>memory engine</strong> writes it from what happens, keeps it in the app's own tables (never data rows, never a file on the server), and you can forget any of it with one click.</p>
+        <ul>
+          <li><strong>Where it stopped.</strong> When a run is stopped — you pressed Stop, it timed out, the server restarted — the tool keeps a checkpoint: which asks were done, partial or not started, the datasets it had, the decisions in force. Your next message picks up there: <em>"continue"</em> finishes the rest without redoing what was done; <em>"continue but use UAT"</em> or <em>"go on, PDF instead of Excel"</em> continues with the change; <em>"also add a chart by region"</em> adds to the remaining work. A finished run leaves nothing to resume.</li>
+          <li><strong>Decisions in force.</strong> Every answer you give to a clarification question, every rule you state (<em>"use LOAD_DT as the load date"</em>, <em>"exclude test accounts"</em>, <em>"from now on give me Excel"</em>), every <em>"remember …"</em> and every correction (<em>"not that table, use ACCT_SNAPSHOT"</em>) becomes a decision. The agent applies them for the rest of the conversation and does not ask about them again — a question that is already settled is answered from memory before it reaches you. A rule said "from now on" / "always" applies to all your conversations; a fact about the data can be stored for everyone on that database. A decision naming a column that no longer exists is shown as <em>stale</em> and not applied. ✕ forgets one; "forget …" in the chat does the same.</li>
+          <li><strong>Your usual.</strong> Formats, styles, "no questions", time windows you keep asking for are counted; one seen three times in two conversations becomes a default the agent applies unless you say otherwise, labelled <em>(your usual)</em> in the answer. ✕ mutes it; the request in hand always wins.</li>
+          <li><strong>Datasets as recipes.</strong> A dataset is remembered as the SQL that made it. Its rows live 24 hours; when they have expired and something asks for the dataset, the tool re-runs the stored SELECT (same guard, same cap) and says the figures were re-extracted. <em>Pin</em> keeps the rows seven days; <em>"keep the churn dataset, I'll come back to it"</em> pins it from the chat.</li>
+          <li><strong>Like we did last month.</strong> Your own conversations are indexed by their words; a question that refers to earlier work (<em>"the churn dashboard from last month"</em>, <em>"same as before"</em>) brings in the matching ones — their tables, decisions and what they produced — and the agent says which it reused. Nobody else's conversations are ever searched.</li>
+          <li><strong>Answered before.</strong> A question answered on a database is remembered with its SQL; the same question later starts from that SQL (and says so) instead of rediscovering. A table you corrected is ranked down on that database from then on, with your reason shown.</li>
+          <li><strong>Long conversations.</strong> After forty messages (or a very large agent transcript) the next question starts a fresh agent session seeded with a structured summary of the conversation — tables, date columns, decisions, artifacts, open items, the last question and answer — built from what is stored, never invented; the old transcript file is deleted. The panel shows that summary and how many times it has happened.</li>
+        </ul>
+        <p>Memory is per person and per conversation; the knowledge the discovery engine learns from queries (which tables answered which words) is per database and shared, as before. <em>Forget this conversation's memory</em> clears its decisions, checkpoint and summary; deleting a conversation removes everything it remembered. <code>memory_enabled: false</code> in <code>settings.yaml</code> switches the whole engine off.</p>
+      </section>
+
+      <section id="help-critique" class="help-section">
+        <h3>Critique, grades and the regression harness</h3>
+        <p>Under every answer sits a small verdict from the <strong>critique layer</strong>: a grade (A–D) and "Critique: n warnings" that unfolds the findings, each naming the critic that raised it. Four critics need no model call and run on every answer:</p>
+        <ul>
+          <li><strong>SQL critic</strong> — every SELECT of the run against what you asked and decided: a time window with no date predicate, a different date column than the one decided, a decided exclusion not applied, a result that hit the row cap without aggregation (figures from a sample), the grain asked ("by region") missing from GROUP BY, and the query advisor's notes.</li>
+          <li><strong>Number critic</strong> — every figure in the answer (counts, amounts, percentages, "48.2K") must be traceable to a query result or a dataset of the run: a cell, a column total or average, a row count, or a share of a total. Untraceable figures are flagged; when most figures are untraceable the finding is <em>blocking</em>.</li>
+          <li><strong>Contract critic</strong> — a section per ask, "Reading this as" on generic requests, assumptions listed when you said no questions, a row cap mentioned when one was hit, files named in the text exist and are not empty.</li>
+          <li><strong>Visual critic</strong> — a pie over time periods, too many slices, empty series, label/value mismatches, dashboard build warnings.</li>
+        </ul>
+        <p>Under <strong>Thinking</strong> (deep) a <strong>blocking</strong> finding triggers one bounded <strong>repair run</strong> (same session, at most twenty tool calls): the agent re-derives or removes the figure, rebuilds the empty file, and its corrected answer replaces the draft — the activity line says "repaired" and lists what was fixed. The repair is taken only when it is at least as good as the draft (not much shorter, no more blocking findings); otherwise the draft stays with its findings and the badge says why. The agent can also call the critique itself on its draft before answering, and usually does. The <strong>model critic</strong> runs under Thinking (deep) for answers that used at least <code>critic_min_tool_calls</code> tool calls or carried several asks: one read of the answer against the queries, with no tools, on your own seat; its cost is part of the answer's cost. Its findings weigh through its score, not as hard blocks.</p>
+        <p><strong>Why this grade?</strong> Click the grade letter under an answer to see every term: what cost points and why. <strong>Wrong?</strong> next to a finding tells the critics it was a false alarm: it stops counting for that answer's grade and the admin scorecard shows which critics are disputed most. An info note never costs points; a figure inside a pasted table never blocks (it is the data being quoted); a percentage the agent derived from two columns or two rows of a result counts as supported.</p>
+        <p>The <strong>grade</strong> is a documented formula, not a judgement: blocking findings, issues per critic, ask coverage, guard blocks, a stopped run and the model critic's score lower it; your thumbs raise or lower it; a next message that starts with "no, that's wrong" (a correction) or asks the same question again lowers it after the fact. Memory uses it: an answer graded C or D is never offered again as "answered before", and tables behind poor answers lose some of their discovery boost (trust).</p>
+        <p>Administrators see the <strong>engine scorecard</strong> in the Admin Console: per engine one number computed on request from the evaluations — discovery hit@5 (were the tables finally used in the top five proposed), coverage, questions per answer, budget fit, guard blocks per 100 answers, issues per critic, memory reuse, thumbs, corrections — overall and per <em>prompt version</em> (a hash of the agent's instructions and playbooks kept with every evaluation), so a change in the instructions can be compared with the one before.</p>
+        <p><strong>Golden cases and regression.</strong> A thumbs-up on a clean grade-A answer makes that question a regression case automatically (its tables, SQL shapes, artifacts and key figures are the expectation); an administrator can also promote any answer with the star under it. <em>Run regression</em> asks every active case again through the full agent on the administrator's own seat, with a cost ceiling, in throw-away conversations that are deleted afterwards, and compares the shape of the new answer (tables, artifacts, no blocking findings, coverage) — never raw figures, since the data moves. <em>Replay engines</em> re-runs the deterministic engines (discovery, intent, the critics) over the last month of stored questions with no model and no database access and reports what changed. Cases whose tables leave the catalog retire themselves. <strong>Nothing runs on a schedule</strong>: every run starts from a button.</p>
+        <p>Every run also leaves a compact <strong>trace</strong> with its answer (each tool call, its timing and outcome), kept in the database; the browser-reconnect journal files on the server are deleted half an hour after a run ends.</p>
+      </section>
+
+      <section id="help-modes" class="help-section">
+        <h3>Thinking and Memory: the two switches</h3>
+        <p>Two things happen around every answer that cost time or shape what the agent knows, and both are yours to switch. The <strong>sliders button</strong> in the chat bar opens them; what you pick holds for the open chat until you change it, and <em>Make These My Defaults</em> makes it your starting point in every new chat. A question can also carry them in its first words: <code>thinking: on</code>, <code>memory: off</code>.</p>
+        <p><strong>Thinking</strong> is what the critique layer does after the agent has answered.</p>
+        <ul>
+          <li><strong>Off</strong> (the office default) — the answer as the agent wrote it. No critics, no grade: the answer shows as <em>not checked</em>, and the scorecard counts it that way rather than as missing.</li>
+          <li><strong>Check</strong> — the SQL, number, contract and visual critics read the answer and it gets a grade. Milliseconds, no extra model call; nothing is re-run, so a blocking finding is shown, not fixed.</li>
+          <li><strong>Thinking</strong> — Check, plus a model critic that reads the answer against the question and the queries, and one repair run when something is blocking. It adds the critic's minute or two and, when repaired, a second run: typically a third more cost. The run-options panel shows what it has actually added on this database lately.</li>
+        </ul>
+        <p>An admin can cap Thinking per database in <code>settings.yaml</code> (<code>thinking_max</code>); the panel says so and the capped choices are dimmed. A skill whose quality bar is A or B is always at least <em>checked</em>, otherwise its grade history would have holes; the activity line says when that happened.</p>
+        <p><strong>Memory</strong> is whether the memory engine reads and writes.</p>
+        <ul>
+          <li><strong>Off</strong> (the office default) — this chat is not remembered and remembers nothing: no decisions, defaults, earlier-conversation recall, answered-before or checkpoint reach the agent; nothing is written; <em>remember</em>, <em>forget</em>, <em>recall</em> and <em>correct</em> are disabled for the run; the database's knowledge engine does not learn from the run's queries either, and the answer's grade is not written to answer memory or table trust. "Continue" after a stop is a plain question. A long chat still starts a fresh agent session at the usual thresholds, but with no summary: the agent really forgets.</li>
+          <li><strong>Use</strong> — everything already known is applied. This chat keeps its own state (its checkpoint so "continue" works, its own decisions, its rolling summary), but nothing crosses into other chats or into your defaults: no learned preferences, no recall index, no answer memory, no user- or database-wide rules (a "from now on" in a Use chat stays in that chat), no corrections. The database's knowledge engine still learns which tables answered the queries -- facts about the data, not about you.</li>
+          <li><strong>Learn</strong> — use, and learn.</li>
+        </ul>
+        <p>Where the choices live: the chat's in two decision rows of that chat (never shown to the agent), yours in the same table as "your usual", the question's in the record of that question, the office's in <code>settings.yaml</code>. A mode you pick three times in two chats becomes your learned default, muted like any other; <em>Use Office Defaults</em> clears yours. Nothing here runs when the product is idle: a mode only changes what happens inside a run you started.</p>
+      </section>
+
+      <section id="help-skills" class="help-section">
+        <h3>Skills: save, run, stack</h3>
+        <p>A <strong>skill</strong> is a saved way of answering a kind of question — the tool's own playbook, written from a conversation that worked. It holds, in plain words: when to use it, the <em>inputs</em> it asks for (a month, a window, a top-N, a name, a table — typed, with defaults), the <em>steps</em> in order with the SQL recipe that worked for each, the decisions it bakes in (the date column, exclusions), what it delivers and the grade it must reach. It is JSON in the app's tables, never a file, and nobody writes it by hand.</p>
+        <p><strong>Three ways to make one, all under a minute.</strong></p>
+        <ul>
+          <li><strong>The wand under an answer</strong> (<em>Save as Skill</em>): the tool reads that run — the question, the asks, the SELECTs that ran, the decisions, the files and charts — and drafts the skill; the dates, windows, top-N and quoted names of your question become inputs with that run's values as defaults. Check the words, press Save. <strong>What it covers is yours to choose</strong>: <em>Learned from → Change</em> lists the turns of the conversation; tick the earlier ones that belong (or <em>Everything Up to Here</em>) and the skill takes their steps in order, each turn's SQL on its own steps, with the inputs detected across all those questions. Under each step the SQL that ran is shown; any value still hard-coded in it (a name, a date, a top-N, a table) is one click from becoming an input with that value as its default; a recipe or a baked-in decision you do not want is removed next to it.</li>
+          <li><strong>In the chat</strong>: <em>"make this a skill called weekly churn pack"</em> — the agent saves it from the run it just did and tells you how to run it.</li>
+          <li><strong>Skills → New Skill</strong>: describe it in a few sentences ("profile FACT_SALES for a month, then find anomalies, then export to Excel"); the tool splits it into steps and inputs; run it once before keeping it, or keep it straight away.</li>
+        </ul>
+        <p><strong>Running one.</strong> Type <code>/</code> in the message box and pick it (a small form asks for the inputs), or say it: <em>"run my dq pack for August 2026"</em>, or start a message with one of its trigger phrases. The skill's steps become the plan of that run — one section per step, in order, the recipes offered to the agent with your inputs already substituted — and the activity line shows "Skill dq pack: 3 steps". Missing inputs are asked once (or defaulted when you said no questions). Every statement still goes through the SQL guard; a recipe can only ever be a SELECT, and an input is typed and bound (a date is a date; a name may not carry <code>;</code> or <code>--</code>). A run from the Skills or Stacks page (or the <code>/</code> picker) <strong>always starts a new chat on the database selected in the sidebar</strong>, titled after the skill and its inputs; a private skill of another database offers to switch there or to make a copy for this one. Typing a <code>/</code> line inside an existing chat keeps that chat.</p>
+        <p><strong>Editing is in plain English.</strong> On the skill's page: <em>"change step 2 to use LOAD_DT as the date column"</em>, <em>"add a step that exports to Excel"</em>, <em>"remove step 3"</em>, <em>"set default of month to last month"</em>, <em>"ask for region"</em>, <em>"rename to …"</em>, <em>"step 3 only if the previous step produced something"</em>, <em>"forget the date column decision"</em>, <em>"drop the SQL from step 2"</em>. Every change is a version; any earlier version can be restored.</p>
+        <p><strong>Stacks</strong> have their own page in the sidebar. <em>Stacks → New Stack</em>: pick skills, order them, and the tool wires what each needs (a dataset, a chart) to what an earlier one produces — shown in words, changeable. A stack runs as one question, skill after skill, with your inputs reaching every skill that has an input of that name; a step marked <em>only if the previous produced something</em> is skipped otherwise; where two skills disagree on a decision, the later one applies to its own steps and the answer says so. Stop and <em>continue</em> work as for any run — the memory engine's checkpoint resumes a stack where it stopped. Limits: 8 steps per skill, 6 skills per stack, 8 inputs.</p>
+        <p><strong>Skills learn from being used.</strong> Every run is graded like any answer; the card shows the grade history and the typical cost and time. When the critique layer finds something in a skill run — the decided date column not used, a capped raw result, a pie over time — the tool proposes the fix to that step under the answer ("Patch step 2?"); one click makes a new version. When you ask the same shape of question three times, or thumbs-up a multi-step answer, it offers to save it as a skill. Nothing is proposed later or on its own: proposals appear with the answer they came from.</p>
+        <p><strong>Sharing.</strong> A skill is private until you share it with the team (everyone on that environment and database can run it; only you can change it — others fork their own copy). An administrator can mark a skill <em>standard</em>. Skills belong to a database; a recipe whose table is missing on the current one is flagged stale before the run.</p>
+      </section>
+
+      <section id="help-switch" class="help-section">
+        <h3>Switching environment or database</h3>
+        <p>The environment and database controls on the left always decide where the <em>next</em> question runs, even in the middle of a conversation. The small label under the conversation title follows them. When you switch, a marker appears in the thread and the agent is told the schema may differ, so it re-checks table names before querying.</p>
+        <p>PROD has a lower row cap and a shorter query timeout, and the header reminds you of that. Every question and query is recorded with the environment and database it ran against.</p>
+      </section>
+
+      <section id="help-documents" class="help-section">
+        <h3>Attaching documents (incl. ZIP folders and images)</h3>
+        <p>Click the paperclip, or drop files onto the composer. PDF, Word, Excel, CSV, text, SQL, JSON, Markdown, images (PNG/JPEG) and <strong>ZIP folders</strong> are accepted; a ZIP is unpacked and every file inside becomes its own attachment (executables and hidden files are skipped).</p>
+        <p>Before the agent starts, every document is read into a structure it can navigate: spreadsheet sheets become tables (or SQL scripts when a sheet holds code), Word documents are split into sections and tables, DDL files into statements, and images can be looked at. The agent gets a brief with what each document contains, the tables and change ids it mentions, and which of those tables exist in the database you selected, so it can cite "mapping workbook, sheet SQL - 02, statement 3" instead of guessing.</p>
+        <ul>
+          <li>Up to <span data-limit="max_docs_per_message">10</span> uploads per message (a ZIP counts as one upload; its members are listed separately), <span data-limit="max_docs_per_conversation">100</span> documents per conversation, <span data-limit="upload_max_mb">20</span> MB each.</li>
+          <li>Tables inside documents (a sheet, a CSV, a Word table) can be analysed like database results: "compare the row counts in this spreadsheet with the live table", "which rows of the mapping sheet have no source".</li>
+          <li>SQL inside documents is traced (what it reads and writes) and validated read-only against the current database; it is never executed as written.</li>
+          <li>Documents belong to the conversation they were added to. Delete one from its chip, or delete the conversation to remove them all.</li>
+        </ul>
+      </section>
+
+      <section id="help-asking" class="help-section">
+        <h3>Asking well: specific or generic requests</h3>
+        <p><strong>Reusing a question.</strong> Hover any question of yours in a chat: <em>Copy</em> puts it on the clipboard, the return arrow puts it back in the message box to edit and send again. In an empty message box, <kbd>↑</kbd> recalls the previous questions of that chat one by one and <kbd>↓</kbd> goes forward again.</p>
+        <p>You can ask in two ways, and both work.</p>
+        <ul>
+          <li><strong>Specific</strong>, with the right words: "profile EDW_DW.FACT_SALES by LOAD_DT, null counts per partition, heatmap, PDF", "QA SQL for CR-1234 from the attached mapping", "impact analysis of the attached CR on downstream tables". The agent delivers exactly that and follows every constraint you state (chart type, colours, top-N, formats, window).</li>
+          <li><strong>Generic</strong>, in your own words: "have a look at this table and tell me if anything is off", "I need something for my manager on last month's activations", "turn this mapping into something the developers can build", "how do we prove the change worked after go-live?", "what would break if we drop this column?", "where does this number come from?", "write me a query that…". Before the run starts, the intake reads the intent from the wording, the attachments and the conversation, translates it into numbered action items (what, how, output, and the check that proves it), fills the gaps with stated assumptions (time window, grain, format, audience), and tells the agent to open its answer with "Reading this as …" so a wrong reading costs you one message, not a whole run.</li>
+        </ul>
+        <p>What the agent does with a generic ask: it finds the tables from your business words ("billing transactions", "south region"), takes sensible defaults instead of asking (the newest data, a window sized to the data, PDF for a document, Excel for data), asks once -- multiple choice, recommended option marked -- only when two readings would produce different things, and ends with the assumptions it took and up to three next steps. Follow-ups ("same for ODS", "and by month", "what about FACT_RETURNS?") keep the previous question's intent and tables and apply only what changed. If you want no questions at all, say so ("don't ask, just decide").</p>
+        <p>The first line under your question ("Read as: … (generic request, inferred) · 3 action items · will look for: …") shows how the request was understood; correct it in your next message if it is off.</p>
+        <p><strong>Several asks in one message (v6.0).</strong> You can ask for everything at once: "QA check SQLs and the load logic SQLs for the SALES extract, a dashboard for the other extract, and make the title of the PDF from earlier bold." The request engines split the message into its asks, work out the subject of each one (a table, an attachment -- "the other extract" is the one no other ask is about), resolve what each refers back to ("the PDF", "that dashboard", "the second chart", or an unnamed "add a section on returns", which can only mean the document) against everything this conversation produced, and plan the work in the order that is accurate first, fast second, cheap third: small changes to existing artifacts first, data once per subject, <em>one</em> round of questions for everything, the builds back to back, then a curation check that every ask left something behind. Each engine (dashboard, document, visual, QA SQL, ETL …) receives its own ask in its own words. The status line shows the asks and the order of work; the end of the run shows the coverage ("every ask delivered", or which one was not and why). When an ask was left undelivered and nothing is waiting on you, the run continues once, bounded, to deliver it. A reference the engines cannot settle (two charts, no title words) becomes one multiple-choice question, never a guess.</p>
+      </section>
+
+      <section id="help-profile" class="help-section">
+        <h3>Data quality: profiling, trends and anomalies</h3>
+        <p>Ask "profile CHARTER.SALES_PERFORMANCE", "anything unusual in the last 90 days of loads?", "null and zero counts per partition", "is the volume trend normal?". The engine explores the table in one pass — structure and partitioning, rows per day/week/month, per column and period the null / zero / negative / unknown-key counts, distinct counts and averages, the category mix of code and status columns — and runs statistics on every series. Which statistics depends on how much data there is: with a handful of points only simple ratio rules apply (and the answer says so); with a few weeks, robust z-scores and IQR fences; with a few months, weekly seasonality is detected and removed first, level shifts and change points are found, and the trend is tested; rates (null %) use binomial intervals so small days don't cry wolf; category mixes use PSI drift.</p>
+        <ul>
+          <li>Findings are ranked (critical/high/medium) with the evidence, the methods that agreed, calendar notes (weekend, US holiday, month end) and a drill-down query. The agent then checks each lead — the load schedule, the documents, the rows themselves — and tells you whether it is a defect, an expected business event or noise, asking you only what it cannot check (a release date, a feed that stops on weekends).</li>
+          <li>Visuals: rows per period with the expected band and the anomalies marked, a null-% heatmap by column and period, the category mix; the profile datasets stay in the conversation for further analysis or an Excel.</li>
+          <li>Everything is read-only SELECT; a profile runs a dozen aggregate queries and stops issuing new ones after ten minutes.</li>
+        </ul>
+      </section>
+
+      <section id="help-questions" class="help-section">
+        <h3>Questions from the agent, and discrepancies</h3>
+        <p>When an answer depends on something only you know (which date defines the window, whether test accounts count, which of two documented rules wins), the agent asks — once, with all its questions together, each as a multiple choice with a recommended option, in a panel just above the message box. The panel shows <strong>one question at a time</strong>: Previous / Next (or the ← → keys) move between them, the dots show which are answered (the recommended option counts), and <strong>Send Answers</strong> sends them all at once. Answer within the shown time and the running analysis continues with your choices; if you are away, the agent wraps up with interim findings and the questions stay open: your choices are then sent as the next message and the analysis resumes where it stopped. Questions that cannot be multiple choice are listed in the answer under <em>Open questions</em>, each with the default the agent would take.</p>
+        <ul>
+          <li>Say <strong>"don't ask questions"</strong>, "use your judgement" or "just do it" and nothing is asked: the agent decides and lists its assumptions.</li>
+          <li><strong>Skip</strong> or <strong>Use Recommendations</strong> lets it proceed with the recommended options.</li>
+          <li>Before anything runs, the request is checked against what is actually there: an attachment mentioned but not uploaded, an environment named that differs from the selected one, documents that could not be read, tables that only exist in another database, contradictory instructions. Small mismatches are noted and the analysis continues (they are listed under <em>Discrepancies</em> in the answer); when nothing meaningful could be produced, you get the choice first — at no cost, since nothing has run yet.</li>
+        </ul>
+      </section>
+
+      <section id="help-longruns" class="help-section">
+        <h3>Long-running questions</h3>
+        <p>A question runs on the server, not in your browser tab. Close the tab, put the laptop to sleep, lose the Wi-Fi: the analysis continues (up to three hours per question; it stops only if the agent produces nothing for 15 minutes). When you come back, the conversation reopens where the work is, replays what happened while you were away and keeps streaming; a pulsing dot in the conversation list marks a question that is still running. <strong>Stop</strong> ends it and keeps what was found so far.</p>
+        <p>Each question gets a plan of work from the orchestrator (a profile such as lookup, analysis, report, change impact, ETL build, with a time budget and per-phase tool budgets). The plan is shown in the first step of the answer (open the activity line above the answer to see every step), and the thin bar under the toolbar fills up over the plan's time budget; when a phase overruns, the agent is told to move on with what it has, so long tasks finish with a result rather than a timeout.</p>
+      </section>
+
+      <section id="help-charts" class="help-section">
+        <h3>Charts, diagrams and the side viewer</h3>
+        <p>Ask for a chart ("plot monthly activations as a line chart", "heatmap of exceptions by source and weekday", "sankey of order status transitions") and it is drawn in the answer as an interactive chart: hover for values, drag to zoom on long series, click legend entries to hide a series. <strong>Download PNG</strong> saves it; <strong>Expand</strong> opens it large in the side viewer next to the chat. Charts follow the appearance of the app (light or dark) unless you asked for a particular look; a few conventions are always applied unless you say otherwise: a short headline instead of a decorative title, light gridlines, bars that start at zero, value labels on the trailing edge, one consistent palette, and the same colour for the same series across the charts of an answer.</p>
+        <p><strong>The side viewer is resizable.</strong> Drag its left edge to the left to widen it (all the way to the left makes it full screen) or to the right to narrow it; the ‹ › buttons step the width, <strong>Full Screen</strong> / <strong>Restore</strong> (or double-click the edge, or Alt+Enter) toggle full screen, Alt+← / Alt+→ widen and narrow from the keyboard, Esc closes. The width you choose is remembered on this browser.</p>
+        <p>Nineteen chart types: bar, horizontal bar, stacked bar, line, area, mixed bar+line, scatter, pie, doughnut, radar, histogram, box plot, heatmap, treemap, sunburst, sankey, funnel, gauge and candlestick. The agent picks the type that fits the question; name one if you have a preference.</p>
+        <p>Diagrams: ask for "a diagram of how these tables join", "an entity-relationship diagram of ORDER, ORDER_LINE and PRODUCT" or "a flowchart of the activation process". They are drawn from the data dictionary (ERDs) or from the agent's explanation, and can be downloaded as SVG or PNG.</p>
+      </section>
+
+      <section id="help-files" class="help-section">
+        <h3>Downloadable files and images</h3>
+        <p>Ask for a file and it appears as a download card under the answer. Only the files you ask for are created.</p>
+        <ul>
+          <li><strong>Excel</strong>: styled, filterable tables (one sheet per dataset) and real Excel charts you can restyle in Excel.</li>
+          <li><strong>PDF</strong>: typeset pages with headings, tables, charts, images and page numbers; very wide tables get a landscape page of their own.</li>
+          <li><strong>Word (.docx)</strong>: an editable document with real headings, a table of contents, styled tables, charts, images, header and footer with page numbers -- as thorough as the PDF. <strong>Preview</strong> shows its content; download to edit.</li>
+          <li><strong>HTML</strong>: one self-contained file with live charts and sortable, searchable tables; works offline and prints cleanly. <strong>Preview</strong> opens it in the side viewer; <strong>Open in new tab</strong> shows it full-screen in the browser (also for PDFs and images).</li>
+          <li><strong>CSV, SQL, text, Markdown, JSON</strong>: SQL files are formatted and documented with the purpose of each query ("export the queries you ran as a SQL file").</li>
+          <li><strong>Images</strong>: "save that chart as a PNG / JPEG / SVG" gives a standalone image for slides or e-mail.</li>
+        </ul>
+      </section>
+
+      <section id="help-design" class="help-section">
+        <h3>Design changes, your images, custom visuals</h3>
+        <p>Say how something should look and it is done exactly: "make the legend bold", "move the legend to the right", "dashed line for the target", "title in 16pt", "blue shades", "no gridlines", "landscape PDF", "letter size, Calibri 11", "our logo top-left on the cover", "green header rows", "no cover page". This works for new charts and documents and for ones already in the conversation: "make the legend of that chart bold", "redo the PDF in landscape" changes the existing one and keeps everything else as it was.</p>
+        <p>Generic wishes ("make it more professional", "cleaner", "presentation ready") are turned into a few concrete changes -- one palette, bold legend and axis titles, fewer gridlines, larger fonts, captions -- which the answer lists so you can accept or adjust them.</p>
+        <p><strong>Your images.</strong> Attach PNG, JPEG, WebP, GIF or SVG files of any size (a logo, a screenshot, a diagram). The agent analyses them (size, colours, whether it is a one-colour mark, the background) and places them where you ask: in a PDF, Word or HTML document at a given width and alignment, on a chart as a logo, or as the document's logo on the cover and in the running header. Ask for the image to match: "recolour the logo to the report blue", "make the background transparent and trim it", "tint the photo towards our palette", "resize it to 800px"; the changed image is saved as a new file and the answer says what was done.</p>
+        <p><strong>Custom visuals.</strong> When a standard chart cannot express what you want (bespoke D3 or ECharts scripting, animated or linked views, small dashboards, unusual legends and annotations), the agent writes the visual in HTML/JavaScript and shows it in the answer as an interactive card with <strong>Open in new tab</strong>, <strong>Download</strong> and <strong>Expand</strong>. These visuals run sandboxed and offline: nothing is loaded from the internet and nothing leaves your browser.</p>
+      </section>
+
+      <section id="help-dashboards" class="help-section">
+        <h3>Dashboards</h3>
+        <p>Ask for a dashboard ("dashboard for activations by region and channel for the ops team") and the agent builds one page with KPI tiles (value, change versus the previous period, sparkline), charts, global filters, click-to-cross-filter (click a bar and every other panel filters to it), drill tables (click a point to see the rows behind it), light/dark, per-panel PNG and CSV, and a print layout. It appears in the answer; <strong>Expand</strong> opens it in the side viewer (full screen with one click), <strong>Open in new tab</strong> gives it its own tab, <strong>Download</strong> saves the single HTML file, which works offline and can be e-mailed.</p>
+        <p><strong>Before building, the agent always asks a few multiple-choice design questions</strong> (purpose, which data and measures, content and layout, look and feel, interactive or static), each with a recommended option — answer them in the panel above the chat bar, or press <em>Use recommended</em>. What your request already says is not asked again ("a dark static dashboard" skips the theme and interactivity questions). If you say "no questions", the recommended options are taken and listed as assumptions. When your wording suggests a dashboard without saying so ("one page where I can see all the key numbers every morning"), the agent confirms first with one question.</p>
+        <p><strong>Feedback loop to perfection.</strong> Every later message about it is applied as a new version, in your own words: "make it dark", "drop the pie", "swap the second chart for a heatmap by month", "add a target line at 500 on the activations chart", "show the previous period", "drill from region into channel", "two charts per row", "bigger numbers", "top 10 on the region chart", "format as currency", "add a filter for channel", "default region to South", "last 90 days, weekly", "rename chart 2 to …", "presentation ready", "tidy it up", "add highlights", "undo", "go back to version 2". The agent tells you exactly what changed (the diff between versions), what it could not map (and asks one question when a target is ambiguous), and keeps every version.</p>
+        <p><strong>Renderers extended.</strong> Panels can carry reference lines, bands and point marks (a target, the average, a normal range), a dashed previous-period overlay on time charts (the previous window of the same length), click-through hierarchies with a breadcrumb (region → channel → …), per-panel number formats and decimals, red negatives, heat-shaded table columns and totals rows. KPI tiles take thresholds (alert / watch / on track), targets, prefixes and suffixes. A <em>Highlights</em> panel states what stands out, computed from the numbers on the page (biggest movers, leading categories, latest complete week versus the one before) — never invented. Section dividers, panel numbers, KPI columns, a time window that really filters the data (last 90 days, year to date, current month) with a note when the last week or month is partial, and themes beyond the presets: background and panel colours, text and heading colours, font scale and heading font, KPI styles, a title mark, a favicon, a faded background image, header and footer text, even extra CSS (sanitised). Polish presets ("executive", "presentation ready", "print ready", "ops", "minimal", "mobile") apply several changes at once. The filter, cross-filter and drill state lives in the page's link, so a filtered view can be shared as a URL. "Also give me the data" adds an Excel workbook with one sheet per panel and KPI plus the SQL behind them.</p>
+        <p><strong>Checked on every build.</strong> When the server has a browser, the built page is opened and every panel is checked for having drawn, KPI tiles for having values, and the script for errors; without one, the page is checked statically (empty panels, null KPIs, duplicate panels, crowded series, low-contrast accents). The answer describes the dashboard from those checks and from the diff since the previous build.</p>
+        <p><strong>Your brand.</strong> Attach a logo or any image and say "use the colour palette of this image for the dashboard" (the accent and chart colours are taken from the image; greys and white are ignored, and the agent tells you which colours it took), "put this logo in the header and footer" (left / right / centre), or "add it as a watermark". It works when the dashboard is first planned and on any later version.</p>
+        <p><strong>Static or interactive, your call — at any time.</strong> Choose at the design questions, or say "make it static" / "make it interactive" later: filters, cross-filter and drill are switched off or on; the filter definitions are kept, so switching back restores them. A static build also comes with a PNG snapshot for e-mail when the server can render one.</p>
+        <p><strong>One page or several.</strong> "Split it into pages per dataset / per chart type / every 4 panels", "put the activations panels on their own tab", "merge the pages into one" — pages become tabs in the same file; filters stay global, each page can carry its own KPIs, and printing prints every page.</p>
+        <p>Under the hood: a planning engine reads the data (measures, dimensions, time axes) and the request; a communicator resolves every panel against the data and reports issues before anything is built; a frontend engine renders the page. The data on the page is the extracted snapshot (read-only, like every query), so the dashboard is a picture of the data as of the build, not a live connection.</p>
+      </section>
+
+      <section id="help-reports" class="help-section">
+        <h3>Reports and documents (PDF, Word, Markdown, HTML, Excel)</h3>
+        <p>Ask for any document -- a report, an executive brief, a memo, a runbook, a technical specification, a data dictionary, release notes, a test plan, a README, a proposal, a post-mortem -- and it is produced the same way a dashboard is: a planning engine reads the request, the attachments and the data; a communicator checks everything before anything is rendered; a frontend engine builds the files and re-opens them to tell you what is inside. Example: "Write a report on Q1 activations by region for the ops team: executive summary with KPIs, a trend chart, a regional table, the method with the queries. PDF and Word."</p>
+        <p><strong>A few questions first, once.</strong> What kind of document (when it is not obvious), which structure (the standard outline for that kind, the structure of a document you attached, or your own list of sections), how deep (one-pager / standard / comprehensive), the look and brand, and the output formats -- each multiple choice with a recommended option; whatever your request already says is not asked again. "No questions" takes the recommended options and lists them as assumptions.</p>
+        <p><strong>Follow a structure you give.</strong> Attach a template (Markdown, Word, PDF or text) and say "follow the structure of the attached document": its headings become the sections, in the same order and wording, and the build check warns if the document drifts from it. Or list the sections in the request ("with sections for Summary, Key numbers and Risks").</p>
+        <p><strong>Your brand, per format.</strong> Attach images and say what to do with them: "use the colour palette of this image" (accent, headings and table colours are derived from it; chart colours follow), "use the logo as a watermark in the PDF", "put this image in the Word header and the footer" (left / right / centre), "a small mark before every heading", "this picture on the cover" (top / centre / bottom / full-page background), "DRAFT watermark", "numbered headings, letter size, Calibri 11", "landscape". PDF and Word show all of it; HTML shows the header, footer and cover pictures and the watermark as page furniture; Markdown and Excel cannot carry page furniture and the answer says so.</p>
+        <p><strong>Edited to perfection.</strong> Every later message is applied as a new version and the files are rebuilt: "rename the second section", "move the method after the findings", "add a conclusion", "rewrite the summary for the CFO", "drop the table in section 3", "follow the attached template instead", "add the logo to the footer", "make it Word as well", "go back to version 2". The answer says what changed; every version is kept.</p>
+        <p><strong>Checked before and after.</strong> Before the build: empty sections, sections whose brief was not written, data that disappeared, charts that do not validate, images that do not load, brand assets that failed, drift from the template, and the capability notes per format. After the build each file is opened again: pages, headings, tables, pictures, header / footer / watermark present -- so the answer describes the document as it is. Every report still ends with an appendix of the exact SQL behind the numbers, and the <em>Reports</em> page in the sidebar lists every document you built with its files.</p>
+      </section>
+
+      <section id="help-visuals" class="help-section">
+        <h3>Charts beyond the basics (templates, custom scripts)</h3>
+        <p>A chart in the chat goes through the same three engines as a dashboard, sized for one picture: the planning engine names the visual that answers your question and binds it to the data (which column on which axis, which series), the communicator prepares the data (aggregates, caps, checks the columns, takes colours from your images) and the frontend engine draws it. The agent asks only when a real choice is open -- which measure when several qualify, histogram / box plot / violin for "distribution", picture or interactive page when the chart is going into a document.</p>
+        <p><strong>Three routes, chosen for you.</strong> A native chart (the nineteen standard types) whenever one says it -- cheapest and it prints in documents. A <strong>scripted template</strong> when the standard types cannot express it: waterfall / bridge, bullet (actual vs target), calendar heatmap (one cell per day), bump (ranks over time), slope (before / after), dumbbell, lollipop, small multiples (one mini chart per category), network and chord and arc diagrams (relationships, flows), Gantt (start / end), radial bar, beeswarm, streamgraph, violin, ridgeline, marimekko -- all interactive (hover, click to highlight, PNG button), all offline. And <strong>custom scripting</strong> when neither fits (animation, linked views, bespoke annotation): the agent writes the HTML/JavaScript against the prepared data, runs it in a headless browser to catch script errors and blank frames before you see it, and fixes it when needed.</p>
+        <p><strong>Edited like everything else.</strong> "Make it horizontal with the values", "top 10 only", "use the colours of the logo", "dark", "larger fonts", "show revenue instead", "as a bump chart", "go back to the first version" -- each is a new version, redrawn in the answer. "Save it as a PNG" gives a snapshot you can put in a document.</p>
+      </section>
+
+      <section id="help-limits" class="help-section">
+        <h3>Limits and what is logged</h3>
+        <ul>
+          <li>You can keep up to <span data-limit="max_conversations">500</span> conversations. The meter under the conversation list shows where you are; delete old ones, or <em>Clear All</em>, when it fills up.</li>
+          <li>Queries are read-only SELECT statements, capped at the environment's row limit, and only the allowed schemas are visible.</li>
+          <li>Every question, query, document name and generated file is recorded with your account, environment and database. Administrators see this in the Admin console.</li>
+          <li>Questions run on your own Claude seat; the server never shows your token to anyone, including you, after you save it.</li>
+        </ul>
+      </section>
+
+      <section id="help-appearance" class="help-section">
+        <h3>Appearance, keyboard shortcuts</h3>
+        <p>The app follows your system appearance: switch your computer to dark mode and the app, the charts and the diagrams follow; there is no separate switch to remember. It also honours the system settings for reduced motion, increased contrast and reduced transparency. Numbers in tables line up (tabular figures), and any table &mdash; query results, the admin lists &mdash; sorts when you click a column heading (click again to reverse).</p>
+        <table class="shortcuts">
+          <tr><td><kbd>Enter</kbd></td><td>Send the question (<kbd>Shift</kbd>+<kbd>Enter</kbd> adds a line)</td></tr>
+          <tr><td><kbd>/</kbd></td><td>Focus the message box</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>N</kbd></td><td>New chat</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>S</kbd></td><td>Show or hide the sidebar</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>W</kbd></td><td>Show or hide the "How it works" panel (the activity icon at the top right of a chat)</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>M</kbd></td><td>Show or hide the Memory panel (the brain icon at the top right of a chat)</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>&larr;</kbd> / <kbd>Alt</kbd>+<kbd>&rarr;</kbd></td><td>Widen or narrow the side viewer; <kbd>Alt</kbd>+<kbd>Enter</kbd> toggles full screen</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Close the viewer, a sheet or a dialog</td></tr>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <!-- Settings sheet -->
+  <div id="settings-scrim" class="scrim hidden"></div>
+  <aside id="panel-settings" class="panel hidden" aria-label="Claude Account" role="dialog">
+    <header class="panel-head">
+      <h2>Claude Account</h2>
+      <button id="btn-close-settings" class="icon-btn" aria-label="Close" title="Close (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+    <section class="panel-section">
+      <p class="panel-lead">Questions run on your own Claude Enterprise seat. The server keeps your token encrypted and never displays it again.</p>
+      <div id="token-state" class="token-state"></div>
+      <details id="token-help" class="help-details">
+        <summary>How to get a token</summary>
+        <ol>
+          <li>On your laptop, open a terminal where Claude Code is signed in with your work account.</li>
+          <li>Run <code>claude setup-token</code>, approve in the browser, and paste the code it shows back into the terminal.</li>
+          <li>The terminal prints a token starting with <code>sk-ant-</code>. Paste that below. It lasts one year; you'll be reminded 30 days before it expires.</li>
+        </ol>
+      </details>
+      <form id="form-token" class="form">
+        <label class="field">
+          <span>Token</span>
+          <input type="password" id="token-input" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="form-msg error" id="token-error" role="alert"></p>
+        <p class="form-msg ok" id="token-ok" role="status"></p>
+        <div class="row">
+          <button type="submit" class="btn primary" id="btn-token-save">Save and Verify</button>
+          <button type="button" id="btn-token-remove" class="btn danger hidden">Remove Token</button>
+        </div>
+      </form>
+    </section>
+  </aside>
+
+</section>
+
+<!-- ===================================================== Templates ===== -->
+<template id="tpl-user-msg">
+  <article class="turn user">
+    <div class="turn-body">
+      <p class="ask"></p>
+      <div class="attachments"></div>
+      <div class="context-used"></div>
+    </div>
+    <div class="turn-actions" role="group" aria-label="This question">
+      <button type="button" class="icon-btn tiny act-copy" aria-label="Copy question" title="Copy question"><svg class="ic sm" aria-hidden="true"><use href="#i-copy"/></svg></button>
+      <button type="button" class="icon-btn tiny act-reuse" aria-label="Put this question in the composer" title="Ask again (edit first if you like)"><svg class="ic sm" aria-hidden="true"><use href="#i-corner-down-left"/></svg></button>
+    </div>
+  </article>
+</template>
+
+<template id="tpl-assistant-msg">
+  <article class="turn assistant">
+    <div class="turn-body">
+      <details class="activity empty">
+        <summary><span class="spin" aria-hidden="true"></span><span class="label">Working…</span><span class="count"></span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></summary>
+        <ol class="steps" aria-label="What the agent did"></ol>
+      </details>
+      <p class="clock hidden"></p>
+      <div class="answer"></div>
+      <div class="charts"></div>
+      <div class="files"></div>
+      <div class="queries"></div>
+      <footer class="turn-foot hidden">
+        <span class="usage"></span>
+        <span class="feedback">
+          <button class="fb" data-rating="1" aria-label="Good answer" title="Good answer"><svg class="ic" aria-hidden="true"><use href="#i-thumbs-up"/></svg></button>
+          <button class="fb" data-rating="-1" aria-label="Wrong or unhelpful" title="Wrong or unhelpful"><svg class="ic" aria-hidden="true"><use href="#i-thumbs-down"/></svg></button>
+        </span>
+      </footer>
+    </div>
+  </article>
+</template>
+
+<template id="tpl-query">
+  <details class="query">
+    <summary>
+      <span class="q-status"></span>
+      <span class="q-purpose"></span>
+      <span class="q-meta"></span>
+    </summary>
+    <div class="q-body">
+      <div class="q-toolbar">
+        <span class="q-sql-label">SQL</span>
+        <span class="q-actions">
+          <button type="button" class="btn ghost tiny copy"><svg class="ic sm" aria-hidden="true"><use href="#i-copy"/></svg><span class="label">Copy SQL</span></button>
+          <button type="button" class="btn ghost tiny csv hidden"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>Download CSV</button>
+        </span>
+      </div>
+      <pre class="q-sql"></pre>
+      <div class="q-error"></div>
+      <div class="q-table-wrap"></div>
+    </div>
+  </details>
+</template>
+
+<template id="tpl-chart">
+  <figure class="chart">
+    <figcaption><span class="chart-title"></span><span class="fig-actions"><button type="button" class="btn ghost tiny png" title="Download as PNG"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>PNG</button><button type="button" class="btn ghost tiny expand" title="Open in the side viewer"><svg class="ic sm" aria-hidden="true"><use href="#i-maximize-2"/></svg>Expand</button></span></figcaption>
+    <div class="chart-canvas"><div class="echart"></div></div>
+    <p class="chart-note"></p>
+  </figure>
+</template>
+
+<template id="tpl-diagram">
+  <figure class="chart diagram">
+    <figcaption><span class="chart-title"></span><span class="fig-actions"><button type="button" class="btn ghost tiny svg" title="Download as SVG"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>SVG</button><button type="button" class="btn ghost tiny png" title="Download as PNG"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>PNG</button><button type="button" class="btn ghost tiny expand" title="Open in the side viewer"><svg class="ic sm" aria-hidden="true"><use href="#i-maximize-2"/></svg>Expand</button></span></figcaption>
+    <div class="diagram-box"><div class="mermaid-out"></div></div>
+    <details class="diagram-src"><summary>Mermaid source</summary><pre class="q-sql"></pre></details>
+  </figure>
+</template>
+
+<template id="tpl-report">
+  <div class="report-card">
+    <span class="file-kind" data-kind="report">RPT</span>
+    <span class="file-text"><span class="file-name"></span><span class="file-meta"></span></span>
+    <ul class="report-warnings"></ul>
+  </div>
+</template>
+
+<template id="tpl-file">
+  <span class="file-card">
+    <a class="file-main" download>
+      <span class="file-kind"></span>
+      <span class="file-text"><span class="file-name"></span><span class="file-meta"></span></span>
+      <span class="file-dl" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span>
+    </a>
+    <button type="button" class="btn ghost tiny preview hidden" title="Open in the side viewer">Preview</button>
+    <a class="btn ghost tiny newtab hidden" target="_blank" rel="noopener" title="Open in a new browser tab">Open in New Tab</a>
+  </span>
+</template>
+
+<template id="tpl-visual">
+  <figure class="chart visual">
+    <figcaption><span class="chart-title"></span><span class="fig-actions"><a class="btn ghost tiny newtab" target="_blank" rel="noopener" title="Open in a new browser tab"><svg class="ic sm" aria-hidden="true"><use href="#i-external-link"/></svg>New Tab</a><a class="btn ghost tiny dl" download title="Download the file"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>Download</a><button type="button" class="btn ghost tiny expand" title="Open in the side viewer"><svg class="ic sm" aria-hidden="true"><use href="#i-maximize-2"/></svg>Expand</button></span></figcaption>
+    <div class="visual-box"><iframe class="visual-frame" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer" title="Custom visual"></iframe></div>
+    <p class="chart-note muted">Interactive visual built for this answer; it runs sandboxed and offline.</p>
+  </figure>
+</template>
+
+<script src="/static/vendor/echarts.min.js"></script>
+<script src="/static/ui.js"></script>
+<script src="/static/present.js"></script>
+<script src="/static/flow.js"></script>
+<script src="/static/memory.js"></script>
+<script src="/static/skills.js"></script>
+<script src="/static/echarts-spec.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

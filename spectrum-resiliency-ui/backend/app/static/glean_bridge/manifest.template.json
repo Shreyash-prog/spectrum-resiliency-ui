@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Glean Bridge for Spectrum Resiliency Studio",
+  "version": "1.0.3",
+  "description": "Lets the Studio's AI assistant and QA agents ask your Glean. Works only with the Studio that issued it.",
+  "permissions": ["tabs", "storage", "debugger"],
+  "host_permissions": ["https://*.glean.com/*", "__STUDIO_MATCH__"],
+  "action": { "default_title": "Glean Bridge", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://*.glean.com/*"], "js": ["glean.js"], "run_at": "document_idle" },
+    { "matches": ["__STUDIO_MATCH__"], "js": ["studio.js"], "run_at": "document_start" }
+  ],
+  "web_accessible_resources": [],
+  "minimum_chrome_version": "116"
+}

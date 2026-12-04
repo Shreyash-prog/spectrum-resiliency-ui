@@ -1,0 +1,551 @@
+# Validation Rule Library
+# Adding a new rule here makes it appear in the UI rule builder automatically.
+# 'sql_template' uses placeholders:
+#   {alias}    - source table alias
+#   {column}   - main column name
+#   {columns}  - comma-separated list of columns (for composite checks)
+#   {value}    - single value parameter
+#   {values}   - comma-separated list of values (e.g. for IN check)
+#   {min}      - lower bound
+#   {max}      - upper bound
+#   {regex}    - regex pattern
+#   {length}   - integer length
+#
+# 'error_code_template' and 'error_msg_template' produce the strings that go
+# inside the generated CASE WHEN expression. {col_token} is the canonical column-list
+# token used in DQ codes (e.g. SITEID_ACCOUNTNBR).
+
+validation_rules:
+
+  - id: NOT_NULL
+    expand_columns: true
+    label: "Not Null"
+    description: "Column value must not be NULL."
+    icon: "shield-check"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NULL"
+    error_code: "NN_{column}"
+    error_msg: "{column} is NULL"
+    category: "completeness"
+
+  - id: DUPLICATE_CHECK
+    label: "Duplicate Check"
+    description: "Detect duplicates over a list of columns using window function."
+    icon: "copy"
+    requires:
+      - columns_multi
+    sql_check: "COUNT(*) OVER (PARTITION BY {columns_qualified}) > 1"
+    error_code: "DUP_{col_token}"
+    error_msg: "Duplicate ({columns}) found"
+    category: "uniqueness"
+
+  - id: INVALID_VALUE_CHECK
+    label: "Value In List"
+    description: "Column must be one of an allowed set, e.g. (0,1)."
+    icon: "list-checks"
+    requires:
+      - column
+      - values
+    sql_check: "{alias}.{column} IS NOT NULL AND {alias}.{column} NOT IN ({values})"
+    error_code: "DM_{column}_NOT_IN_{values_token}"
+    error_msg: "{column} must be in ({values})"
+    category: "domain"
+
+  - id: ENUM_VALIDATION
+    label: "Enum Validation"
+    description: "Strict enum: NULL or one of allowed values."
+    icon: "tags"
+    requires:
+      - column
+      - values
+    sql_check: "{alias}.{column} IS NOT NULL AND {alias}.{column} NOT IN ({values})"
+    error_code: "ENUM_{column}"
+    error_msg: "{column} not in allowed enum ({values})"
+    category: "domain"
+
+  - id: LENGTH_CHECK
+    label: "Length Check"
+    description: "Column length must be <= max length."
+    icon: "ruler"
+    requires:
+      - column
+      - length
+    sql_check: "LENGTH({alias}.{column}) > {length}"
+    error_code: "LEN_{column}_GT_{length}"
+    error_msg: "{column} length exceeds {length}"
+    category: "format"
+
+  - id: DATE_VALIDATION
+    label: "Date Format Validation"
+    description: "Column must be a valid date (Oracle returns NULL for invalid)."
+    icon: "calendar"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND TO_DATE(TO_CHAR({alias}.{column}, 'YYYY-MM-DD'), 'YYYY-MM-DD') IS NULL"
+    error_code: "DT_{column}_INVALID"
+    error_msg: "{column} is not a valid date"
+    category: "format"
+
+  - id: RANGE_CHECK
+    label: "Range Check"
+    description: "Numeric column must fall within [min, max]."
+    icon: "trending-up"
+    requires:
+      - column
+      - min
+      - max
+    sql_check: "{alias}.{column} IS NOT NULL AND ({alias}.{column} < {min} OR {alias}.{column} > {max})"
+    error_code: "RNG_{column}"
+    error_msg: "{column} out of range [{min}, {max}]"
+    category: "domain"
+
+  - id: REGEX_CHECK
+    label: "Regex Check"
+    description: "Column must match the provided regular expression."
+    icon: "regex"
+    requires:
+      - column
+      - regex
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT REGEXP_LIKE({alias}.{column}, '{regex}')"
+    error_code: "REGEX_{column}"
+    error_msg: "{column} does not match required pattern"
+    category: "format"
+
+  - id: NEGATIVE_VALUE_CHECK
+    label: "Negative Value Check"
+    description: "Numeric column must not be negative."
+    icon: "minus-circle"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND {alias}.{column} < 0"
+    error_code: "NEG_{column}"
+    error_msg: "{column} is negative"
+    category: "domain"
+
+  - id: FUTURE_DATE_CHECK
+    label: "Future Date Check"
+    description: "Date column must not be in the future."
+    icon: "calendar-clock"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND TRUNC({alias}.{column}) > TRUNC(SYSDATE)"
+    error_code: "FUT_{column}"
+    error_msg: "{column} is a future date"
+    category: "temporal"
+
+  - id: PRIMARY_KEY_CHECK
+    label: "Primary Key Check"
+    description: "Combination of columns is unique AND no column is NULL."
+    icon: "key"
+    requires:
+      - columns_multi
+    sql_check: "COUNT(*) OVER (PARTITION BY {columns_qualified}) > 1"
+    error_code: "PK_{col_token}"
+    error_msg: "PK violation ({columns})"
+    category: "uniqueness"
+
+  - id: CUSTOM_EXPRESSION
+    label: "Custom SQL Expression"
+    description: "Free-form Oracle expression evaluated to TRUE for failure."
+    icon: "code"
+    requires:
+      - expression
+      - error_code
+      - error_msg
+    sql_check: "{expression}"
+    error_code: "{error_code}"
+    error_msg: "{error_msg}"
+    category: "custom"
+
+  - id: REFERENTIAL_CHECK
+    label: "Referential Check"
+    description: "Value must exist in a reference table.column."
+    icon: "link"
+    requires:
+      - column
+      - ref_schema
+      - ref_table
+      - ref_column
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM {ref_schema}.{ref_table} R WHERE R.{ref_column} = {alias}.{column})"
+    error_code: "REF_{column}"
+    error_msg: "{column} not found in {ref_schema}.{ref_table}"
+    category: "referential"
+
+  # ----------------------------------------------------------------------
+  # Additional rules — common Oracle DQ patterns
+  # ----------------------------------------------------------------------
+
+  - id: POSITIVE_VALUE_CHECK
+    expand_columns: true
+    label: "Positive Value Check"
+    description: "Numeric column must be strictly positive (> 0)."
+    icon: "trending-up"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND {alias}.{column} <= 0"
+    error_code: "POS_{column}"
+    error_msg: "{column} must be > 0"
+    category: "domain"
+
+  - id: NON_EMPTY_STRING_CHECK
+    label: "Non-Empty / Non-Whitespace"
+    description: "VARCHAR column must not be NULL, empty, or whitespace-only."
+    icon: "type"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NULL OR LENGTH(TRIM({alias}.{column})) = 0"
+    error_code: "EMPTY_{column}"
+    error_msg: "{column} is empty or whitespace"
+    category: "completeness"
+
+  - id: NO_LEADING_TRAILING_SPACES
+    expand_columns: true
+    label: "No Leading/Trailing Spaces"
+    description: "Detect rows where a VARCHAR has untrimmed whitespace."
+    icon: "scissors"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND {alias}.{column} != TRIM({alias}.{column})"
+    error_code: "TRIM_{column}"
+    error_msg: "{column} has leading/trailing whitespace"
+    category: "format"
+
+  - id: EMAIL_FORMAT_CHECK
+    expand_columns: true
+    label: "Email Format"
+    description: "Column must look like an RFC-style email address."
+    icon: "mail"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT REGEXP_LIKE({alias}.{column}, '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{{2,}}$')"
+    error_code: "EMAIL_{column}"
+    error_msg: "{column} is not a valid email"
+    category: "format"
+
+  - id: PHONE_FORMAT_CHECK
+    expand_columns: true
+    label: "Phone Number Format (US)"
+    description: "Digits-only or formatted US phone (10 digits)."
+    icon: "phone"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT REGEXP_LIKE(REGEXP_REPLACE({alias}.{column}, '[^0-9]', ''), '^[0-9]{{10}}$')"
+    error_code: "PHONE_{column}"
+    error_msg: "{column} is not a 10-digit US phone"
+    category: "format"
+
+  - id: STALE_DATA_CHECK
+    expand_columns: true
+    label: "Stale Data Check"
+    description: "Date column must be within the last N days (freshness SLA)."
+    icon: "clock-alert"
+    requires:
+      - column
+      - max
+    sql_check: "{alias}.{column} IS NOT NULL AND {alias}.{column} < SYSDATE - {max}"
+    error_code: "STALE_{column}_GT_{max}D"
+    error_msg: "{column} older than {max} days"
+    category: "temporal"
+
+  - id: CROSS_FIELD_DATE_ORDER
+    label: "Cross-Field Date Order"
+    description: "First date column must be <= second date column (e.g. start <= end)."
+    icon: "git-compare"
+    requires:
+      - column
+      - column_b
+    sql_check: "{alias}.{column} IS NOT NULL AND {alias}.{column_b} IS NOT NULL AND {alias}.{column} > {alias}.{column_b}"
+    error_code: "ORDER_{column}_GT_{column_b}"
+    error_msg: "{column} is after {column_b}"
+    category: "temporal"
+
+  - id: DATATYPE_NUMERIC_CHECK
+    expand_columns: true
+    label: "Numeric Datatype Check"
+    description: "Value must be numeric (no characters that break TO_NUMBER)."
+    icon: "hash"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT REGEXP_LIKE(TO_CHAR({alias}.{column}), '^-?[0-9]+(\\.[0-9]+)?$')"
+    error_code: "NUM_{column}"
+    error_msg: "{column} is not a valid numeric value"
+    category: "datatype"
+
+  - id: DATATYPE_LENGTH_FIT
+    expand_columns: true
+    label: "Target VARCHAR Length Fit"
+    description: "Source value must fit within the target column's max length."
+    icon: "ruler"
+    requires:
+      - column
+      - length
+    sql_check: "{alias}.{column} IS NOT NULL AND LENGTH({alias}.{column}) > {length}"
+    error_code: "FIT_{column}_GT_{length}"
+    error_msg: "{column} exceeds target length {length}"
+    category: "datatype"
+
+  # ----------------------------------------------------------------------
+  # v4 additions — exclusion / surrogate-key / audit / partition rules
+  # ----------------------------------------------------------------------
+
+  - id: VALUES_NOT_IN_LIST
+    expand_columns: true
+    label: "Exclusion / Forbidden Values"
+    description: "Fail (or exclude) rows where the column matches any of these values. Useful for filtering out test accounts (e.g. CUSTOMER_CATEGORY_CD='T'), invalid statuses, or known sentinel values."
+    icon: "filter-x"
+    requires:
+      - column
+      - values
+    sql_check: "{alias}.{column} IN ({values})"
+    error_code: "EXCL_{column}"
+    error_msg: "{column} is in excluded set ({values})"
+    category: "exclusion"
+
+  - id: MIN_LENGTH_CHECK
+    expand_columns: true
+    label: "Minimum Length Check"
+    description: "Column length must be >= the given minimum. Common for phone numbers (>= 7 digits), zip codes (>= 5), or any field with a known minimum size."
+    icon: "ruler"
+    requires:
+      - column
+      - length
+    sql_check: "{alias}.{column} IS NOT NULL AND LENGTH(TRIM({alias}.{column})) < {length}"
+    error_code: "MINLEN_{column}_LT_{length}"
+    error_msg: "{column} length is less than {length}"
+    category: "format"
+
+  - id: HASH_UNIQUENESS_CHECK
+    label: "Surrogate / Hash Key Uniqueness"
+    description: "A single key column (typically a generated hash like SHA1 of natural keys, or a surrogate ID) must be unique across the dataset. Use this when the column itself is the unique identifier — for composite natural keys use Duplicate Check instead."
+    icon: "fingerprint"
+    requires:
+      - column
+    sql_check: "COUNT(*) OVER (PARTITION BY {alias}.{column}) > 1"
+    error_code: "HASHDUP_{column}"
+    error_msg: "Hash collision on {column}"
+    category: "uniqueness"
+
+  - id: AUDIT_COLUMNS_CHECK
+    expand_columns: true
+    label: "Audit Columns Present"
+    description: "All four standard audit columns (CREATE_DT, CREATE_BY, UPDATE_DT, UPDATE_BY) must be populated. Override the column names in the values list if your warehouse uses different audit conventions."
+    icon: "shield-check"
+    requires:
+      - values
+    sql_check: "({alias}.CREATE_DT IS NULL OR {alias}.CREATE_BY IS NULL OR {alias}.UPDATE_DT IS NULL OR {alias}.UPDATE_BY IS NULL)"
+    error_code: "AUDIT_MISSING"
+    error_msg: "Missing one or more audit columns"
+    category: "completeness"
+
+  - id: PARTITION_DATE_VALIDATION
+    label: "Partition Date Sanity"
+    description: "Partition key (typically SNAPSHOT_DT) must be NOT NULL and equal to its truncated date — no time component, no garbage values. Critical for daily-partitioned tables."
+    icon: "calendar-check"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NULL OR {alias}.{column} != TRUNC({alias}.{column})"
+    error_code: "PART_{column}_INVALID"
+    error_msg: "{column} not aligned to date boundary"
+    category: "temporal"
+
+  - id: NULL_RATE_THRESHOLD
+    expand_columns: true
+    label: "Null Rate Threshold (per row sentinel)"
+    description: "Marks the row failed when this column is NULL — the framework's set-level reporting then computes total NULL rate across the run. Pair this with an alerting threshold (e.g. ≤4% NULLs allowed for EMAIL_ADDR)."
+    icon: "percent"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NULL"
+    error_code: "NULLRATE_{column}"
+    error_msg: "{column} is null (counts toward NULL-rate threshold)"
+    category: "completeness"
+
+  # ========== Oracle datatype checks (11g-compatible, regex prevalidation) ==========
+
+  - id: DATATYPE_DATE_CHECK
+    expand_columns: true
+    label: "Date Format Valid"
+    description: "Value parses as a DATE in any common Oracle format (YYYY-MM-DD, DD-MON-YYYY, MM/DD/YYYY, YYYYMMDD, ISO8601)."
+    icon: "calendar"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT REGEXP_LIKE(TO_CHAR({alias}.{column}), '^([0-9]{{4}}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])([T ][0-2][0-9]:[0-5][0-9]:[0-5][0-9])?|(0[1-9]|[12][0-9]|3[01])-(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)-[0-9]{{4}}|(0[1-9]|1[0-2])/(0[1-9]|[12][0-9]|3[01])/[0-9]{{4}}|[0-9]{{8}})$')"
+    error_code: "DT_DATE_{column}"
+    error_msg: "{column} not a valid DATE"
+    category: "datatype"
+
+  - id: DATATYPE_TIMESTAMP_CHECK
+    expand_columns: true
+    label: "Timestamp Format Valid"
+    description: "Value parses as TIMESTAMP — date + time, optional fractional seconds and timezone (YYYY-MM-DD HH24:MI:SS[.FFF][TZ])."
+    icon: "clock"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT REGEXP_LIKE(TO_CHAR({alias}.{column}), '^[0-9]{{4}}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])[T ][0-2][0-9]:[0-5][0-9]:[0-5][0-9](\\.[0-9]+)?(Z|[+-][0-2][0-9]:?[0-5][0-9])?$')"
+    error_code: "DT_TS_{column}"
+    error_msg: "{column} not a valid TIMESTAMP"
+    category: "datatype"
+
+  - id: DATATYPE_INTEGER_CHECK
+    expand_columns: true
+    label: "Integer Only"
+    description: "Value is a whole number — no decimal point, no exponent. For INTEGER / NUMBER(p,0) targets."
+    icon: "hash"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT REGEXP_LIKE(TO_CHAR({alias}.{column}), '^-?[0-9]+$')"
+    error_code: "DT_INT_{column}"
+    error_msg: "{column} not an integer"
+    category: "datatype"
+
+  - id: DATATYPE_DECIMAL_CHECK
+    expand_columns: true
+    label: "Decimal Format Valid"
+    description: "Value is a number with optional sign and optional decimal point — strict regex (no scientific notation)."
+    icon: "hash"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT REGEXP_LIKE(TO_CHAR({alias}.{column}), '^-?[0-9]+(\\.[0-9]+)?$')"
+    error_code: "DT_DEC_{column}"
+    error_msg: "{column} not a valid decimal"
+    category: "datatype"
+
+  - id: DATATYPE_PRECISION_FIT
+    expand_columns: true
+    label: "Precision & Scale Fit"
+    description: "Numeric value fits target NUMBER(precision, scale). Counts total digits before decimal + decimal places."
+    icon: "ruler"
+    requires:
+      - column
+      - precision
+      - scale
+    sql_check: "{alias}.{column} IS NOT NULL AND (LENGTH(REPLACE(REPLACE(TO_CHAR({alias}.{column}), '-', ''), '.', '')) > {precision} OR CASE WHEN INSTR(TO_CHAR({alias}.{column}), '.') > 0 THEN LENGTH(SUBSTR(TO_CHAR({alias}.{column}), INSTR(TO_CHAR({alias}.{column}), '.') + 1)) ELSE 0 END > {scale})"
+    error_code: "DT_PREC_{column}"
+    error_msg: "{column} exceeds NUMBER({precision},{scale})"
+    category: "datatype"
+
+  - id: DATATYPE_VARCHAR_CHECK
+    expand_columns: true
+    label: "Valid VARCHAR Content"
+    description: "String contains no embedded NULs or control characters (ASCII 0-31 + 127)."
+    icon: "type"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND REGEXP_LIKE({alias}.{column}, '[[:cntrl:]]')"
+    error_code: "DT_CTRL_{column}"
+    error_msg: "{column} contains control characters"
+    category: "datatype"
+
+  - id: DATATYPE_CHAR_FIT
+    expand_columns: true
+    label: "Fixed-Width Length"
+    description: "Exact length match — for fixed-width CHAR(N) targets."
+    icon: "minus-square"
+    requires:
+      - column
+      - length
+    sql_check: "{alias}.{column} IS NOT NULL AND LENGTH({alias}.{column}) <> {length}"
+    error_code: "DT_CHAR_{column}"
+    error_msg: "{column} length must equal {length}"
+    category: "datatype"
+
+  - id: DATATYPE_CLOB_SIZE_CHECK
+    expand_columns: true
+    label: "CLOB Size Within Limit"
+    description: "CLOB content is under the configured byte limit."
+    icon: "file-text"
+    requires:
+      - column
+      - max
+    sql_check: "{alias}.{column} IS NOT NULL AND DBMS_LOB.GETLENGTH({alias}.{column}) > {max}"
+    error_code: "DT_CLOB_{column}"
+    error_msg: "{column} exceeds {max} bytes"
+    category: "datatype"
+
+  - id: DATATYPE_BOOLEAN_CHECK
+    expand_columns: true
+    label: "Boolean Format"
+    description: "Value matches a recognized boolean: Y/N, 1/0, T/F, TRUE/FALSE, YES/NO."
+    icon: "toggle-right"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND UPPER(TO_CHAR({alias}.{column})) NOT IN ('Y','N','1','0','T','F','TRUE','FALSE','YES','NO')"
+    error_code: "DT_BOOL_{column}"
+    error_msg: "{column} not a recognized boolean"
+    category: "datatype"
+
+  - id: DATATYPE_RAW_HEX_CHECK
+    expand_columns: true
+    label: "Hex String Valid"
+    description: "Value is valid hexadecimal — even-length, only [0-9A-Fa-f]. For RAW / BLOB sources."
+    icon: "binary"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND (NOT REGEXP_LIKE(TO_CHAR({alias}.{column}), '^[0-9A-Fa-f]+$') OR MOD(LENGTH(TO_CHAR({alias}.{column})), 2) <> 0)"
+    error_code: "DT_HEX_{column}"
+    error_msg: "{column} not valid hex"
+    category: "datatype"
+
+  - id: DATATYPE_INTERVAL_DAY_CHECK
+    expand_columns: true
+    label: "Interval Day-To-Second"
+    description: "Parses as INTERVAL DAY TO SECOND (e.g. '+05 12:30:45.000000')."
+    icon: "calendar-clock"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT REGEXP_LIKE(TO_CHAR({alias}.{column}), '^[+-]?[0-9]+ [0-9]{{1,2}}:[0-9]{{2}}:[0-9]{{2}}(\\.[0-9]+)?$')"
+    error_code: "DT_IDS_{column}"
+    error_msg: "{column} not a DAY-TO-SECOND interval"
+    category: "datatype"
+
+  - id: DATATYPE_INTERVAL_YEAR_CHECK
+    expand_columns: true
+    label: "Interval Year-To-Month"
+    description: "Parses as INTERVAL YEAR TO MONTH (e.g. '+05-03')."
+    icon: "calendar-range"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND NOT REGEXP_LIKE(TO_CHAR({alias}.{column}), '^[+-]?[0-9]+-[0-9]{{1,2}}$')"
+    error_code: "DT_IYM_{column}"
+    error_msg: "{column} not a YEAR-TO-MONTH interval"
+    category: "datatype"
+
+  - id: DATATYPE_DATE_RANGE
+    expand_columns: true
+    label: "Date Within Range"
+    description: "Date falls between min_date and max_date (inclusive). Useful for catching off-by-decades dates."
+    icon: "calendar-check"
+    requires:
+      - column
+      - min_date
+      - max_date
+    sql_check: "{alias}.{column} IS NOT NULL AND ({alias}.{column} < TO_DATE('{min_date}', 'YYYY-MM-DD') OR {alias}.{column} > TO_DATE('{max_date}', 'YYYY-MM-DD'))"
+    error_code: "DT_DTRNG_{column}"
+    error_msg: "{column} outside [{min_date}, {max_date}]"
+    category: "datatype"
+
+  - id: DATATYPE_FLOAT_FINITE
+    expand_columns: true
+    label: "Finite Float"
+    description: "BINARY_FLOAT / BINARY_DOUBLE value is finite — not NaN, not ±Infinity."
+    icon: "infinity"
+    requires:
+      - column
+    sql_check: "{alias}.{column} IS NOT NULL AND ({alias}.{column} IS NAN OR {alias}.{column} IS INFINITE)"
+    error_code: "DT_FIN_{column}"
+    error_msg: "{column} is NaN or Infinite"
+    category: "datatype"
+
+  - id: DATATYPE_AUTO
+    expand_columns: true
+    label: "Auto Datatype Check (target-driven)"
+    description: "Looks up the target column's declared type at Save time and applies the matching datatype rule (NUMBER → PRECISION_FIT with right p,s; DATE → DATE_CHECK; VARCHAR2 → LENGTH_FIT; etc.)."
+    icon: "wand-2"
+    requires:
+      - column
+    resolves_to_target_type: true
+    sql_check: "1 = 0"
+    error_code: "DT_AUTO_{column}"
+    error_msg: "{column} resolved to a target-type-driven datatype check"
+    category: "datatype"

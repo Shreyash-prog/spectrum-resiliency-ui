@@ -1,0 +1,92 @@
+# Data Analysis Agent - non-secret settings.
+# Lives next to the code: /opt/app/Informatica/scripts/data_analysis_agent/settings.yaml
+# Secrets are NOT here; they are in /opt/app/Informatica/sql1/data_analysis_agent.cfg
+
+# ---- Claude Code (runs on this server, billed to each user's own claude.ai seat) ----
+claude_bin: claude              # or an absolute path, e.g. /export/home/infa/.local/bin/claude
+model: opus                     # alias (opus / sonnet / haiku) or a full model id
+effort: high                    # "", low, medium, high
+max_turns: 200                  # default; the orchestrator picks 60-300 per task profile
+max_turns_cap: 320              # hard ceiling
+question_timeout_sec: 10800     # 3 hours per question; a run keeps going on the server if the browser disconnects
+idle_timeout_sec: 900           # stop if Claude produces nothing for 15 minutes
+prompt_via_stdin: true          # v7.5: the question goes to claude on stdin (set false to pass it as an argument, as before v7.5)
+query_result_keep_days: 14      # v7.5: query result files (uploads/u*/c*/q/*.json) are purged after this many days; the answers keep their figures
+keepalive_sec: 15               # stream pings so nginx/browsers keep the connection open
+clarify_wait_sec: 120           # ask_user waits this long for answers (panel above the chat bar) before the turn wraps up
+clarify_max_questions: 4        # multiple-choice questions per ask_user call
+profile_time_budget_sec: 600    # profile_table stops issuing new queries after 10 minutes and analyses what it has
+max_concurrent_questions: 6     # claude processes running at once, per uvicorn worker
+query_reuse_sec: 600            # v7: the same SELECT again in a conversation within 10 min is served from the saved result, not Oracle
+knowledge_learning: true        # v7: the discovery engine learns joins, date axes and term->table facts from queries that worked
+memory_enabled: true            # v7.1: checkpoints, decisions, rolling summaries, learned defaults, recall -- all in DAA_* tables, no files
+session_rollover_messages: 40   # v7.1: after this many messages a question starts a fresh Claude session seeded with the conversation summary
+session_rollover_mb: 6          # v7.1: ... or when the session transcript file passes this size (the old transcript is deleted)
+pin_days: 7                     # v7.1: a pinned dataset's rows stay this long; its SQL recipe is kept and re-run on demand regardless
+critique_enabled: true          # v7.2: SQL / number / contract / visual critics on every answer, the eval row and the grade
+critic_model: ""                # v7.2/v7.4: the model the Thinking mode's critic uses ("" = the seat's default model); one no-tools review per answer
+critic_min_tool_calls: 6        # v7.2: the model critic only reviews answers that used at least this many tool calls (or carried several asks)
+auto_repair: true               # v7.2: one bounded repair run (<= repair_max_turns calls) when a critic finding is blocking
+repair_max_turns: 20
+shadow_engines: []              # v7.2: candidate engine variants run beside the live one and logged into the trace, e.g. ["discovery:no_knowledge"]
+thinking_default: "off"         # v7.8 default off (quoted: a bare off is YAML for false) | v7.4: what the critique layer does after an answer unless the person chose: off (nothing) | check (the critics and the grade, no re-run) | deep (Thinking: model critic + one repair run)
+thinking_max: {}                # v7.4: ceiling per target, e.g. {"PROD": "check"} or {"PROD/EDW": "off"}; the chat bar shows the cap
+memory_default: "off"           # v7.8 default off (quoted: a bare off is YAML for false) | v7.4: what the memory engine does unless the person chose: off (reads and writes nothing) | use (applies what is known, learns nothing across chats) | learn
+mode_learning: true             # v7.4: a mode picked three times in two chats becomes the person's default (muted like any learned default)
+eval_max_cost_usd: 2.0          # v7.2: cost ceiling of one manual regression run (Admin Console -> Run regression); nothing runs on a schedule
+eval_max_cases: 20
+journal_keep_sec: 1800          # v7.2: run journals (browser reconnect files) are deleted 30 min after the run ends; the trace lives in DAA_MESSAGES
+skills_enabled: true            # v7.3: skills (save as skill, /slug, stacks, proposals); all in DAA_SKILL* tables, no files
+skill_recurrence: 3             # v7.3: a question shape asked this many times gets a "save as skill?" proposal with the answer
+tool_result_max_chars: 50000
+sample_values_limit: 20
+
+# Auto-generated schema overview put in the system prompt (no business-context documents in this version)
+schema_overview_max_tables: 150
+schema_overview_ttl_sec: 3600
+metadata_cache_ttl_sec: 600
+
+# ---- Accounts ----
+session_hours: 8
+allowed_email_domains: [spectrum.com]   # only these domains can register and sign in
+min_password_length: 12
+lockout_attempts: 5
+lockout_minutes: 15
+cookie_secure: true             # set false ONLY for a plain-http test on localhost
+daily_question_limit: 200
+max_question_chars: 4000
+token_renewal_warning_days: 30  # remind users this many days before their 1-year Claude token expires
+max_conversations_per_user: 500 # after this the user must delete or clear conversations
+max_context_conversations: 3    # earlier chats one question may pull context from
+context_messages_per_conversation: 6
+context_chars_per_message: 1500
+
+# ---- Datasets (extract / analyze) and the auto-built schema catalog ----
+extract_max_rows: 100000        # rows one extract may store (same in every environment)
+extract_timeout_sec: 120        # Oracle time limit for one extract
+analyze_timeout_sec: 60         # DuckDB time limit for one analyze
+dataset_max_total_mb: 500       # datasets per conversation
+dataset_ttl_hours: 24           # working datasets are deleted after a day without use (they are intermediate, never user files)
+catalog_ttl_hours: 24           # rebuild the data-dictionary catalog this often
+
+# ---- Documents users upload, files Claude generates ----
+upload_max_mb: 20
+max_docs_per_message: 10
+max_docs_per_conversation: 100
+document_text_max_chars: 300000
+generated_file_max_mb: 25
+
+# ---- Reports and rendering (v4) ----
+chromium_path: ""               # e.g. /usr/bin/chromium-browser (dnf install chromium). "" = auto-detect; none found = matplotlib fallback
+use_chromium: true
+auto_continue: true             # v6.0 curation: when a message had several asks and one was left undelivered, resume the session once (bounded) to deliver it
+chromium_args: ""               # launch flags when the automatic profiles fail (scripts/check_browser.py shows which profile works), e.g. "--no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader"
+report_table_max_rows: 500      # rows per table in PDF/HTML reports; full data goes to Excel
+excel_sheet_max_rows: 200000
+render_timeout_sec: 180
+
+# ---- Paths ----
+# Data lives OUTSIDE the code folder (v6.0.1): a code deploy that replaces data_analysis_agent/ can never delete it.
+users_dir: /opt/app/Informatica/scripts/daa_data/users      # per-user CLAUDE_CONFIG_DIR: Claude sessions needed to resume chats (mode 700)
+uploads_dir: /opt/app/Informatica/scripts/daa_data/uploads  # uploaded documents, generated files, datasets, dashboards, reports (mode 700)
+log_dir: /var/log/data_analysis_agent

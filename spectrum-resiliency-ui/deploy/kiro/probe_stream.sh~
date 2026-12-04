@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Captures a real sample of Kiro's stream-json output (and proves Spectrum's MCP tools load) so the step display can be checked.
+# Usage:  bash deploy/kiro/probe_stream.sh <kiro-home-folder-of-a-signed-in-person> [out-file]
+#   e.g.  bash deploy/kiro/probe_stream.sh /export/home/infa/spectrum-one-data/kiro/users/<hash>/home
+# It runs ONE short prompt that asks Kiro to call the `plan` tool, in a throwaway work folder, read-only. It spends a few Kiro credits.
+set -u
+KHOME="${1:?give the person's Kiro home folder (…/kiro/users/<hash>/home)}"
+OUT="${2:-/tmp/kiro_stream_sample_$(date +%Y%m%d_%H%M%S).jsonl}"
+BIN="${SO_KIRO_BIN:-/opt/kiro-cli/bin/kiro-cli}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+PY="${PYTHON:-$ROOT/.venv/bin/python}"
+[ -x "$PY" ] || PY="$(command -v python3)"
+W="$(mktemp -d /tmp/kiro_stream_work.XXXXXX)"; trap 'rm -rf "$W"' EXIT
+mkdir -p "$W/.kiro/settings"
+cat > "$W/.kiro/settings/mcp.json" <<EOF
+{"mcpServers":{"spectrum":{"command":"$PY","args":["-c","import os,sys,runpy;os.chdir(sys.argv[1]);sys.argv=['mcp_server'];runpy.run_module('app.copilot.mcp_server',run_name='__main__')","$ROOT/backend"],
+ "env":{"PYTHONPATH":"$ROOT/backend","SO_MCP_ACTOR":"probe","SO_MCP_ENV":"DEV","SO_DEMO":"${SO_DEMO:-1}"}}}}

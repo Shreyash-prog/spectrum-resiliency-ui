@@ -1,0 +1,213 @@
+# Spectrum Resiliency One - data product catalog.
+#
+# One entry per monitored data product. The status engine (backend/app/resiliency/engine.py)
+# judges each product against THIS contract - never against "was there a row today".
+#
+#   schedule.calendar   daily | weekdays | month_end | business_days (weekdays minus US holidays)
+#   schedule.tz         IANA zone the SLO is agreed in (DST handled by zoneinfo)
+#   schedule.window_open  local time the load may start
+#   schedule.deadline     local time the load must be complete by
+#   schedule.grace_min    agreed grace after the deadline before it is LATE
+#   expect_zero_on      calendar days on which zero rows is NORMAL (not ZERO VOLUME), e.g. [sun]
+#   load_type           APPEND | TRUNCATE_RELOAD (a truncate/reload table shows 0 rows mid-load: not an incident)
+#   export              for Oracle->S3 / S3->S3 deliveries: expected parts, done file, header rows
+#   eh_config           the EH framework row (workflow/mapping/job) that loads it - deep link into BUILD
+#   upstream            data products / feeds this one depends on (lineage + impact)
+#
+# Ownership and tier drive incident severity and routing.
+
+# This is the SAMPLE catalog shipped with the app. Replace it with your own products (and remove the line below).
+demo_catalog: true
+
+products:
+  - id: labor-snapshot
+    name: Labor Snapshot
+    domain: Workforce
+    tier: 2
+    owner: BI Workforce Team
+    oncall: workforce-bi-oncall
+    target: CHARTER.LABOR_SNAPSHOT_INT
+    date_column: SNAPSHOT_DT
+    load_type: APPEND
+    schedule: {calendar: daily, tz: America/New_York, window_open: "04:00", deadline: "06:00", grace_min: 30}
+    eh_config: {workflow: WF_CHARTER_CDM_LABOR_INC, mapping: M_LABOR_SNAPSHOT_INT_EH, job: JOB_LABOR_SNAPSHOT_INT}
+    upstream: [feed-workday-hcm]
+    consumers: [Workforce Planning Dashboard, Finance Labor Cost Model]
+
+  - id: customer-accounts
+    name: Customer Accounts
+    domain: Customer
+    tier: 1
+    owner: BI Customer Data Team
+    oncall: customer-bi-oncall
+    target: CHARTER.ACCOUNT
+    date_column: LOAD_DT
+    load_type: APPEND
+    schedule: {calendar: daily, tz: America/New_York, window_open: "02:00", deadline: "05:00", grace_min: 20}
+    eh_config: {workflow: WF_CHARTER_CDM_ACCOUNT_INC, mapping: M_ACCOUNT_EH, job: JOB_ACCOUNT}
+    upstream: [feed-billing-csg]
+    consumers: [Customer 360, Churn Model, Retention Dashboard]
+
+  - id: contact-dictionary
+    name: Contact Dictionary
+    domain: Customer
+    tier: 1
+    owner: BI Customer Data Team
+    oncall: customer-bi-oncall
+    target: CHARTER.CONTACT_DICTIONARY
+    date_column: INSERT_DT
+    load_type: APPEND
+    expect_zero_on: [sun]
+    schedule: {calendar: daily, tz: America/New_York, window_open: "03:00", deadline: "05:30", grace_min: 30}
+    eh_config: {workflow: WF_CHARTER_CDM_CONTACT_DICTIONARY_INC_LOAD, mapping: M_CONTACT_DICTIONARY_EH, job: JOB_CONTACT_DICTIONARY}
+    upstream: [feed-contact-cdc]
+    consumers: [Customer 360, Care Agent Desktop, Outbound Partner Feed]
+
+  - id: sv-bulk-dashboard
+    name: Service Bulk Dashboard
+    domain: Operations
+    tier: 3
+    owner: BI Operations Team
+    oncall: ops-bi-oncall
+    target: CHARTER.SV_BULK_DASHBOARD
+    date_column: LAST_UPD_DTTM
+    load_type: TRUNCATE_RELOAD
+    schedule: {calendar: daily, tz: America/New_York, window_open: "05:00", deadline: "07:00", grace_min: 30}
+    eh_config: {workflow: WF_CHARTER_SV_BULK_DASHBOARD, mapping: M_SV_BULK_DASHBOARD_EH, job: JOB_SV_BULK_DASHBOARD}
+    upstream: [customer-accounts]
+    consumers: [Bulk Accounts Ops Dashboard]
+
+  - id: work-order-fact
+    name: Work Order Fact
+    domain: Field Operations
+    tier: 1
+    owner: BI Field Ops Team
+    oncall: fieldops-bi-oncall
+    target: DODS.WORK_ORDER_FACT
+    date_column: INSERT_DT
+    load_type: APPEND
+    schedule: {calendar: daily, tz: America/Chicago, window_open: "04:30", deadline: "06:30", grace_min: 30}
+    eh_config: {workflow: WF_DODS_WORK_ORDER_FACT, mapping: M_WORK_ORDER_FACT_EH, job: JOB_WORK_ORDER_FACT}
+    upstream: [work-order-staging]
+    consumers: [Technician Scorecard, Truck Roll Forecast]
+
+  - id: work-order-staging
+    name: Work Order Staging
+    domain: Field Operations
+    tier: 2
+    owner: BI Field Ops Team
+    oncall: fieldops-bi-oncall
+    target: DODS.WORK_ORDER_STG
+    date_column: INSERT_DT
+    load_type: TRUNCATE_RELOAD
+    schedule: {calendar: daily, tz: America/Chicago, window_open: "03:00", deadline: "04:30", grace_min: 20}
+    upstream: [feed-field-dispatch]
+    consumers: []
+
+  - id: labor-extract-s3
+    name: Labor Extract to S3
+    domain: Workforce
+    tier: 2
+    owner: BI Workforce Team
+    oncall: workforce-bi-oncall
+    kind: export
+    target: s3://ct-prod-workforce/labor_snapshot_int/
+    schedule: {calendar: daily, tz: America/New_York, window_open: "06:00", deadline: "07:30", grace_min: 30}
+    export: {type: TABLE_TO_S3, bucket: ct-prod-workforce, prefix: labor_snapshot_int/, expected_parts: 8, done_file: true, header_rows: 1}
+    eh_config: {workflow: WF_CHARTER_S3_EXTRACTS, mapping: M_LABOR_EXTRACT_S3, job: JOB_LABOR_EXTRACT_S3}
+    upstream: [labor-snapshot]
+    consumers: [Workday Partner (external)]
+
+  - id: partner-outbound
+    name: Outbound Partner Feed
+    domain: Customer
+    tier: 2
+    owner: BI Customer Data Team
+    oncall: customer-bi-oncall
+    kind: export
+    target: s3://ct-partner-out/contact_feed/
+    schedule: {calendar: daily, tz: America/New_York, window_open: "06:00", deadline: "08:00", grace_min: 30}
+    export: {type: S3_TO_S3, bucket: ct-partner-out, prefix: contact_feed/, expected_parts: 2, done_file: true, header_rows: 1}
+    upstream: [contact-dictionary]
+    consumers: [Marketing Partner (external)]
+
+  - id: billing-revenue
+    name: Billing Revenue Daily
+    domain: Finance
+    tier: 1
+    owner: BI Finance Team
+    oncall: finance-bi-oncall
+    target: CHARTER.BILLING_REVENUE_DAILY
+    date_column: BUSINESS_DT
+    load_type: APPEND
+    schedule: {calendar: daily, tz: America/New_York, window_open: "09:30", deadline: "11:30", grace_min: 30}
+    upstream: [customer-accounts]
+    consumers: [Daily Revenue Flash, CFO Dashboard]
+
+  - id: mobile-activations
+    name: Mobile Activations
+    domain: Mobile
+    tier: 2
+    owner: BI Mobile Team
+    oncall: mobile-bi-oncall
+    target: CHARTER.MOBILE_ACTIVATION_FACT
+    date_column: ACTIVATION_DT
+    load_type: APPEND
+    schedule: {calendar: daily, tz: America/Los_Angeles, window_open: "12:00", deadline: "14:00", grace_min: 30}
+    upstream: [customer-accounts]
+    consumers: [Mobile Growth Dashboard]
+
+  - id: video-viewership
+    name: Video Viewership Daily
+    domain: Video
+    tier: 3
+    owner: BI Video Team
+    oncall: video-bi-oncall
+    target: CHARTER.VIDEO_VIEWERSHIP_DAILY
+    date_column: VIEW_DT
+    load_type: APPEND
+    schedule: {calendar: daily, tz: America/New_York, window_open: "05:00", deadline: "07:00", grace_min: 30}
+    upstream: []
+    consumers: [Content Performance Dashboard]
+
+  - id: network-usage
+    name: Network Usage Hourly
+    domain: Network
+    tier: 2
+    owner: BI Network Team
+    oncall: network-bi-oncall
+    target: CHARTER.NETWORK_USAGE_HOURLY
+    date_column: USAGE_HR
+    load_type: APPEND
+    schedule: {calendar: daily, tz: America/Denver, window_open: "00:30", deadline: "02:00", grace_min: 30}
+    upstream: []
+    consumers: [Capacity Planning]
+
+  - id: subscriber-monthly
+    name: Subscriber Monthly Snapshot
+    domain: Finance
+    tier: 1
+    owner: BI Finance Team
+    oncall: finance-bi-oncall
+    target: CHARTER.SUBSCRIBER_MONTHLY_SNAP
+    date_column: SNAPSHOT_MONTH
+    load_type: TRUNCATE_RELOAD
+    schedule: {calendar: month_end, tz: America/New_York, window_open: "20:00", deadline: "23:30", grace_min: 60}
+    upstream: [customer-accounts]
+    consumers: [Board Subscriber Report]
+
+feeds:
+  - {id: feed-workday-hcm, name: Workday HCM extract, kind: inbound_file}
+  - {id: feed-billing-csg, name: CSG billing CDC, kind: inbound_file}
+  - {id: feed-contact-cdc, name: Contact CDC file (CRM), kind: inbound_file}
+  - {id: feed-field-dispatch, name: Field dispatch extract, kind: inbound_file}
+
+# Planned maintenance / known-condition suppressions (status SUPPRESSED, never paged)
+suppressions:
+  - {product: network-usage, reason: "Planned router firmware maintenance (CHG0048812)", hours_from_clock: [-3, 5]}
+
+runbooks:
+  ZERO_VOLUME: "1) Confirm the load completed and wrote 0 rows (audit). 2) Check the upstream feed arrival and row count. 3) If the feed was header-only, request a re-send from the source owner. 4) Re-run the load (approval required for Tier 1). 5) Verify row count is within the expected band; notify consumers."
+  LATE: "1) Find the load in the audit trail - not started, running or failed? 2) Check upstream dependencies. 3) Fix the blocking upstream and re-run in dependency order. 4) Notify consumers of the revised ETA."
+  DQ_SPIKE: "1) Identify the error codes driving the spike. 2) Inspect sample rejected rows. 3) Decide: source defect (raise with source owner) or rule defect (propose EH config change via dry-run + approval). 4) Reprocess rejects after the fix."
+  EXPORT_INCOMPLETE: "1) Compare delivered parts and header-excluded row counts with the source extract. 2) Check for a missing done file. 3) Re-deliver missing parts, then write the done file last. 4) Confirm partner pickup."

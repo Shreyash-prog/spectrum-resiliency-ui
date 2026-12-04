@@ -1,0 +1,86 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................s.........s..................... [ 39%]
+........................................................................ [ 47%]
+..........s............................................................. [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 87%]
+........................................................................ [ 95%]
+.........................................                                [100%]
+=============================== warnings summary ===============================
+tests/test_analytics_demo.py::test_demo_get_endpoints[/api/v1/dq-trending/err-tables]
+  /home/user/spectrum-one/backend/app/routers/adhoc_sql_router.py:26: UserWarning: Field name "schema" in "ExecSqlRequest" shadows an attribute in parent "BaseModel"
+    class ExecSqlRequest(BaseModel):
+
+tests/test_analytics_demo.py::test_demo_get_endpoints[/api/v1/dq-trending/err-tables]
+  /home/user/spectrum-one/backend/app/routers/ai_reliability.py:38: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class DiscoverRequest(BaseModel):
+
+tests/test_analytics_demo.py::test_demo_get_endpoints[/api/v1/dq-trending/err-tables]
+  /home/user/spectrum-one/backend/app/routers/ai_reliability.py:78: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class EvaluateRequest(BaseModel):
+
+tests/test_analytics_demo.py::test_demo_get_endpoints[/api/v1/dq-trending/err-tables]
+  /home/user/spectrum-one/backend/app/routers/ai_reliability.py:91: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ReportRequest(BaseModel):
+
+tests/test_analytics_demo.py::test_demo_get_endpoints[/api/v1/dq-trending/err-tables]
+  /home/user/spectrum-one/backend/app/routers/ai_reliability.py:116: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class SaveScenariosRequest(BaseModel):
+
+tests/test_analytics_demo.py::test_demo_get_endpoints[/api/v1/dq-trending/err-tables]
+  /home/user/spectrum-one/backend/app/routers/ai_reliability_exec.py:32: UserWarning: Field name "schema" in "RunBatchRequest" shadows an attribute in parent "BaseModel"
+    class RunBatchRequest(BaseModel):
+
+tests/test_bulk_script.py::test_preview_applies_changes_to_every_matched_config_and_writes_nothing
+  /home/user/spectrum-one/backend/app/schemas/s3_schemas.py:175: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class S3SelectListResponse(BaseModel):
+
+tests/test_compare.py::test_reports[pdf]
+  /home/user/work/venv/lib/python3.11/site-packages/matplotlib/_fontconfig_pattern.py:64: PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'
+    prop = Group((name + Suppress("=") + comma_separated(value)) | oneOf(_CONSTANTS))
+
+tests/test_compare.py::test_reports[pdf]
+tests/test_compare.py::test_reports[pdf]
+tests/test_compare.py::test_reports[pdf]
+tests/test_compare.py::test_reports[pdf]
+tests/test_compare.py::test_reports[pdf]
+tests/test_compare.py::test_reports[pdf]
+  /home/user/work/venv/lib/python3.11/site-packages/matplotlib/_fontconfig_pattern.py:85: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+    parse = parser.parseString(pattern)
+
+tests/test_compare.py::test_reports[pdf]
+tests/test_compare.py::test_reports[pdf]
+tests/test_compare.py::test_reports[pdf]
+tests/test_compare.py::test_reports[pdf]
+tests/test_compare.py::test_reports[pdf]
+tests/test_compare.py::test_reports[pdf]
+  /home/user/work/venv/lib/python3.11/site-packages/matplotlib/_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+    parser.resetCache()
+
+tests/test_compare.py::test_reports[pdf]
+  /home/user/work/venv/lib/python3.11/site-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+daa_tests/test_api_smoke.py::test_file_inline_preview_is_sandboxed
+  /home/user/work/venv/lib/python3.11/site-packages/starlette/testclient.py:518: DeprecationWarning: Setting per-request cookies=<...> is being deprecated, because the expected behaviour on cookie persistence is ambiguous. Set cookies directly on the client instance instead.
+    return super().request(
+
+daa_tests/test_filegen_docs.py::test_xlsx_roundtrip
+daa_tests/test_reports.py::test_build_all_formats
+daa_tests/test_reports.py::test_file_previews
+  /home/user/work/venv/lib/python3.11/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Unknown extension is not supported and will be removed
+    warn(msg)
+
+daa_tests/test_filegen_docs.py::test_xlsx_roundtrip
+daa_tests/test_reports.py::test_build_all_formats
+daa_tests/test_reports.py::test_file_previews
+  /home/user/work/venv/lib/python3.11/site-packages/openpyxl/worksheet/_reader.py:329: UserWarning: Conditional Formatting extension is not supported and will be removed
+    warn(msg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+902 passed, 3 skipped, 28 warnings in 232.43s (0:03:52)

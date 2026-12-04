@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1040" viewBox="0 0 1500 1040" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B82"/></marker>
+    <marker id="arrb" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0076BC"/></marker>
+    <style>
+      .zone{fill:#F7FAFD;stroke:#D7E3EF;stroke-width:1.2;rx:14}
+      .zt{font-size:12px;font-weight:700;fill:#0076BC;letter-spacing:.08em}
+      .box{fill:#FFFFFF;stroke:#B9CBE0;stroke-width:1.2;rx:10}
+      .hdr{font-size:14px;font-weight:700;fill:#032A50}
+      .sub{font-size:11.5px;fill:#5B6B82}
+      .it{font-size:11.5px;fill:#16233A}
+      .ln{stroke:#5B6B82;stroke-width:1.4;fill:none;marker-end:url(#arr)}
+      .lnb{stroke:#0076BC;stroke-width:1.6;fill:none;marker-end:url(#arrb)}
+      .lbl{font-size:11px;fill:#5B6B82}
+      .guard{fill:#FFF4E5;stroke:#E8622A;stroke-width:1.4;rx:10}
+      .db{fill:#EEF5EE;stroke:#1B7F4F;stroke-width:1.3;rx:10}
+      .store{fill:#F3F0FB;stroke:#6A55D9;stroke-width:1.2;rx:10}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1500" height="1040" fill="#FFFFFF"/>
+  <text x="30" y="34" font-size="20" font-weight="700" fill="#032A50">Spectrum Data Analysis Agent — architecture (v5.7)</text>
+  <text x="30" y="54" class="sub">One Linux box (dukebidc96). Plain English in, read-only SQL behind it, answers + charts + files + dashboards out.</text>
+
+  <!-- ZONE 1: browser -->
+  <rect x="30" y="80" width="300" height="300" class="zone"/>
+  <text x="46" y="102" class="zt">1 - BROWSER (users)</text>
+  <rect x="46" y="114" width="268" height="250" class="box"/>
+  <text x="60" y="136" class="hdr">Web app (static/)</text>
+  <text x="60" y="156" class="it">• Chat: question, attachments (docs/zips/images)</text>
+  <text x="60" y="174" class="it">• Env / DB switch (DEV-UAT-PROD x EDW-ODS)</text>
+  <text x="60" y="192" class="it">• Live run stream, query cards, datasets</text>
+  <text x="60" y="210" class="it">• Clarification MCQ panel (ask_user)</text>
+  <text x="60" y="228" class="it">• Charts (ECharts), diagrams, visuals, dashboards</text>
+  <text x="60" y="246" class="it">• File cards: preview / open in new tab / download</text>
+  <text x="60" y="264" class="it">• Resizable side viewer (full screen)</text>
+  <text x="60" y="282" class="it">• Reports page, admin console, help</text>
+  <text x="60" y="310" class="sub">app.js - echarts-spec.js - styles.css</text>
+  <text x="60" y="328" class="sub">vendored echarts / d3 / mermaid (offline)</text>
+  <text x="60" y="346" class="sub">generated HTML always sandboxed (CSP)</text>
+
+  <!-- ZONE 2: API server -->
+  <rect x="360" y="80" width="420" height="300" class="zone"/>
+  <text x="376" y="102" class="zt">2 - API SERVER (nginx TLS -> uvicorn x2, FastAPI app/main.py)</text>
+  <rect x="376" y="114" width="190" height="250" class="box"/>
+  <text x="390" y="136" class="hdr">Routes</text>
+  <text x="390" y="156" class="it">auth (argon2, roles, admin)</text>
+  <text x="390" y="174" class="it">conversations, messages</text>
+  <text x="390" y="192" class="it">/api/ask -> start a run</text>
+  <text x="390" y="210" class="it">/run/stream (SSE, reconnect)</text>
+  <text x="390" y="228" class="it">questions: pending / answers</text>
+  <text x="390" y="246" class="it">documents upload / preview</text>
+  <text x="390" y="264" class="it">files: download / preview-url</text>
+  <text x="390" y="282" class="it">reports, admin, targets</text>
+  <text x="390" y="310" class="sub">Claude setup-token vault</text>
+  <text x="390" y="328" class="sub">(per user, Fernet-encrypted)</text>
+
+  <rect x="580" y="114" width="186" height="250" class="box"/>
+  <text x="594" y="136" class="hdr">Run manager (runs.py)</text>
+  <text x="594" y="156" class="it">detached thread per question</text>
+  <text x="594" y="174" class="it">event journal + heartbeat</text>
+  <text x="594" y="192" class="it">survives tab close / worker</text>
+  <text x="594" y="210" class="it">idle &amp; question timeouts</text>
+  <text x="594" y="228" class="it">translator: Claude events →</text>
+  <text x="594" y="246" class="it">cards, statuses, costs</text>
+  <text x="594" y="264" class="it">saves answer blocks + brief</text>
+
+  <!-- ZONE 3: request engine -->
+  <rect x="810" y="80" width="660" height="300" class="zone"/>
+  <text x="826" y="102" class="zt">3 - REQUEST ENGINE (before Claude starts — deterministic, no model call)</text>
+  <rect x="826" y="114" width="200" height="250" class="box"/>
+  <text x="840" y="136" class="hdr">Intake + intent</text>
+  <text x="840" y="156" class="it">keywords - paraphrases - context</text>
+  <text x="840" y="174" class="it">specific / generic / follow-up</text>
+  <text x="840" y="192" class="it">14 intents -> task types</text>
+  <text x="840" y="210" class="it">action items, assumptions</text>
+  <text x="840" y="228" class="it">constraints: charts, colours,</text>
+  <text x="840" y="246" class="it">formats, top-N, windows, style</text>
+  <text x="840" y="264" class="it">restyle detection (feedback)</text>
+  <text x="840" y="282" class="it">dashboard explicit / implied</text>
+  <text x="840" y="310" class="sub">intake.py - intent.py</text>
+
+  <rect x="1040" y="114" width="200" height="250" class="box"/>
+  <text x="1054" y="136" class="hdr">Checks + clarification</text>
+  <text x="1054" y="156" class="it">document manifest (kinds, SQL,</text>
+  <text x="1054" y="174" class="it">tables, CR ids, versions)</text>
+  <text x="1054" y="192" class="it">subjects vs catalog cross-check</text>
+  <text x="1054" y="210" class="it">discrepancies: missing attach-</text>
+  <text x="1054" y="228" class="it">ment, wrong env, no table here</text>
+  <text x="1054" y="246" class="it">hard stop vs continue</text>
+  <text x="1054" y="264" class="it">question sets (MCQ) + answers</text>
+  <text x="1054" y="282" class="it">NO QUESTIONS honoured</text>
+  <text x="1054" y="310" class="sub">clarify.py - docmodel.py</text>
+
+  <rect x="1254" y="114" width="200" height="250" class="box"/>
+  <text x="1268" y="136" class="hdr">Orchestrator + playbooks</text>
+  <text x="1268" y="156" class="it">profile per intent: effort,</text>
+  <text x="1268" y="174" class="it">max turns, time budget,</text>
+  <text x="1268" y="192" class="it">phase budgets (discover /</text>
+  <text x="1268" y="210" class="it">documents / query / analyze /</text>
+  <text x="1268" y="228" class="it">deliver) + budget notes in tools</text>
+  <text x="1268" y="246" class="it">method notes: ETL, QA, review,</text>
+  <text x="1268" y="264" class="it">profiling, dashboards, restyle…</text>
+  <text x="1268" y="282" class="it">prompt = brief + plan + question</text>
+  <text x="1268" y="310" class="sub">orchestrator.py · playbooks.py</text>
+  <text x="1268" y="326" class="sub">context.py (base instructions)</text>
+
+  <!-- ZONE 4: Claude -->
+  <rect x="360" y="410" width="300" height="130" class="zone"/>
+  <text x="376" y="432" class="zt">4 - REASONING</text>
+  <rect x="376" y="444" width="268" height="84" class="box"/>
+  <text x="390" y="466" class="hdr">Claude Code (headless, per question)</text>
+  <text x="390" y="486" class="it">claude -p - --resume for follow-ups</text>
+  <text x="390" y="504" class="it">user's own token - MCP tools only</text>
+  <text x="390" y="520" class="sub">no shell, no internet, no data changes</text>
+
+  <!-- ZONE 5: MCP tool server -->
+  <rect x="690" y="410" width="780" height="330" class="zone"/>
+  <text x="706" y="432" class="zt">5 - TOOL SERVER (app/mcp_server.py — stdio MCP, one process per question)</text>
+
+  <rect x="706" y="444" width="178" height="130" class="guard"/>
+  <text x="720" y="466" class="hdr">Read-only guard</text>
+  <text x="720" y="486" class="it">single SELECT only (sqlglot)</text>
+  <text x="720" y="504" class="it">allowed schemas, row cap,</text>
+  <text x="720" y="522" class="it">timeout, read-only account</text>
+  <text x="720" y="540" class="it">DML/DDL blocked everywhere</text>
+  <text x="720" y="560" class="sub">sql_guard.py - tools.py</text>
+
+  <rect x="898" y="444" width="178" height="130" class="box"/>
+  <text x="912" y="466" class="hdr">Discovery</text>
+  <text x="912" y="486" class="it">catalog cache (tables, cols,</text>
+  <text x="912" y="504" class="it">keys, partitions, counts)</text>
+  <text x="912" y="522" class="it">search_schema, related_tables</text>
+  <text x="912" y="540" class="it">check_objects, past queries</text>
+  <text x="912" y="560" class="sub">catalog.py - sqlintel.py</text>
+
+  <rect x="1090" y="444" width="178" height="130" class="box"/>
+  <text x="1104" y="466" class="hdr">Data workbench</text>
+  <text x="1104" y="486" class="it">run_query -> audit + results</text>
+  <text x="1104" y="504" class="it">extract -> datasets (parquet)</text>
+  <text x="1104" y="522" class="it">analyze -> DuckDB (dialect</text>
+  <text x="1104" y="540" class="it">auto-repair), lineage</text>
+  <text x="1104" y="560" class="sub">datasets.py - queries.py</text>
+
+  <rect x="1282" y="444" width="172" height="130" class="box"/>
+  <text x="1296" y="466" class="hdr">Documents</text>
+  <text x="1296" y="486" class="it">xlsx, docx, pdf, sql, zip, png…</text>
+  <text x="1296" y="504" class="it">outline, parts, search,</text>
+  <text x="1296" y="522" class="it">document_sql, view_image</text>
+  <text x="1296" y="540" class="it">image_info / transform</text>
+  <text x="1296" y="560" class="sub">documents.py - images.py</text>
+
+  <rect x="706" y="590" width="178" height="134" class="box"/>
+  <text x="720" y="612" class="hdr">Quality + trends</text>
+  <text x="720" y="632" class="it">profile_table (structure,</text>
+  <text x="720" y="650" class="it">volume, column health)</text>
+  <text x="720" y="668" class="it">detect_anomalies (robust z,</text>
+  <text x="720" y="686" class="it">seasonal, CUSUM, IF…)</text>
+  <text x="720" y="704" class="it">compare_distributions</text>
+  <text x="720" y="720" class="sub">profiler.py - anomaly.py</text>
+
+  <rect x="898" y="590" width="178" height="134" class="box"/>
+  <text x="912" y="612" class="hdr">ETL design</text>
+  <text x="912" y="632" class="it">etl_plan from mapping docs</text>
+  <text x="912" y="650" class="it">etl_step: DDL / load / validate</text>
+  <text x="912" y="668" class="it">informatica_spec (PowerCenter</text>
+  <text x="912" y="686" class="it">+ IDMC), lineage diagram</text>
+  <text x="912" y="704" class="it">text only — nothing executed</text>
+  <text x="912" y="720" class="sub">etlplan.py - informatica.py</text>
+
+  <rect x="1090" y="590" width="178" height="134" class="box"/>
+  <text x="1104" y="612" class="hdr">Presentation</text>
+  <text x="1104" y="632" class="it">render_chart (19 types +</text>
+  <text x="1104" y="650" class="it">look controls), diagrams</text>
+  <text x="1104" y="668" class="it">create_file: pdf docx xlsx</text>
+  <text x="1104" y="686" class="it">html csv sql, themes, images</text>
+  <text x="1104" y="704" class="it">reports: plan -> build</text>
+  <text x="1104" y="720" class="sub">filegen.py · report.py · render/</text>
+
+  <rect x="1282" y="590" width="172" height="134" class="box"/>
+  <text x="1296" y="612" class="hdr">Dashboards</text>
+  <text x="1296" y="632" class="it">planner (vision + MCQs)</text>
+  <text x="1296" y="650" class="it">spec (contract, ops, versions)</text>
+  <text x="1296" y="668" class="it">handoff (data cubes, checks)</text>
+  <text x="1296" y="686" class="it">frontend (HTML runtime)</text>
+  <text x="1296" y="704" class="it">brand, pages, static/live</text>
+  <text x="1296" y="720" class="sub">dashboard/*.py · runtime.js</text>
+
+  <!-- ask_user box near Claude -->
+  <rect x="376" y="590" width="268" height="134" class="box"/>
+  <text x="390" y="612" class="hdr">Interaction tools</text>
+  <text x="390" y="632" class="it">ask_user -> MCQ panel, waits for</text>
+  <text x="390" y="650" class="it">answers or defers to next message</text>
+  <text x="390" y="668" class="it">list_charts / list_files / get_report</text>
+  <text x="390" y="686" class="it">(design changes edit the right thing)</text>
+  <text x="390" y="704" class="it">budget notes keep runs on track</text>
+
+  <!-- ZONE 6: storage -->
+  <rect x="30" y="770" width="1440" height="240" class="zone"/>
+  <text x="46" y="792" class="zt">6 - DATA &amp; STORAGE</text>
+
+  <rect x="46" y="806" width="300" height="180" class="db"/>
+  <text x="60" y="828" class="hdr">Oracle targets (read-only accounts)</text>
+  <text x="60" y="848" class="it">DEV / UAT / PROD x EDW / ODS</text>
+  <text x="60" y="866" class="it">SELECT only, via the guard</text>
+  <text x="60" y="884" class="it">dictionary views for the catalog</text>
+  <text x="60" y="902" class="it">(ALL_TABLES, ALL_TAB_COLS,</text>
+  <text x="60" y="920" class="it">ALL_CONSTRAINTS, ALL_PART_*)</text>
+  <text x="60" y="950" class="sub">never written to — by construction</text>
+
+  <rect x="366" y="806" width="300" height="180" class="db"/>
+  <text x="380" y="828" class="hdr">App schema (Oracle, daa_*)</text>
+  <text x="380" y="848" class="it">users, roles, token vault</text>
+  <text x="380" y="866" class="it">conversations, messages (+brief)</text>
+  <text x="380" y="884" class="it">query log (audit, past queries)</text>
+  <text x="380" y="902" class="it">documents, files, reports</text>
+  <text x="380" y="920" class="it">feedback, activity</text>
+  <text x="380" y="950" class="sub">migrations sql/001…007</text>
+
+  <rect x="686" y="806" width="380" height="180" class="store"/>
+  <text x="700" y="828" class="hdr">Per-user working storage (users/u&lt;id&gt;/c&lt;conv&gt;/)</text>
+  <text x="700" y="848" class="it">uploads (originals + extracted parts)</text>
+  <text x="700" y="866" class="it">datasets (parquet + meta)  -  query results</text>
+  <text x="700" y="884" class="it">generated files (out/)  -  reports/*.json</text>
+  <text x="700" y="902" class="it">dashboards/*.json + versions  -  questions/*.json</text>
+  <text x="700" y="920" class="it">run journals (runs/*.jsonl)</text>
+  <text x="700" y="950" class="sub">mode 700 - purged with the conversation</text>
+
+  <rect x="1086" y="806" width="368" height="180" class="store"/>
+  <text x="1100" y="828" class="hdr">Renderers (on the box, offline)</text>
+  <text x="1100" y="848" class="it">Typst -> PDF  -  python-docx -> Word</text>
+  <text x="1100" y="866" class="it">XlsxWriter -> Excel (native charts)</text>
+  <text x="1100" y="884" class="it">Jinja2 -> HTML (echarts inlined)</text>
+  <text x="1100" y="902" class="it">headless Chromium -> chart PNG/SVG, Mermaid,</text>
+  <text x="1100" y="920" class="it">dashboard screenshots, SVG rasterising</text>
+  <text x="1100" y="950" class="sub">matplotlib fallback when Chromium is absent</text>
+
+  <!-- arrows -->
+  <path d="M330,230 L360,230" class="lnb"/>
+  <text x="333" y="222" class="lbl">HTTPS</text>
+  <path d="M780,230 L810,230" class="lnb"/>
+  <text x="784" y="222" class="lbl">brief</text>
+  <path d="M1140,380 L1140,395 L520,395 L520,440" class="lnb"/>
+  <text x="700" y="392" class="lbl">prompt: brief + plan + method notes + question</text>
+  <path d="M660,486 L690,486" class="lnb"/>
+  <text x="648" y="478" class="lbl">MCP</text>
+  <path d="M520,540 L520,590" class="ln"/>
+  <path d="M795,574 L795,590" class="ln" opacity="0"/>
+  <path d="M196,770 L196,748 L674,748 L674,510 L704,510" class="ln" stroke-dasharray="4 3"/>
+  <text x="210" y="744" class="lbl">SELECT only, through the guard — the single path to the warehouse</text>
+  <path d="M516,806 L516,758 L345,758 L345,384" class="ln" stroke-dasharray="4 3"/>
+  <text x="352" y="770" class="lbl">app data (API server + tool server audit)</text>
+  <path d="M876,806 L876,784 L1180,784 L1180,726" class="ln" stroke-dasharray="4 3"/>
+  <text x="900" y="780" class="lbl">datasets, uploads, files</text>
+  <path d="M1270,806 L1270,762 L1368,762 L1368,726" class="ln" stroke-dasharray="4 3"/>
+  <text x="1282" y="758" class="lbl">rendering</text>
+  <path d="M640,160 L640,100 L360,100" class="ln" opacity="0"/>
+  <path d="M580,300 L566,300" class="ln" opacity="0"/>
+  <path d="M520,364 L520,395" class="ln" opacity="0"/>
+  <path d="M470,364 L470,444" class="lnb"/>
+  <text x="300" y="400" class="lbl">run -> start Claude, stream events back</text>
+</svg>

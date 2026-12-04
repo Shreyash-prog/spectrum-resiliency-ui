@@ -1,0 +1,297 @@
+{
+ "eh": {
+  "workflow_nm": "wf_charter_cdm_labor_inc",
+  "mapping_nm": "cmd_labor_eh_inc",
+  "job_nm": "biday1rpt_labor_eh_inc",
+  "subject_area": "CHARTER",
+  "is_active": "Y",
+  "start_time": "2026-10-24 00:00:00.000",
+  "end_time": "2026-10-25 00:00:00.000",
+  "run_id": "177",
+  "create_dttm": "2026-04-30 10:18:02.000",
+  "last_upd_dttm": "2026-10-23 05:22:32.033",
+  "config_json": {
+   "load": {
+    "type": "A",
+    "granularity": "daily",
+    "timezone": "America/New_York",
+    "start": "2026-04-30",
+    "end": "2026-04-30"
+   },
+   "source": {
+    "schema": "CHARTER",
+    "table": "LABOR_SNAPSHOT_INT",
+    "system": "PEDW"
+   },
+   "target": {
+    "schema": "CHARTER",
+    "table": "LABOR_SNAPSHOT",
+    "partition_key": "SNAPSHOT_DT",
+    "partition_mode": "AUTO",
+    "partition_name_template": "P_{YYYYMMDD}"
+   },
+   "error": {
+    "schema": "CHARTER",
+    "table": "ERR_LABOR_SNAPSHOT"
+   },
+   "sp_load": {
+    "mode": "BULK",
+    "chunk_size": 1000000,
+    "parallel_level": 8,
+    "src_alias": "a"
+   },
+   "analyze": {
+    "enabled": "Y",
+    "scope": "A",
+    "source": "AUTO",
+    "on_failure": "WARN",
+    "estimate_percent": 0.1,
+    "audit": "Y"
+   },
+   "abort_on_error": {
+    "enabled": true,
+    "mode": "PERCENT",
+    "threshold": 10,
+    "action": "fail",
+    "email": {
+     "enabled": true,
+     "subject": "Horizon - B1 Day1 Reporting - Threshold Alert",
+     "error_code": "Y",
+     "from": "teammate01@spectrum.example",
+     "to": "teammate02@spectrum.example,teammate03@spectrum.example,teammate04@spectrum.example,teammate05@spectrum.example,teammate06@spectrum.example,teammate07@spectrum.example,teammate08@spectrum.example,teammate09@spectrum.example,teammate10@spectrum.example,teammate11@spectrum.example,teammate12@spectrum.example,teammate13@spectrum.example,teammate14@spectrum.example,dl-team15@spectrum.example,dl-team16@spectrum.example",
+     "cc": "teammate17@spectrum.example,teammate18@spectrum.example,teammate19@spectrum.example,teammate20@spectrum.example,teammate21@spectrum.example,teammate22@spectrum.example,dl-team23@spectrum.example",
+     "bcc": ""
+    }
+   },
+   "retry": {
+    "retry_no": 3,
+    "backoff_base_seconds": 2,
+    "backoff_max_seconds": 30,
+    "retryable_oracle_errors": [
+     54,
+     60,
+     4021,
+     4068,
+     3135,
+     12541,
+     12514
+    ]
+   },
+   "logging": {
+    "log_dir": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/labor"
+   },
+   "lock": {
+    "lock_dir": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/labor"
+   },
+   "newrelic": {
+    "enabled": true
+   },
+   "dq_alert": {
+    "enabled": true,
+    "send_records": "N",
+    "top_n": 5,
+    "error_code": "Y",
+    "subject_prefix": "Horizon - B1 Day1 Reporting - EH Alert"
+   },
+   "email": {
+    "from": "teammate01@spectrum.example",
+    "to": "teammate02@spectrum.example,teammate03@spectrum.example,teammate04@spectrum.example,teammate05@spectrum.example,teammate06@spectrum.example,teammate07@spectrum.example,teammate08@spectrum.example,teammate09@spectrum.example,teammate10@spectrum.example,teammate11@spectrum.example,teammate12@spectrum.example,teammate13@spectrum.example,teammate14@spectrum.example,dl-team15@spectrum.example,dl-team16@spectrum.example",
+    "cc": "teammate17@spectrum.example,teammate18@spectrum.example,teammate19@spectrum.example,teammate20@spectrum.example,teammate21@spectrum.example,teammate22@spectrum.example,dl-team23@spectrum.example",
+    "bcc": ""
+   },
+   "dq_sql": "SELECT LS_DQ.*,CASE WHEN LS_DQ.ERROR_CODE IS NOT NULL THEN 'F' ELSE 'S' END AS DQ_STATUS FROM (SELECT LS.*,NULLIF(TRIM(BOTH '|' FROM ((CASE WHEN COUNT(*) OVER (PARTITION BY LS.SNAPSHOT_DT,LS.EMP_KEY,LS.SITE_KEY,LS.EFF_START_DT)>1 THEN 'DUP_SNAPSHOTDT_EMPKEY_SITEKEY_EFFSTARTDT|' END)||(CASE WHEN LS.SNAPSHOT_DT IS NULL THEN 'NN_SNAPSHOT_DT|' END)||(CASE WHEN LS.SITE_KEY IS NULL THEN 'NN_SITE_KEY|' END)||(CASE WHEN LS.EMP_KEY IS NULL THEN 'NN_EMP_KEY|' END)||(CASE WHEN LS.EFF_START_DT IS NULL THEN 'NN_EFF_START_DT|' END)||(CASE WHEN LS.EFF_END_DT IS NULL THEN 'NN_EFF_END_DT|' END)||(CASE WHEN LS.CURRENT_FLAG IS NULL THEN 'NN_CURRENT_FLAG|' END)||(CASE WHEN LS.AGENT_SITE_ID IS NULL THEN 'NN_AGENT_SITE_ID|' END)||(CASE WHEN LS.CONTRACT_IND IS NULL THEN 'NN_CONTRACT_IND|' END)||(CASE WHEN LS.CONTRACT_IND IS NOT NULL AND LS.CONTRACT_IND NOT IN (0,1) THEN 'DM_CONTRACT_IND_0_1|' END)||(CASE WHEN LS.CREATE_DT IS NULL THEN 'NN_CREATE_DT|' END)||(CASE WHEN LS.CREATE_BY IS NULL THEN 'NN_CREATE_BY|' END))),'' ) AS ERROR_CODE,NULLIF(TRIM(BOTH '|' FROM ((CASE WHEN COUNT(*) OVER (PARTITION BY LS.SNAPSHOT_DT,LS.EMP_KEY,LS.SITE_KEY,LS.EFF_START_DT)>1 THEN 'Duplicate (SNAPSHOT_DT, EMP_KEY, SITE_KEY, EFF_START_DT) found|' END)||(CASE WHEN LS.SNAPSHOT_DT IS NULL THEN 'SNAPSHOT_DT is NULL|' END)||(CASE WHEN LS.SITE_KEY IS NULL THEN 'SITE_KEY is NULL|' END)||(CASE WHEN LS.EMP_KEY IS NULL THEN 'EMP_KEY is NULL|' END)||(CASE WHEN LS.EFF_START_DT IS NULL THEN 'EFF_START_DT is NULL|' END)||(CASE WHEN LS.EFF_END_DT IS NULL THEN 'EFF_END_DT is NULL|' END)||(CASE WHEN LS.CURRENT_FLAG IS NULL THEN 'CURRENT_FLAG is NULL|' END)||(CASE WHEN LS.AGENT_SITE_ID IS NULL THEN 'AGENT_SITE_ID is NULL|' END)||(CASE WHEN LS.CONTRACT_IND IS NULL THEN 'CONTRACT_IND is NULL|' END)||(CASE WHEN LS.CONTRACT_IND IS NOT NULL AND LS.CONTRACT_IND NOT IN (0,1) THEN 'CONTRACT_IND must be 0 or 1|' END)||(CASE WHEN LS.CREATE_DT IS NULL THEN 'CREATE_DT is NULL|' END)||(CASE WHEN LS.CREATE_BY IS NULL THEN 'CREATE_BY is NULL|' END))),'' ) AS ERROR_MSG FROM CHARTER.LABOR_SNAPSHOT_INT LS WHERE LS.SNAPSHOT_DT>=:window_start AND LS.SNAPSHOT_DT<:window_end) LS_DQ"
+  }
+ },
+ "s3": {
+  "workflow_nm": "w_contact_function_group_ref_inc_load",
+  "mapping_nm": "cmd_contact_function_group_ref_s3_inc_upload",
+  "job_nm": "biday1rpt_contact_function_group_ref_s3_inc_upload",
+  "subject_area": "CHARTER",
+  "is_active": "Y",
+  "start_time": "2026-10-24 00:00:00.000",
+  "end_time": "2026-10-25 00:00:00.000",
+  "run_id": "171",
+  "create_dttm": "2026-05-05 02:35:11.000",
+  "last_upd_dttm": "2026-10-23 06:01:53.108",
+  "config_json": {
+   "mode": "TABLE_TO_S3",
+   "table_to_s3_config": {
+    "load": {
+     "type": "A",
+     "manual_stage": "ALL_STAGES",
+     "granularity": "daily",
+     "start": "2026-06-03",
+     "end": "2026-06-03"
+    },
+    "source": {
+     "table": "CHARTER.CONTACT_FUNCTION_GROUP_REF",
+     "watermark_column": "SNAPSHOT_DT",
+     "fetch_size": 1000000,
+     "select_list": [
+      {
+       "expr": "TO_CHAR(SNAPSHOT_DT, 'YYYY-MM-DD')",
+       "alias": "SNAPSHOT_DT"
+      },
+      {
+       "expr": "CONTACT_FUNCTION_GROUP_KEY",
+       "alias": "CONTACT_FUNCTION_GROUP_KEY"
+      },
+      {
+       "expr": "CONTACT_DICTIONARY_KEY",
+       "alias": "CONTACT_DICTIONARY_KEY"
+      },
+      {
+       "expr": "BUSINESS_APP",
+       "alias": "BUSINESS_APP"
+      },
+      {
+       "expr": "GROUP_NM",
+       "alias": "GROUP_NM"
+      },
+      {
+       "expr": "FUNCTION_CD",
+       "alias": "FUNCTION_CD"
+      },
+      {
+       "expr": "LOB",
+       "alias": "LOB"
+      },
+      {
+       "expr": "LANGUAGE_CD",
+       "alias": "LANGUAGE_CD"
+      },
+      {
+       "expr": "CREATE_DT",
+       "alias": "CREATE_DT"
+      },
+      {
+       "expr": "CREATE_BY",
+       "alias": "CREATE_BY"
+      }
+     ]
+    },
+    "file": {
+     "output_dir": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/contact_function_group_ref/",
+     "name_template": "contact_function_group_ref_daily_{yyyymmdd}.txt",
+     "format": {
+      "delimiter": "|",
+      "header": true,
+      "null_value": "",
+      "quoting": "minimal",
+      "quotechar": "\"",
+      "escapechar": "\\",
+      "encoding": "utf-8",
+      "line_ending": "\n"
+     },
+     "split": {
+      "enabled": true,
+      "size": "1 GB",
+      "include_header_in_parts": true,
+      "first_part_ind": true
+     }
+    },
+    "compression": {
+     "enabled": true,
+     "type": "gzip"
+    },
+    "encryption": {
+     "enabled": true,
+     "type": "gpg",
+     "gpg_bin": "/usr/bin/gpg",
+     "recipient": "AAAA 1111 BBBB 2222 CCCC  3333 DDDD 4444 EEEE 5555",
+     "gpg_home": "/opt/app/Informatica/scripts/biday1rpt_horizon/.gnupg_prd"
+    },
+    "aws_creds": {
+     "file_path": "/export/home/infa/.aws/cci_charter/aws_profiles.json"
+    },
+    "done_file": {
+     "enabled": true,
+     "name_template": "contact_function_group_ref_daily_{yyyymmdd}.txt.done",
+     "output_dir": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/contact_function_group_ref/encrypted",
+     "upload": {
+      "enabled": true,
+      "key_template": "snapshot_dt={yyyymmdd}/{filename}",
+      "exists_behavior": "overwrite"
+     }
+    },
+    "target": {
+     "execution_type": "sequence",
+     "audit_targetname_template": "{dest}:{filename}",
+     "destinations": [
+      {
+       "name": "cx-prod",
+       "s3_path": "s3://cci-edie-charter-integration-prod/data/bi/contact_function_group_ref/incremental",
+       "key_template": "snapshot_dt={yyyymmdd}/{filename}",
+       "exists_behavior": "overwrite",
+       "aws_profile": "cx-prod",
+       "upload_variant": "COMPRESSED"
+      },
+      {
+       "name": "ct-prod",
+       "s3_path": "s3://ext-pi-cox-bi/data/bi/prd/contact_function_group_ref/incremental",
+       "key_template": "snapshot_dt={yyyymmdd}/{filename}",
+       "exists_behavior": "overwrite",
+       "aws_profile": "ct-prod",
+       "upload_variant": "COMPRESSED_ENCRYPTED"
+      }
+     ]
+    },
+    "runtime": {
+     "log_dir": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/contact_function_group_ref",
+     "log_file_name_template": "{workflow_nm}__{mapping_nm}__{job_nm}__{run_id}__{log_ts}.log",
+     "lock_dir": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/contact_function_group_ref",
+     "on_error": "stop"
+    },
+    "retry_policy": {
+     "max_retries": 3,
+     "backoff_base_sec": 2,
+     "backoff_max_sec": 30
+    }
+   },
+   "purge": {
+    "enabled": true,
+    "when": "on_success",
+    "rules": [
+     {
+      "path": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/contact_function_group_ref/encrypted",
+      "include_globs": [
+       "*.gpg",
+       "*.done"
+      ],
+      "older_than_days": 5
+     },
+     {
+      "path": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/contact_function_group_ref/compressed",
+      "include_globs": [
+       "*.gz",
+       "*.done"
+      ],
+      "older_than_days": 5
+     },
+     {
+      "path": "/opt/app/Informatica/pc/server/infa_shared/TgtFiles/contact_function_group_ref/extract",
+      "include_globs": [
+       "*.txt",
+       "*.done"
+      ],
+      "older_than_days": 5
+     },
+     {
+      "path": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/contact_function_group_ref",
+      "include_globs": [
+       "*.log"
+      ],
+      "older_than_days": 5
+     },
+     {
+      "path": "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs/bi_wrapper",
+      "include_globs": [
+       "*.log"
+      ],
+      "older_than_days": 5
+     }
+    ]
+   }
+  }
+ }
+}

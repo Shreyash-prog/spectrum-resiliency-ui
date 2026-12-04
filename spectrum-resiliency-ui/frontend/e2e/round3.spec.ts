@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test'
+import { login, tableRows, watchErrors } from './helpers'
+
+test.describe('Look and feel', () => {
+  test('sign-in page has the spectrum equalizer and a working form', async ({ page }) => {
+    await page.goto('/login')
+    await expect(page.getByTestId('auth-layout')).toBeVisible()
+    expect(await page.locator('.eq-bar').count()).toBeGreaterThan(40)
+    await expect(page.getByRole('heading', { name: 'AI Resiliency Framework' })).toBeVisible()
+    await expect(page.getByTestId('auth-features').locator('li')).toHaveCount(6)
+  })
+
+  test('table rows are shaded and the page header carries the section colour', async ({ page }) => {
+    await login(page)
+    await page.goto('/configs/eh')
+    await expect(page.getByTestId('page-header')).toBeVisible()
+    const even = await tableRows(page).nth(1).evaluate((el) => getComputedStyle(el).backgroundColor)
+    const odd = await tableRows(page).nth(0).evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(even).not.toBe(odd)
+    await tableRows(page).nth(2).hover()
+    await expect.poll(() => tableRows(page).nth(2).evaluate((el) => getComputedStyle(el).boxShadow)).toContain('inset')
+  })
+})
+
+test.describe('Multi-create with forms', () => {
+  test('three steps, and each draft opens in a form instead of JSON', async ({ page }) => {
+    const errors = watchErrors(page)
+    await login(page)
+    await page.goto('/studio/multi-create?fw=eh')
+    await expect(page.getByTestId('mc-steps')).toContainText('Choose how to start')
+    await page.getByTestId('tables-input').fill('AGENT_CONTACT_TRANS_CHAT')
+    await page.getByTestId('draft-configs').click()
+    await expect(page.getByText('1 draft config')).toBeVisible()
+    await expect(page.locator('table[aria-label="Drafts"]')).toContainText('CHARTER.AGENT_CONTACT_TRANS_CHAT')
+    await page.locator('[data-testid^="edit-"]').first().click()
+    const form = page.getByTestId('config-form')
+    await expect(form).toBeVisible()
+    await page.getByTestId('cf-section-alerts').click().catch(async () => { await form.locator('[data-testid^="cf-section-"]').nth(4).click() })
+    await page.getByTestId('cf-ident-mapping_nm').fill('cmd_agent_chat_custom_eh_inc')
+    await page.getByTestId('cf-apply').click()
+    await expect(page.locator('table[aria-label="Drafts"] input').first()).toHaveValue('cmd_agent_chat_custom_eh_inc')
+    // apply-to-all
+    await page.getByPlaceholder('team-dl@spectrum.com').fill('data-team@spectrum.com')
+    await page.getByTestId('apply-all').click()
+    await expect(page.getByText(/Applied to 1 draft/)).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Guided pipeline builder', () => {
+  test('example, chain story, quick add and form editing', async ({ page }) => {
+    const errors = watchErrors(page)
+    await login(page)
+    await page.goto('/studio/pipeline')
+    await expect(page.getByTestId('pipeline-steps')).toContainText('Add tables or stages')
+    await page.getByTestId('pipeline-example').click()
+    await expect(page.getByTestId('pnode-eh')).toHaveCount(1)
+    await expect(page.getByTestId('pnode-t2s3')).toHaveCount(1)
+    const story = page.getByTestId('pipeline-story')
+    await expect(story).toContainText('What this files export will do')
+    await expect(story).toContainText('Extracts')
+    await page.getByTestId('pnode-eh').click()
+    await expect(story).toContainText('Checks every row with')
+    await page.getByTestId('quick-add-copy').first().click()
+    await expect(page.getByTestId('pnode-s2s')).toHaveCount(1)
+    await page.getByTestId('pnode-t2s3').click()
+    await page.getByTestId('pipeline-edit').click()
+    await expect(page.getByTestId('config-form')).toBeVisible()
+    await page.keyboard.press('Escape')
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Daily use audit', () => {
+  test('everyone on a day, then one person’s day action by action', async ({ page }) => {
+    const errors = watchErrors(page)
+    await login(page)
+    await page.goto('/admin/audit?tab=daily')
+    await expect(page.getByTestId('daily-summary')).toContainText('Worked in the Studio')
+    const d = new Date(); d.setDate(d.getDate() - 1)
+    await page.getByTestId('daily-date').fill(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
+    const rows = page.locator('table[aria-label="Daily use"] tbody tr')
+    await expect(rows.first()).toContainText(/Worked in the Studio|Used it/)
+    await rows.first().click()
+    const day = page.getByTestId('person-day')
+    await expect(day).toBeVisible()
+    await expect(day).toContainText('What they did')
+    await expect(page.getByTestId('person-day-events').locator('li').first()).toBeVisible()
+    await page.getByTestId('person-calendar').locator('button').nth(30).click()
+    await expect(day).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test('People drawer links to the person’s day', async ({ page }) => {
+    await login(page)
+    await page.goto('/admin/audit?tab=people')
+    await page.getByText('Eden Editor').first().click()
+    await page.getByTestId('person-see-day').click()
+    await expect(page.getByTestId('person-day')).toBeVisible()
+  })
+})

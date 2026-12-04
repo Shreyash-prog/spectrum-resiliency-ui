@@ -1,0 +1,24 @@
+# /export/home/infa/cox-eh/config/save_target.yml
+#
+# Service-account credentials used ONLY by the "Save Decisions" action.
+# Every Save Decisions click writes test scenarios to the env labelled below,
+# regardless of which env the user is browsing in the UI.
+#
+# After creating this file from the example, set permissions:
+#     chmod 600 /export/home/infa/cox-eh/config/save_target.yml
+#
+# Reload happens automatically on next save (file mtime is checked).
+
+host:         <oracle-host.example.com>
+port:         1521
+service_name: <DEDW_SERVICE>
+username:     <SERVICE_ACCOUNT>
+password:     <PASSWORD_OR_${ENV_VAR_NAME}>
+
+# What gets written into INFA_AI_RELIABILITY_SCENARIOS.ENV for every saved row.
+target_env_label: DEV
+
+# What gets written into INFA_AI_RELIABILITY_SCENARIOS.CONNECTION_NAME.
+# Leave blank to preserve whatever the frontend sent (the user's source env's connection).
+# Set to e.g. DEDW_DEV to force-overwrite to a DEV-bound connection on save.
+target_connection_name:

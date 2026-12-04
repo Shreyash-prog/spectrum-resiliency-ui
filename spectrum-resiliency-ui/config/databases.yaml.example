@@ -1,0 +1,174 @@
+# eh-connection-rename-v1: connection keys renamed to {USER}_{INSTANCE} pattern.
+# DEV: DEDW->CHARTER_DEDW, DODS->CHARTER_HR_DODS, CHARTER_SB->CHARTER_SB_DEDW
+# QA:  TEDW->CHARTER_TEDW, TODS->CHARTER_HR_TODS
+# PROD: PEDW->CHARTER_PEDW; DEDW and DODS blocks removed.
+# Oracle database registry — multiple connections per environment.
+#
+# Each environment can register one or more named connections. Exactly one
+# connection per environment must have `is_metadata: true` — that's where
+# CHARTER.INFA_PROCESS_METADATA_CFG lives and where audit/list/CRUD reads
+# go. The other connections are read-only data sources used for AI column
+# introspection and DQ sample runs.
+#
+# Passwords are read from environment variables (never stored in YAML):
+#   ORA_DEV_PASSWORD          — DEV / DEDW (metadata DB)
+#   ORA_DEV_DODS_PASSWORD     — DEV / DODS
+#   ORA_QA_PASSWORD           — QA  / DEDW
+#   ORA_QA_DODS_PASSWORD      — QA  / DODS
+#   ORA_PROD_PASSWORD         — PROD/ DEDW
+#   ORA_PROD_DODS_PASSWORD    — PROD/ DODS
+#
+# python-oracledb thin mode by default (no Oracle Instant Client required).
+#
+# Schemas a connection may read (`available_schemas`):
+#   explicit list   available_schemas: ["CHARTER", "STAGING"]      the default; nothing changes unless you opt a connection in
+#   every schema   available_schemas: ["*"]                        a SERVICE ACCOUNT: all schemas this account can read (read-only data dictionary,
+#                                                                  Oracle's own schemas excluded, cached 15 min, fails closed). Optional:
+#                                                                  exclude_schemas: ["HR_PRIVATE"]
+#   '*' is ignored on a metadata connection (is_metadata: true) unless that connection also says wildcard_ok: true.
+# Opt ANY data connection in (here SBEDW in PROD) without opening the file in an editor; keep a backup first:
+#   cp config/databases.yaml config/databases.yaml.bak-$(date +%Y%m%d-%H%M)
+#   sed -i '/^  PROD:/,$ { /^      SBEDW:/,/^      [A-Z_]*:/ { s/^\(        available_schemas:\).*$/\1 ["*"]/; /^          - /d } }' config/databases.yaml
+# and back to an explicit list:
+#   sed -i '/^  PROD:/,$ { /^      SBEDW:/,/^      [A-Z_]*:/ s/^\(        available_schemas:\).*$/\1 ["CCAP", "CALL"]/ }' config/databases.yaml
+# Check what each connection resolves to:  bin/so doctor <your email>   (section 5b)
+
+databases:
+
+  # ============================================================ DEV
+  DEV:
+    label: "Development"
+    connections:
+      CHARTER_DEDW:
+        label: "Dev Enterprise Data Warehouse"
+        is_metadata: true
+        user: "CHARTER"
+        password_env: "ORA_DEV_PASSWORD"
+        metadata_table:                       # metadata-routing-v1
+          schema: "CHARTER"
+          table:  "INFA_PROCESS_METADATA_CFG"
+        host: "dedw.corp.cox.com"
+        port: 1521
+        service_name: "DEDW_ADHOC_SERVICE.WORLD"
+        mode: "thin"
+        pool: { min: 1, max: 5, increment: 1, timeout: 60 }
+        available_schemas:
+          - "CHARTER"
+          - "STAGING"
+      CHARTER_HR_DODS:
+        label: "Dev Operational Data Store"
+        is_metadata: true
+        user: "CHARTER_HR"            # ← change to your real user
+        password_env: "ORA_DEV_DODS_PASSWORD"
+        metadata_table:                       # metadata-routing-v1
+          schema: "CHARTER_HR"
+          table:  "INFA_PROCESS_METADATA_CFG"
+        host: "dods.corp.cox.com"     # ← real host
+        port: 1521
+        service_name: "DODS.WORLD"        # ← real service name
+        mode: "thin"
+        pool: { min: 1, max: 3, increment: 1, timeout: 60 }
+        available_schemas:
+          - "CHARTER_HR"
+
+      # eh-charter-sb-connection-v1: sandbox schema on same DEDW instance
+      CHARTER_SB_DEDW:
+        label: "Dev DEDW (CHARTER_SB sandbox)"
+        is_metadata: false
+        user: "charter_SB"
+        password_env: "ORA_DEV_CHARTER_SB_PASSWORD"   # eh-charter-sb-connection-v2: env-var pattern (loader ignores inline password:)
+        host: "dedw.corp.cox.com"
+        port: 1521
+        service_name: "DEDW_ADHOC_SERVICE.WORLD"
+        mode: "thin"
+        pool: { min: 1, max: 3, increment: 1, timeout: 60 }
+        available_schemas:
+          - "CHARTER_SB"
+  # ============================================================ QA
+  QA:
+    label: "Quality Assurance"
+    connections:
+      CHARTER_TEDW:
+        label: "Testing Enterprise Data Warehouse"
+        is_metadata: true
+        user: "CHARTER"
+        password_env: "ORA_QA_PASSWORD"
+        metadata_table:                       # metadata-routing-v1
+          schema: "CHARTER"
+          table:  "INFA_PROCESS_METADATA_CFG"
+        host: "tedw.corp.cox.com"
+        port: 1521
+        service_name: "TEDW_ADHOC_SERVICE.WORLD"
+        mode: "thin"
+        pool: { min: 1, max: 5, increment: 1, timeout: 60 }
+        available_schemas:
+          - "CHARTER"
+          - "STAGING"
+      CHARTER_HR_TODS:                                       # cox-eh-tods-md-v1
+        label: "QA Operational Data Store (TODS)"
+        is_metadata: true
+        user: "CHARTER_HR"
+        password_env: "ORA_QA_TODS_PASSWORD"
+        metadata_table:                       # cox-eh-tods-md-v1
+          schema: "CHARTER_HR"
+          table:  "INFA_PROCESS_METADATA_CFG"
+        host: "tods.corp.cox.com"
+        port: 1521
+        service_name: "TODS.WORLD"
+        mode: "thin"
+        pool: { min: 1, max: 3, increment: 1, timeout: 60 }
+        available_schemas:
+          - "CHARTER_HR"
+
+  # ============================================================ PROD
+  PROD:
+    label: "Production"
+    connections:
+      CHARTER_PEDW:
+        label: "Production Enterprise Data Warehouse"
+        is_metadata: true
+        user: "CHARTER"
+        password_env: "ORA_PROD_PASSWORD"
+        metadata_table:                       # metadata-routing-v1
+          schema: "CHARTER"
+          table:  "INFA_PROCESS_METADATA_CFG"
+        host: "pedw-1.corp.cox.com"
+        port: 1521
+        service_name: "PEDW_USER_ACCESS_SVC.WORLD"
+        mode: "thin"
+        pool: { min: 2, max: 10, increment: 1, timeout: 60 }
+        available_schemas:
+          - "CHARTER"
+
+      # eh-charter-hr-pods-v1: PROD HR / PODS with failover (pods-1 primary, pods-2 fallback)
+      CHARTER_HR_PODS:
+        label: "Production HR / PODS"
+        is_metadata: true                              # eh-charter-hr-pods-metadata-v1
+        user: "CHARTER_HR"
+        password_env: "ORA_PROD_PODS_PASSWORD"
+        metadata_table:                                # eh-charter-hr-pods-metadata-v1
+          schema: "CHARTER_HR"
+          table:  "INFA_PROCESS_METADATA_CFG"
+        # Full TNS DESCRIPTION string (used because failover isn't expressible via host/port).
+        # Loader picks `dsn` in preference to host/port/service_name when both are present.
+        dsn: "(DESCRIPTION_LIST=(LOAD_BALANCE=off)(FAILOVER=on)(DESCRIPTION=(ADDRESS_LIST=(LOAD_BALANCE=on)(ADDRESS=(PROTOCOL=TCP)(HOST=pods-1.corp.cox.com)(PORT=1521)))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME=PODS_ETL_SVC.WORLD)))(DESCRIPTION=(ADDRESS_LIST=(LOAD_BALANCE=on)(ADDRESS=(PROTOCOL=TCP)(HOST=pods-2.corp.cox.com)(PORT=1521)))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME=PODS_ETL_SVC.WORLD))))"
+        mode: "thin"
+        pool: { min: 1, max: 5, increment: 1, timeout: 60 }
+        available_schemas:
+          - "CHARTER_HR"
+      # -------------------------------------------
+
+      # ------------------------------------------------------------------------------------------------------------------
+      # Example: a PROD service account that reads many schemas (opt-in; delete the comment marks to use it).
+      #   SBEDW:
+      #     label: "Production SBEDW (service account CCAP)"
+      #     is_metadata: false
+      #     user: "CCAP"
+      #     password_env: "ORA_PROD_SBEDW_PASSWORD"
+      #     host: "pedw-1.corp.cox.com"
+      #     port: 1521
+      #     service_name: "PEDW_USER_ACCESS_SVC.WORLD"
+      #     mode: "thin"
+      #     pool: { min: 1, max: 5, increment: 1, timeout: 60 }
+      #     available_schemas: ["*"]                 # every schema CCAP can read; CCAP should hold SELECT only
+      #     exclude_schemas: []                      # e.g. ["HR_PRIVATE"] to leave schemas out

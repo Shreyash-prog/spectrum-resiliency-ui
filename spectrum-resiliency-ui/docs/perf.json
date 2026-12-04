@@ -1,0 +1,28 @@
+{
+ "command-center": {
+  "p50_ms": 324,
+  "p95_ms": 342
+ },
+ "products": {
+  "p50_ms": 324,
+  "p95_ms": 348
+ },
+ "product-detail": {
+  "p50_ms": 113,
+  "p95_ms": 125
+ },
+ "incidents": {
+  "p50_ms": 7,
+  "p95_ms": 8
+ },
+ "lineage": {
+  "p50_ms": 326,
+  "p95_ms": 365
+ },
+ "studio-configs": {
+  "p50_ms": 38,
+  "p95_ms": 55
+ },
+ "copilot-first-tool-ms": 29,
+ "copilot-full-answer-ms": 256
+}

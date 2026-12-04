@@ -1,0 +1,3 @@
+/* the small pop when a thumb is chosen: transform only; off with the Motion switch */
+@keyframes fb-pop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+html[data-motion='on'] .fb-pop { animation: fb-pop .22s cubic-bezier(.2, 0, 0, 1); }

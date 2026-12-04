@@ -1,0 +1,56 @@
+/* Request access, forgot / reset / change password: the same scene and panel as the sign-in page (features/spectrum/signin.css), without its guide and scene script. */
+.au-root { position: relative; min-height: 100vh; overflow-x: hidden; background: #02060f; color: #F4F8FF; font-family: 'Geist Variable', 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.au-root .au-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; filter: saturate(.95) brightness(.82); }
+.au-root .au-shade { position: fixed; inset: 0; z-index: 1; pointer-events: none; background:
+  radial-gradient(1200px 820px at 50% 60%, rgb(4 11 28 / .66), transparent 74%),
+  linear-gradient(180deg, rgb(4 11 28 / .58), rgb(4 11 28 / .1) 26%, rgb(4 11 28 / .1) 68%, rgb(4 11 28 / .72)); }
+.au-root .au-page { position: relative; z-index: 2; min-height: 100vh; display: grid; grid-template-rows: auto 1fr; align-content: start; padding: 28px 48px 36px; }
+.au-root .au-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.au-root .au-lockup { position: relative; display: flex; align-items: center; gap: 18px; }
+.au-root .au-lockup::before { content: ''; position: absolute; inset: -40px clamp(-90px, -6vw, -20px); z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(2 6 15 / .78), rgb(2 6 15 / .4) 60%, transparent); }
+.au-root .au-lockup .mark { width: 78px; height: 78px; filter: drop-shadow(0 0 18px rgb(0 160 255 / .55)) drop-shadow(0 0 40px rgb(0 217 255 / .25)); }
+.au-root .au-lockup b { display: block; font-size: 60px; font-weight: 600; letter-spacing: -0.045em; line-height: .95; color: #fff; text-shadow: 0 0 40px rgb(0 160 255 / .35); }
+.au-root .au-lockup i { display: block; margin-top: 8px; font-style: normal; font-size: 15px; font-weight: 600; letter-spacing: .27em; text-transform: uppercase; color: #00D9FF; }
+.au-root .au-right { justify-self: end; display: flex; align-items: center; gap: 10px; }
+.au-root .au-right .sp-snd { color: #fff; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .2); }
+.au-root .au-main { display: grid; grid-template-columns: repeat(2, minmax(0, 500px)); justify-content: center; align-items: stretch; gap: 40px; margin: 34px auto 0; padding: 26px; width: fit-content; max-width: 100%;
+  border-radius: 40px; border: 1px solid rgb(190 215 255 / .14);
+  background: linear-gradient(160deg, rgb(255 255 255 / .07), rgb(255 255 255 / .02) 35%), linear-gradient(170deg, rgb(19 36 74 / .86), rgb(10 22 48 / .9));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 40px 120px -50px rgb(0 0 0 / .9); backdrop-filter: blur(22px) saturate(130%); -webkit-backdrop-filter: blur(22px) saturate(130%); }
+.au-root .au-pane { display: flex; flex-direction: column; padding: 22px 26px 18px; border-right: 1px solid rgb(201 233 255 / .12); }
+.au-root .au-hero { font-size: 52px; font-weight: 650; letter-spacing: -0.045em; line-height: 1; white-space: nowrap; color: #fff; text-shadow: 0 0 30px rgb(0 160 255 / .35); }
+.au-root .au-hero .u { display: inline-block; padding: 2px 12px 6px; margin-left: 4px; border-radius: 12px; font-weight: 700; color: #02101f; text-shadow: none; background: linear-gradient(180deg, #5fd0ff, #00b7ff); box-shadow: inset 0 2px 2px rgb(255 255 255 / .6), 0 0 24px rgb(0 183 255 / .45); }
+.au-root .au-tag { margin-top: 14px; font-size: 19px; font-weight: 450; letter-spacing: -0.015em; color: rgb(201 233 255 / .92); }
+.au-root .au-pane ul { list-style: none; margin: 22px 0 0; padding: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 15px; }
+.au-root .au-pane li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; font-size: 16px; line-height: 1.45; font-weight: 450; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .4); }
+.au-root .au-pane li svg { width: 22px; height: 22px; color: #3fe0ff; filter: drop-shadow(0 0 6px rgb(0 217 255 / .5)); }
+.au-root .au-card { display: flex; flex-direction: column; justify-content: center; padding: 14px 22px 10px; }
+.au-root .au-head { text-align: center; }
+.au-root .au-dot { width: 10px; height: 10px; margin: 0 auto 12px; border-radius: 3px; background: #00D9FF; box-shadow: 0 0 14px #00D9FF; }
+.au-root .au-kick { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #00D9FF; }
+.au-root .au-head h1 { margin-top: 8px; font-size: 28px; font-weight: 600; letter-spacing: -0.035em; color: #F4F8FF; }
+.au-root .au-sub { margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: rgb(201 233 255 / .72); }
+.au-root .au-body { margin-top: 20px; }
+/* the app's own form parts, dressed like the sign-in fields */
+.au-root .au-body label { color: rgb(201 233 255 / .86); }
+.au-root .au-body .input { min-height: 48px; border-radius: 18px; border: 1px solid rgb(255 255 255 / .5); color: #0B1A36; caret-color: #0a6cf0; font-size: 15px;
+  background: linear-gradient(180deg, #eef3ff, #e2eafb); box-shadow: inset 0 3px 7px rgb(8 20 50 / .22), inset 0 -2px 3px rgb(255 255 255 / .7), 0 1px 0 rgb(255 255 255 / .12); }
+.au-root .au-body .input::placeholder { color: rgb(11 26 54 / .45); }
+.au-root .au-body .input:focus { outline: 2px solid #00D9FF; outline-offset: 2px; }
+.au-root .au-body .input ~ button, .au-root .au-body .au-ico { color: rgb(11 26 54 / .6); }
+.au-root .au-body .text-ink-3 { color: rgb(201 233 255 / .68); }
+.au-root .au-body .text-ink-2 { color: rgb(201 233 255 / .82); }
+.au-root .au-body .relative > svg { color: rgb(11 26 54 / .55); }
+.au-root .au-body a.link, .au-root .au-body .link { color: #7fd4ff; }
+.au-root .au-body button[type="submit"], .au-root .au-body .au-go { min-height: 54px; border-radius: 999px; font-weight: 700; font-size: 15px; color: #06162f; letter-spacing: -.01em; border: 0;
+  background: linear-gradient(180deg, #8fd8ff 0%, #4fb0f0 62%, #3d9be0 100%);
+  box-shadow: inset 0 2px 2px rgb(255 255 255 / .7), inset 0 -7px 12px rgb(0 78 160 / .38), 0 14px 24px -10px rgb(30 130 230 / .7), 0 4px 0 rgb(25 95 170); }
+.au-root .au-body button[type="submit"]:disabled { opacity: .55; }
+.au-root .au-body button[type="submit"]:focus-visible { outline: 2px solid #00D9FF; outline-offset: 3px; }
+@media (max-width: 980px) {
+  .au-root .au-page { padding: 20px 16px 28px; }
+  .au-root .au-lockup .mark { width: 48px; height: 48px; } .au-root .au-lockup b { font-size: 36px; } .au-root .au-lockup i { font-size: 11px; }
+  .au-root .au-main { grid-template-columns: minmax(0, 520px); padding: 16px; border-radius: 28px; width: 100%; }
+  .au-root .au-pane { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .au-root * { animation: none !important; transition: none !important; } }

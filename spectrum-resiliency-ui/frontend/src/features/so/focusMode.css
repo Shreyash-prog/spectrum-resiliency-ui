@@ -1,0 +1,65 @@
+/* Focus mode for the Insight Agent chat. The chat root becomes a fixed full-screen layer (same mounted element, so nothing is lost);
+   the chats/library and details panels become drawers; the conversation gets a centred reading column. Transform and opacity only. */
+html.fm-lock, html.fm-lock body { overflow: hidden; }
+
+.aw-grid-3.fm-on { --fm-bar: 60px; position: fixed; inset: 0; z-index: 70; width: 100vw; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr);
+  background: rgb(var(--surface)); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); isolation: isolate; }
+html[data-motion='on'] .aw-grid-3.fm-on { animation: fm-in .24s cubic-bezier(.2, 0, 0, 1) both; }
+html[data-motion='on'] .aw-grid-3.fm-on.fm-leaving { animation: fm-out .18s cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes fm-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes fm-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.99); } }
+
+/* the toggle in the chat header */
+.fm-toggle[aria-pressed='true'] { background: rgb(var(--brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--brand-500) / .45); }
+
+/* the slim command bar, only inside focus mode */
+.fm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: var(--fm-bar, 60px); padding: 8px 14px; border-bottom: 1px solid rgb(var(--line)); background: rgb(var(--surface)); }
+.fm-title { flex: 1 1 180px; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 650; color: rgb(var(--ink)); }
+.fm-busy { display: inline-block; width: 8px; height: 8px; margin-left: 10px; border-radius: 50%; background: rgb(var(--brand-500)); vertical-align: middle; }
+html[data-motion='on'] .fm-busy { animation: fm-pulse 1.4s ease-in-out infinite; }
+@keyframes fm-pulse { 50% { opacity: .35; transform: scale(.8); } }
+.fm-cmds, .fm-drawers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fm-cmd.clay-btn-primary { font-weight: 700; }
+@media (max-width: 1560px) { .fm-cmds .fm-cmd .fm-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .fm-cmd { min-width: 44px; justify-content: center; padding-inline: 10px; } }
+.fm-on .fm-toggle { display: none; }
+
+/* the conversation: a centred reading column; the composer under it */
+.fm-on .fm-scroll { padding-inline: max(16px, calc((100% - 1000px) / 2)); padding-block: 24px 12px; }
+.fm-on .fm-composer { padding-inline: max(12px, calc((100% - 900px) / 2)); padding-block: 12px 18px; border-top: 0; }
+.fm-on .fm-composer .clay-composer { padding: 10px; }
+.fm-on .fm-composer textarea { min-height: 64px; font-size: 14.5px; }
+.fm-on .aw-toolbar { padding-inline: max(14px, calc((100% - 1000px) / 2)); }
+
+/* drawers: chats and library on the left, details on the right; closed ones are out of the way (and out of the tab order) */
+.fm-on .fm-left, .fm-on .fm-right-wrap { position: absolute; top: var(--fm-bar); bottom: 0; width: min(360px, 92vw); z-index: 45; overflow: auto; background: rgb(var(--surface));
+  box-shadow: 0 20px 60px -20px rgb(0 0 0 / .45); visibility: hidden; transition: transform .22s cubic-bezier(.2, 0, 0, 1), visibility 0s linear .22s; }
+.fm-on .fm-left { left: 0; border-right: 1px solid rgb(var(--line)); transform: translateX(-104%); }
+.fm-on .fm-right-wrap { right: 0; display: block; border-left: 1px solid rgb(var(--line)); transform: translateX(104%); }
+.fm-on.fm-left-open .fm-left, .fm-on.fm-right-open .fm-right-wrap { visibility: visible; transform: none; transition: transform .22s cubic-bezier(.2, 0, 0, 1), visibility 0s; }
+.aw-grid-3.fm-on [data-testid='history-rail'] { display: flex; }
+.fm-right-wrap { display: contents; }
+@media (min-width: 1400px) {
+  .aw-grid-3.fm-on.fm-right-open { grid-template-columns: minmax(0, 1fr) 340px; }
+  .fm-on.fm-right-open .fm-right-wrap { position: relative; top: auto; bottom: auto; width: auto; box-shadow: none; z-index: auto; }
+}
+@media (max-width: 760px) { .fm-bar .fm-cmds { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; } .fm-bar .fm-cmd { flex: none; } .fm-title { flex-basis: 100px; } .fm-on .fm-left, .fm-on .fm-right-wrap { top: 0; width: 100vw; } .fm-on .fm-scroll { padding-inline: 12px; } .fm-on .fm-composer { padding-inline: 10px; } }
+.fm-on .fm-toggle { display: none; }
+html[data-motion='off'] .fm-on .fm-left, html[data-motion='off'] .fm-on .fm-right-wrap { transition: none; }
+
+.fm-setting { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid rgb(var(--line)); font-size: 12.5px; font-weight: 600; color: rgb(var(--ink-2)); cursor: pointer; min-height: 44px; }
+.fm-setting input { width: 18px; height: 18px; accent-color: rgb(var(--brand-600)); }
+.fm-left > .fm-setting { display: none; }
+.fm-on .fm-left > .fm-setting { display: flex; }
+
+/* every element around the layer: no transform, filter or containment, so position: fixed means the screen */
+.fm-ancestor { transform: none !important; translate: none !important; scale: none !important; rotate: none !important; filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; perspective: none !important; contain: none !important; will-change: auto !important; content-visibility: visible !important; animation: none !important; }
+
+/* stacking: the chat (answer frames, sticky headers, anything with its own z-index) is one isolated, clipped layer below the drawers and the scrim,
+   so scrolled content can never slide over the side panel; while a drawer is open the page frames stop taking the pointer */
+.fm-on .fm-chat { position: relative; z-index: 0; isolation: isolate; overflow: hidden; contain: layout paint; }
+.fm-on .fm-left, .fm-on .fm-right-wrap { z-index: 60; }
+.fm-on .fm-scrim { position: absolute; left: 0; right: 0; bottom: 0; top: var(--fm-bar); z-index: 50; border: 0; padding: 0; background: rgb(0 0 0 / .28); cursor: default; }
+.fm-on.fm-left-open .fm-chat iframe, .fm-on.fm-right-open .fm-chat iframe { pointer-events: none; }
+.fm-drawer-close { display: none; }
+@media (max-width: 760px) { .fm-on .fm-drawer-close { display: block; position: sticky; top: 0; z-index: 2; margin: 8px 12px 0 auto; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid rgb(var(--line)); background: rgb(var(--surface)); color: rgb(var(--ink)); font-weight: 650; cursor: pointer; } }
+@media (min-width: 1400px) { .fm-on.fm-right-open .fm-scrim { display: none; } .fm-on.fm-right-open:not(.fm-left-open) .fm-chat iframe { pointer-events: auto; } }

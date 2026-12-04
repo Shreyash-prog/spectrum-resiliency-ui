@@ -1,0 +1,83 @@
+dropdowns:
+
+  load_types:
+    - { value: "A", label: "A — Incremental" }
+    - { value: "M", label: "M — History Load" }
+
+  granularities:
+    - "daily"
+    - "hourly"
+    - "weekly"
+    - "monthly"
+    - "adhoc"
+
+  timezones:
+    - "America/New_York"
+    - "America/Chicago"
+    - "America/Denver"
+    - "America/Los_Angeles"
+    - "UTC"
+
+  sp_load_modes:
+    - "BULK"
+    - "SET"
+    - "ROW"
+
+  partition_modes:
+    - "AUTO"
+    - "MANUAL"
+    - "NONE"
+
+  source_systems:
+    - "PEDW"
+    - "EDW"
+    - "SFDC"
+    - "BILLING"
+    - "CRM"
+    - "TEDW"
+    - "DEDW"
+    - "TODS"
+    - "PODS"
+    - "DODS"
+
+  is_active_options:
+    - { value: "Y", label: "Active" }
+    - { value: "N", label: "Inactive" }
+
+  subject_areas:
+    - "CHARTER"
+    - "FINANCE"
+    - "OPERATIONS"
+    - "SALES"
+
+  partition_templates:
+    - "P_{YYYYMMDD}"
+    - "P_{YYYYMM}"
+    - "P_{YYYY}"
+
+defaults:
+  load:
+    granularity: "daily"
+    timezone: "America/New_York"
+  sp_load:
+    mode: "BULK"
+    chunk_size: 1000000
+    parallel_level: 8
+    src_alias: "a"
+  retry:
+    retry_no: 3
+    backoff_base_seconds: 2
+    backoff_max_seconds: 30
+    retryable_oracle_errors: [54, 60, 4021, 4068, 3135, 12541, 12514]
+  newrelic:
+    enabled: true
+  dq_alert:
+    enabled: true
+    send_records: "N"
+    error_code: "Y"
+    subject_prefix: "Horizon - B1 Day1 Reporting - EH Alert"
+  partition:
+    partition_key: "SNAPSHOT_DT"
+    partition_mode: "AUTO"
+    partition_name_template: "P_{YYYYMMDD}"
+  logging_base_dir: "/opt/app/Informatica/logs/biday1rpt_horizon_wrapper_logs"

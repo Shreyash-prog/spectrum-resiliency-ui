@@ -1,0 +1,98 @@
+/* Interactive layer: top bar, light and dark pages, palette-driven chips and tiles, chart tools, table heat, print. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dx-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:8px 18px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
+.dx-bar .dx-title{font-weight:700;letter-spacing:.04em;font-size:11.5px;text-transform:uppercase;color:var(--muted);margin-right:auto}
+.dx-bar label{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.dx-bar select,.dx-bar button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.dx-bar select{padding-right:10px}
+.dx-bar button[aria-pressed="true"]{background:var(--c1);border-color:var(--c1);color:#fff}
+.dx-bar button:focus-visible,.dx-bar select:focus-visible,.dx-ctools button:focus-visible,.tbl-bar .heatbtn:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+#dx-swatches{display:inline-flex;gap:3px}#dx-swatches i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid rgba(127,127,127,.35)}
+#dx-note{flex-basis:100%;font-size:12px;color:var(--muted);margin:0}
+.dx-ctools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.dx-ctools button,.tbl-bar .heatbtn{font-size:12px;min-height:30px;padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.dx-ctools button[aria-pressed="true"],.dx-ctools button[aria-expanded="true"],.tbl-bar .heatbtn[aria-pressed="true"]{background:var(--c1);border-color:var(--c1);color:#fff}
+.dx-data{margin:8px 0 0;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.dx-data table{width:100%}
+.dx-err{padding:16px;color:var(--st-bad)}
+/* status colours follow the palette */
+.pill.good,.kpi .d.good{background:var(--st-good,#1B7F4F)!important;color:#fff}.pill.warn{background:var(--st-warn,#9A5200)!important;color:#fff}
+.pill.bad,.kpi .d.bad{background:var(--st-bad,#C0302F)!important;color:#fff}.pill.info{background:var(--st-info,#2C5896)!important;color:#fff}
+.pill.good,.pill.warn,.pill.bad,.pill.info{box-shadow:none!important}
+/* trust labels */
+.trust{display:inline-block;padding:0 9px;margin-left:6px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.7;vertical-align:baseline;color:#fff;white-space:nowrap}
+.trust.v{background:var(--st-good,#1B7F4F)}.trust.i{background:var(--st-info,#2C5896)}.trust.o{background:var(--st-warn,#9A5200)}
+/* the section accent and KPI tops follow the palette's first four colours */
+:root{--c1:#0076BC;--c2:#D9620A;--c3:#6B7686;--c4:#1E8E53}
+.dx-changed{border-left:6px solid var(--c2)}
+
+/* ---------- dark ---------- */
+html[data-theme="dark"]{color-scheme:dark;--ink:#E8EDF3;--muted:#A9B4C1;--line:#2E3A4B;--panel:#1F2937;--bg:#121923;--navy:#E8EEF6;--blue:#6DB6F0}
+html[data-theme="dark"] body{background:#0F151D;color:var(--ink)}
+html[data-theme="dark"] a{color:#8CC8F5}
+html[data-theme="dark"] .dx-bar{background:rgba(18,25,35,.9)}
+html[data-theme="dark"] .dx-bar select,html[data-theme="dark"] .dx-bar button{background:#1F2937}
+html[data-theme="dark"] nav.toc,html[data-theme="dark"] .tbl-wrap,html[data-theme="dark"] details.q{background:#171F2B}
+html[data-theme="dark"] nav.toc a{color:var(--ink)}
+html[data-theme="dark"] nav.toc a:hover,html[data-theme="dark"] nav.toc a.active{background:#243247;color:#fff}
+html[data-theme="dark"] section.sec{background:linear-gradient(180deg,color-mix(in srgb,var(--sc,var(--c1)) 16%,#1B2431),#1B2431 140px);box-shadow:0 8px 24px -16px rgba(0,0,0,.6)}
+html[data-theme="dark"] section.sec>h2{border-bottom-color:color-mix(in srgb,var(--sc,var(--c1)) 60%,#1B2431)}
+html[data-theme="dark"] header.cover{background:linear-gradient(135deg,#0F2A47,#0B4A7A 62%,#0E6B5F 135%)}
+html[data-theme="dark"] .chart{background:#1C1C1E;border-color:var(--line)}
+html[data-theme="dark"] .diagram{background:#1C1C1E;border-color:var(--line)}
+html[data-theme="dark"] .kpi{background:linear-gradient(180deg,color-mix(in srgb,var(--c1) 16%,#1F2937),#1F2937)}
+html[data-theme="dark"] .kpi:nth-child(4n+2){background:linear-gradient(180deg,color-mix(in srgb,var(--c2) 16%,#1F2937),#1F2937)}
+html[data-theme="dark"] .kpi:nth-child(4n+3){background:linear-gradient(180deg,color-mix(in srgb,var(--c3) 16%,#1F2937),#1F2937)}
+html[data-theme="dark"] .kpi:nth-child(4n+4){background:linear-gradient(180deg,color-mix(in srgb,var(--c4) 16%,#1F2937),#1F2937)}
+html[data-theme="dark"] .kpi .d{background:#2A3646;color:var(--ink)}
+html[data-theme="dark"] .tbl-bar,html[data-theme="dark"] .pager{background:var(--panel);color:var(--muted)}
+html[data-theme="dark"] .tbl-bar input{background:#111823;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .tbl-bar button{background:#1F2937;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] table.data th,html[data-theme="dark"] .md table th{background:#2A3A52;color:#fff;border-bottom-color:var(--c2)}
+html[data-theme="dark"] table.data td,html[data-theme="dark"] .md table td{border-bottom-color:#2A3646}
+html[data-theme="dark"] table.data tbody tr:nth-child(even){background:#1B2532}
+html[data-theme="dark"] table.data tbody tr:hover{background:#243247}
+html[data-theme="dark"] figcaption{background:#1F2937;color:var(--muted)}
+html[data-theme="dark"] .md blockquote{background:color-mix(in srgb,var(--sc,var(--c1)) 16%,#1B2431);color:var(--ink)}
+html[data-theme="dark"] .md code,html[data-theme="dark"] .code code{background:#243247;color:var(--ink)}
+html[data-theme="dark"] pre.code{background:#0C121A}
+html[data-theme="dark"] details.q summary{color:var(--ink)}
+html[data-theme="dark"] .dx-ctools button,html[data-theme="dark"] .tbl-bar .heatbtn{background:#1F2937;color:var(--ink)}
+html[data-theme="dark"] footer{color:var(--muted)}
+
+/* ---------- print: always the light page ---------- */
+@media print{
+  .dx-bar,.dx-ctools,.heatbtn{display:none!important}
+  html[data-theme="dark"]{color-scheme:light;--ink:#1D1D1F;--muted:#6E6E73;--line:#E5E5EA;--panel:#F5F5F7;--navy:#032A50;--blue:#0076BC}
+  html[data-theme="dark"] body{background:#fff;color:#1D1D1F}
+  html[data-theme="dark"] section.sec,html[data-theme="dark"] nav.toc,html[data-theme="dark"] .tbl-wrap{background:#fff}
+  html[data-theme="dark"] table.data th{background:#032A50}
+  html[data-theme="dark"] .chart{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---------- the picked colour set drives the page, not only the charts (applied once a set other than the default is chosen) ---------- */
+html[data-pal-user] header.cover{background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 58%,#0B1624),var(--c1))}
+html[data-pal-user] nav.toc .brand,html[data-pal-user] a,html[data-pal-user] .md h3{color:var(--c1)}
+html[data-pal-user] nav.toc a{color:var(--ink)}
+html[data-pal-user] nav.toc a:hover,html[data-pal-user] nav.toc a.active{color:var(--c1);background:color-mix(in srgb,var(--c1) 12%,transparent)}
+html[data-pal-user] table.data th,html[data-pal-user] .md table th{background:color-mix(in srgb,var(--c1) 70%,#0B1624);border-bottom-color:var(--c2);color:#fff}
+html[data-pal-user] section.sec>h2{border-bottom-color:color-mix(in srgb,var(--sc,var(--c1)) 55%,transparent)}
+html[data-pal-user] table.data tr.tot td{background:color-mix(in srgb,var(--c1) 11%,transparent)}
+html[data-pal-user][data-theme="dark"] header.cover{background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 40%,#0B1624),color-mix(in srgb,var(--c1) 75%,#0B1624))}
+html[data-pal-user][data-theme="dark"] nav.toc a{color:var(--ink)}
+html[data-pal-user][data-theme="dark"] a{color:var(--c1)}
+html[data-pal-user][data-theme="dark"] table.data th,html[data-pal-user][data-theme="dark"] .md table th{background:color-mix(in srgb,var(--c1) 38%,#121923)}
+
+/* ---------- v1.31.28: small screens. The Display bar is one row, chart tools sit in an even grid, nothing runs past the page ---------- */
+.dx-bar label{min-width:0}.dx-bar select{min-width:0;max-width:100%;text-overflow:ellipsis}.dx-bar button{white-space:nowrap}
+.dx-ctools button{white-space:nowrap}
+.dx-data td.num,.dx-data th.num{text-align:right;white-space:nowrap}
+@media (max-width:640px){
+  .dx-bar{flex-wrap:nowrap;gap:8px;padding:6px 12px}
+  .dx-bar .dx-title,.dx-bar .dx-lbl,#dx-swatches,#dx-note{display:none}
+  .dx-bar label{flex:1 1 auto}.dx-bar select{width:100%}
+  .dx-bar button{flex:none;order:2}
+  .dx-bar select,.dx-bar button{padding:5px 12px}
+  .dx-ctools{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+}

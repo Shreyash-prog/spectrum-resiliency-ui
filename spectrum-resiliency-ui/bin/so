@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+# Spectrum Resiliency One - one command for local / demo / server use.
+#
+#   bin/so demo        build if needed and start in DEMO mode (synthetic data) on http://127.0.0.1:8100
+#   bin/so start       start in LIVE mode (needs backend/.env with secrets; see deploy/rhel/so.env.example)
+#   bin/so stop | status | logs | build | setup | test
+#
+# No Docker, no root, no internet at runtime. Python 3.11 venv + prebuilt UI.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PORT="${SO_PORT:-8100}"
+HOST="${SO_HOST:-127.0.0.1}"
+VENV="${SO_VENV:-$HERE/.venv}"
+RUN="$HERE/run"; LOGS="$HERE/logs"
+mkdir -p "$RUN" "$LOGS"
+# releases ship the database list as an example, so an upgrade never overwrites the one you configured
+[ -f "$HERE/config/databases.yaml" ] || { [ -f "$HERE/config/databases.yaml.example" ] && cp "$HERE/config/databases.yaml.example" "$HERE/config/databases.yaml"; }
+PY="${SO_PYTHON:-$(command -v python3.11 || command -v python3.12 || command -v python3)}"
+# a setting from backend/.env, read without running the file (the environment still wins over the file)
+envget() { local v="${!1:-}"; [ -n "$v" ] && { printf '%s' "$v"; return; }
+  [ -f "$HERE/backend/.env" ] && grep -E "^[[:space:]]*(export[[:space:]]+)?$1=" "$HERE/backend/.env" | tail -1 | sed -E "s/^[^=]*=//; s/^[\"']//; s/[\"'][[:space:]]*\$//; s/[[:space:]]+#.*\$//"; true; }
+
+setup() {
+  if [ ! -x "$VENV/bin/python" ]; then
+    echo "Creating virtualenv with $PY"
+    "$PY" -m venv "$VENV"
+  fi
+  if [ -d "$HERE/wheels" ] && ls "$HERE/wheels"/*.whl >/dev/null 2>&1; then
+    echo "Installing Python packages from the bundled wheels/ (offline)"
+    "$VENV/bin/pip" install -q --no-index --find-links "$HERE/wheels" -r "$HERE/backend/requirements-unified.txt"
+  else
+    "$VENV/bin/pip" install -q --upgrade pip
+    "$VENV/bin/pip" install -q -r "$HERE/backend/requirements-unified.txt"
+  fi
+}
+
+build() {
+  ( cd "$HERE/frontend" && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npx vite build --outDir ../frontend_dist --emptyOutDir )
+}
+
+start() {
+  local mode="$1"
+  [ -x "$VENV/bin/python" ] || setup
+  [ -f "$HERE/frontend_dist/index.html" ] || build
+  if [ -f "$RUN/so.pid" ] && kill -0 "$(cat "$RUN/so.pid")" 2>/dev/null; then echo "Already running (pid $(cat "$RUN/so.pid"))"; return; fi
+  export COX_EH_CONFIG_DIR="$HERE/config" SO_DATA_DIR="${SO_DATA_DIR:-$HERE/data}" PYTHONPATH="$HERE/backend"
+  if [ "$mode" = demo ]; then
+    export SO_DEMO=1 COX_EH_DEMO=1 SO_COOKIE_SECURE="${SO_COOKIE_SECURE:-0}"
+  else
+    [ -f "$HERE/backend/.env" ] && set -a && . "$HERE/backend/.env" && set +a
+    unset SO_DEMO COX_EH_DEMO
+  fi
+  cd "$HERE/backend"
+  # HTTPS: SO_SSL_CERT / SO_SSL_KEY in backend/.env (bin/so cert makes a self-signed pair), else plain HTTP
+  local tls=() scheme=http
+  local tlsdir="${SO_DATA_DIR:-$HERE/data}/tls"
+  if [ -z "${SO_SSL_CERT:-}" ] && [ ! -f "$tlsdir/so.crt" ] && [ -f "$HERE/data/tls/so.crt" ] && [ -f "$HERE/data/tls/so.key" ]; then tlsdir="$HERE/data/tls"; fi   # the certificate made by `bin/so cert` in this folder
+  if [ -z "${SO_SSL_CERT:-}" ] && [ -f "$tlsdir/so.crt" ] && [ -f "$tlsdir/so.key" ] && [ "${SO_HTTPS:-1}" != 0 ]; then
+    SO_SSL_CERT="$tlsdir/so.crt"; SO_SSL_KEY="$tlsdir/so.key"     # made by `bin/so cert`: HTTPS on without any other setting (SO_HTTPS=0 switches it off)
+  fi
+  if [ -n "${SO_SSL_CERT:-}" ] && [ -f "$SO_SSL_CERT" ]; then
+    tls=(--ssl-certfile "$SO_SSL_CERT" --ssl-keyfile "${SO_SSL_KEY:-${SO_SSL_CERT%.crt}.key}"); scheme=https
+    export SO_COOKIE_SECURE=1       # the page is https, so the session cookie is Secure (an old SO_COOKIE_SECURE=0 on the command line no longer applies)
+  fi
+  ulimit -n "${SO_NOFILE:-20000}" 2>/dev/null || true     # open pages hold a connection each; 200 people need a few hundred descriptors
+  nohup "$VENV/bin/python" -m uvicorn app.unified:app --host "$HOST" --port "$PORT" --workers 1 --proxy-headers "${tls[@]}" \
+      >> "$LOGS/so.out" 2>&1 &   # append mode: housekeeping rotates it (copy, then truncate) without a restart
+  echo $! > "$RUN/so.pid"
+  for i in $(seq 1 60); do
+    if curl -fsSk "$scheme://$HOST:$PORT/api/ready" >/dev/null 2>&1; then
+      echo "Spectrum Resiliency One is up ($mode): $scheme://$HOST:$PORT/"
+      [ "$mode" = demo ] && echo "Demo sign-in: admin@cox.com / editor@cox.com / viewer@cox.com  password Spectrum!Demo2026 (jordan.smith shows the Cox ID to Spectrum email move)"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "Did not become ready in 60 s - see $LOGS/so.out"; tail -30 "$LOGS/so.out"; return 1
+}
+
+# subjectAltName list: the name given, this machine's names, localhost and every IP (no duplicates); SO_CERT_SANS adds more
+sans() {
+  local cn="$1" out="" item seen=" " extra="${SO_CERT_SANS:-}"; extra="${extra//,/ }"
+  for item in "DNS:$cn" "DNS:$(hostname)" "DNS:$(hostname -f 2>/dev/null || hostname)" "DNS:localhost" "IP:127.0.0.1" $(for ip in $(hostname -I 2>/dev/null); do echo "IP:$ip"; done) $extra; do
+    case "$seen" in *" $item "*) continue ;; esac
+    seen="$seen$item "; out="${out:+$out,}$item"
+  done
+  printf '%s' "$out"
+}
+
+csr() {
+  # a certificate request for the company's PKI team: they sign it, browsers already trust the company CA, so no warning at all
+  command -v openssl >/dev/null 2>&1 || { echo "openssl is not installed on this server"; return 1; }
+  local dd; dd="$(envget SO_DATA_DIR)"; dd="${dd:-$HERE/data}"
+  local dir="$dd/tls" cn="${1:-$(hostname -f 2>/dev/null || hostname)}"
+  mkdir -p "$dir" && chmod 700 "$dir"; umask 077
+  local cnf; cnf="$(mktemp "$dir/.cnf.XXXXXX")"
+  cat > "$cnf" <<EOF
+[req]
+distinguished_name = dn
+req_extensions = v3
+prompt = no
+[dn]
+CN = $cn
+[v3]
+subjectAltName = $(sans "$cn")
+EOF
+  openssl req -new -newkey rsa:2048 -sha256 -nodes -keyout "$dir/so-pending.key" -out "$dir/so.csr" -config "$cnf" >/dev/null 2>&1 || { rm -f "$cnf"; echo "openssl could not make the request"; return 1; }
+  rm -f "$cnf"
+  chmod 600 "$dir/so-pending.key"
+  echo "Certificate request: $dir/so.csr   (private key kept here, never send it: $dir/so-pending.key)"
+  echo "  names: $(sans "$cn")"
+  echo "Send so.csr to your PKI / security team and ask for a server certificate (PEM, with the intermediate chain). When you get it:"
+  echo "  bin/so install-cert /path/to/signed-certificate.pem      # checks it matches the key, then bin/so stop; bin/so start"
+}
+
+cert() {
+  # a self-signed certificate for the UI (like the old DAA UI): browsers warn once, then the page is encrypted.
+  #   bin/so cert [hostname]          names: hostname, short name, localhost, every IP of this machine; add more with SO_CERT_SANS="DNS:a.corp.cox.com,IP:10.1.2.3"
+  # Written with a config file, not -addext: on older openssl (RHEL 7/8) -addext ADDED a second basicConstraints beside the default one, and Chrome
+  # rejects a certificate with a repeated extension (NET::ERR_CERT_INVALID, no way to continue).
+  command -v openssl >/dev/null 2>&1 || { echo "openssl is not installed on this server"; return 1; }
+  local dd; dd="$(envget SO_DATA_DIR)"; dd="${dd:-$HERE/data}"
+  local dir="$dd/tls" cn="${1:-$(hostname -f 2>/dev/null || hostname)}" san cnf ext n
+  mkdir -p "$dir" && chmod 700 "$dir"
+  if [ -f "$dir/so.crt" ] && [ "${FORCE:-0}" != 1 ]; then echo "Certificate exists: $dir/so.crt (FORCE=1 bin/so cert to replace)"; return; fi
+  san="$(sans "$cn")"
+  umask 077; cnf="$(mktemp "$dir/.cnf.XXXXXX")"; ext="$(mktemp "$dir/.ext.XXXXXX")"
+  cat > "$cnf" <<EOF
+[req]
+distinguished_name = dn
+prompt = no
+[dn]
+CN = $cn
+O = Spectrum Resiliency UI
+EOF
+  cat > "$ext" <<EOF
+subjectAltName = $san
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+basicConstraints = critical, CA:FALSE
+subjectKeyIdentifier = hash
+EOF
+  # key, request, then the certificate signed by that key with exactly the extensions in $ext (this method gave one basicConstraints on openssl 1.1.1k and 3.x)
+  local rc=1
+  openssl genrsa -out "$dir/so.key.new" 2048 >/dev/null 2>&1 \
+    && openssl req -new -key "$dir/so.key.new" -out "$dir/.so.csr0" -config "$cnf" >/dev/null 2>&1 \
+    && openssl x509 -req -in "$dir/.so.csr0" -signkey "$dir/so.key.new" -days "${SO_CERT_DAYS:-825}" -sha256 -extfile "$ext" -out "$dir/so.crt.new" >/dev/null 2>&1 && rc=0
+  rm -f "$cnf" "$ext" "$dir/.so.csr0"
+  [ $rc -eq 0 ] || { rm -f "$dir/so.key.new" "$dir/so.crt.new"; echo "openssl could not make the certificate ($(openssl version))"; return 1; }
+  # the certificate must carry each extension once (browsers reject a repeat)
+  n="$(openssl x509 -in "$dir/so.crt.new" -noout -text | grep -c 'X509v3 Basic Constraints')"
+  [ "$n" = 1 ] || { rm -f "$dir/so.key.new" "$dir/so.crt.new"; echo "the certificate came out with $n basicConstraints extensions: not installed ($(openssl version))"; return 1; }
+  mv -f "$dir/so.key.new" "$dir/so.key"; mv -f "$dir/so.crt.new" "$dir/so.crt"
+  chmod 600 "$dir/so.key"; chmod 644 "$dir/so.crt"
+  echo "Self-signed certificate made for $cn"
+  echo "  names in it: $san"
+  echo "  certificate: $dir/so.crt   private key: $dir/so.key (readable by this user only)"
+  echo "  fingerprint: $(openssl x509 -in "$dir/so.crt" -noout -fingerprint -sha256 | sed 's/.*=//')"
+  echo "  valid until: $(openssl x509 -in "$dir/so.crt" -noout -enddate | sed 's/.*=//')"
+  echo "Restart to switch the UI to https (no other setting is needed):  bin/so stop; SO_HOST=0.0.0.0 SO_PORT=$PORT bin/so start   then open https://$cn:$PORT/"
+  echo "The browser warns once about a self-signed certificate. To remove the warning, import $dir/so.crt as a trusted certificate (Windows: certmgr.msc > Trusted Root Certification Authorities)."
+}
+
+install_cert() {
+  local f="${1:-}" dd dir; dd="$(envget SO_DATA_DIR)"; dd="${dd:-$HERE/data}"; dir="$dd/tls"
+  [ -f "$f" ] || { echo "usage: bin/so install-cert /path/to/signed-certificate.pem   (after bin/so csr)"; return 2; }
+  [ -f "$dir/so-pending.key" ] || { echo "no pending key in $dir: run bin/so csr first"; return 1; }
+  local a b
+  a="$(openssl x509 -in "$f" -noout -pubkey 2>/dev/null | openssl sha256 2>/dev/null)"
+  b="$(openssl pkey -in "$dir/so-pending.key" -pubout 2>/dev/null | openssl sha256 2>/dev/null)"
+  [ -n "$a" ] && [ "$a" = "$b" ] || { echo "this certificate does not match the key made by bin/so csr (or is not a PEM certificate)"; return 1; }
+  umask 077
+  [ -f "$dir/so.crt" ] && cp "$dir/so.crt" "$dir/so.crt.selfsigned-$(date +%Y%m%d%H%M)" && cp "$dir/so.key" "$dir/so.key.selfsigned-$(date +%Y%m%d%H%M)"
+  cp "$f" "$dir/so.crt"; cp "$dir/so-pending.key" "$dir/so.key"; chmod 644 "$dir/so.crt"; chmod 600 "$dir/so.key"
+  echo "Installed the company-signed certificate (the previous self-signed pair was kept as *.selfsigned-*)."
+  echo "  subject: $(openssl x509 -in "$dir/so.crt" -noout -subject | sed 's/subject= *//')   expires: $(openssl x509 -in "$dir/so.crt" -noout -enddate | sed 's/.*=//')"
+  echo "Restart:  bin/so stop; SO_HOST=0.0.0.0 SO_PORT=$PORT bin/so start"
+}
+
+stop() {
+  if [ -f "$RUN/so.pid" ]; then kill "$(cat "$RUN/so.pid")" 2>/dev/null || true; rm -f "$RUN/so.pid"; echo stopped; else echo "not running"; fi
+}
+
+case "${1:-demo}" in
+  setup) setup ;;
+  cert) cert "${2:-}" ;;
+  csr) csr "${2:-}" ;;
+  install-cert) install_cert "${2:-}" ;;
+  build) build ;;
+  demo) start demo ;;
+  start) start live ;;
+  stop) stop ;;
+  restart) stop; sleep 1; start "${2:-live}" ;;
+  status) scheme=http; d="$(envget SO_DATA_DIR)"; d="${d:-$HERE/data}/tls"; c="$(envget SO_SSL_CERT)"
+          { [ -n "$c" ] || [ -f "$d/so.crt" ] || [ -f "$HERE/data/tls/so.crt" ]; } && [ "$(envget SO_HTTPS)" != 0 ] && scheme=https
+          curl -fsSk "$scheme://${SO_HOST:-127.0.0.1}:$PORT/api/ready" && echo " ($scheme)" || echo "not ready (tried $scheme)" ;;
+  logs) tail -f "$LOGS/so.out" ;;
+  test) cd "$HERE/backend" && COX_EH_CONFIG_DIR="$HERE/config" "$VENV/bin/python" -m pytest -q ;;
+  doctor)   # why can't someone sign in (live settings, read-only): bin/so doctor first.last@cox.com [--password]
+    shift; [ -f "$HERE/backend/.env" ] && set -a && . "$HERE/backend/.env" && set +a
+    unset SO_DEMO COX_EH_DEMO
+    cd "$HERE/backend" && COX_EH_CONFIG_DIR="${COX_EH_CONFIG_DIR:-$HERE/config}" SO_DATA_DIR="${SO_DATA_DIR:-$HERE/data}" PYTHONPATH="$HERE/backend" "$VENV/bin/python" -m app.tools.auth_doctor "$@" ;;
+  move-repair)   # finish a Cox ID -> Spectrum email move whose Spectrum data did not follow: bin/so move-repair [old-email]
+    shift; [ -f "$HERE/backend/.env" ] && set -a && . "$HERE/backend/.env" && set +a
+    unset SO_DEMO COX_EH_DEMO
+    cd "$HERE/backend" && COX_EH_CONFIG_DIR="${COX_EH_CONFIG_DIR:-$HERE/config}" SO_DATA_DIR="${SO_DATA_DIR:-$HERE/data}" PYTHONPATH="$HERE/backend" "$VENV/bin/python" -m app.tools.move_repair "$@" ;;
+  import-daa-memory)   # bring the old DAA's learned facts (read-only from the DEV Oracle) into the local store: dry run unless --apply
+    shift; [ -f "$HERE/backend/.env" ] && set -a && . "$HERE/backend/.env" && set +a
+    unset SO_DEMO COX_EH_DEMO
+    cd "$HERE/backend" && COX_EH_CONFIG_DIR="${COX_EH_CONFIG_DIR:-$HERE/config}" SO_DATA_DIR="${SO_DATA_DIR:-$HERE/data}" PYTHONPATH="$HERE/backend" "$VENV/bin/python" -m app.tools.import_daa_memory "$@" ;;
+  tokens-report)   # tokens per answer by route and Memory mode, last 14 days: bin/so tokens-report [--days N]
+    shift; [ -f "$HERE/backend/.env" ] && set -a && . "$HERE/backend/.env" && set +a
+    cd "$HERE/backend" && COX_EH_CONFIG_DIR="${COX_EH_CONFIG_DIR:-$HERE/config}" SO_DATA_DIR="${SO_DATA_DIR:-$HERE/data}" PYTHONPATH="$HERE/backend" "$VENV/bin/python" -m app.tools.tokens_report "$@" ;;
+  *) echo "usage: bin/so demo|start|stop|restart|status|logs|build|setup|cert [hostname]|csr [hostname]|install-cert <pem>|test|doctor [email]|move-repair [old-email]|import-daa-memory [--apply]|tokens-report [--days N]"; exit 2 ;;
+esac

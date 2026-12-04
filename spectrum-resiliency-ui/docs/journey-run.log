@@ -1,0 +1,43 @@
+PASS  Login page renders with DEMO personas
+PASS  Login: no serious/critical axe violations  -- violations=0 serious=none
+PASS  Wrong password shows an error state  -- Invalid email or password
+PASS  Session is an HttpOnly cookie; no token in localStorage  -- httpOnly=true sameSite=Strict storageKeys=[]
+PASS  Horizon distinguishes 9 operational statuses  -- COMPLETED, ZERO VOLUME, LATE, FAILED, IN PROGRESS, NOT STARTED, RECOVERED, SUPPRESSED, NO DATA
+PASS  Horizon: no serious/critical axe violations  -- violations=0 serious=none
+PASS  Filter "Needs attention" updates the URL (deep link)  -- http://127.0.0.1:8100/horizon?filter=attention
+PASS  Incident shows completed-window evidence, baseline and header-only upstream file  -- evidence panel contains rows, band and file arrival
+PASS  Incident workspace: no serious/critical axe violations  -- violations=0 serious=none
+PASS  Acknowledge -> Investigating transitions recorded
+PASS  Analyst streams a cited answer identifying the header-only source file  -- cause + query ids present
+PASS  Follow-up "show source SQL" returns the cited SQL
+PASS  Follow-up "compare with last week" uses the conversation context
+PASS  Stop cancels a running Analyst investigation (finished before stop)  -- run completed before cancel arrived
+PASS  Proposed actions carry a dry-run; Tier 1 re-run needs approval
+PASS  Recovery is blocked until approval
+PASS  Approver approves from the inbox (four-eyes)
+PASS  Verification reconciles target rows with the audit and passes
+PASS  Horizon shows Contact Dictionary RECOVERED and the partner feed re-delivered  -- contact=RECOVERED partner=RECOVERED
+PASS  Executive report generated and downloaded  -- Resiliency report 2026-11-04 1047.xlsx 11397 bytes
+PASS  All BUILD / MONITOR / GOVERN pages render in the unified shell  -- 16 pages
+PASS  SQL guard refusal is shown as a clear error state
+PASS  Loading skeleton shown while Horizon evaluates
+PASS  Ctrl+K palette finds the right asset and opens it by keyboard  -- http://127.0.0.1:8100/products/contact-dictionary
+PASS  Light theme: no serious/critical axe violations (lineage)  -- violations=0 serious=none
+PASS  29-tablet: no horizontal page scroll  -- overflow=0px
+PASS  30-mobile: no horizontal page scroll  -- overflow=0px
+PASS  prefers-reduced-motion: no intro sequence, no button motion, world renders still frames  -- veil=0 button transition=1e-05s
+PASS  Sign-in intro: veil lifts and the glass card rises in  -- veil 0.6326→0, card opacity 1
+PASS  World renders with WebGL
+PASS  Sign-in shows its real states and hands over to Horizon
+PASS  Frame rate measured on Horizon (software rendering in this container)  -- 2 fps, quality level null
+PASS  One persistent WebGL canvas across navigation; presets follow the section  -- /monitor/exceptions=network /monitor/exports=network /monitor/volumes=monitor /intelligence/reliability=network /configs/eh=build /horizon=horizon
+PASS  Sound is off by default, turns on explicitly and the choice persists  -- false → true → after reload true
+PASS  Exception flow: selecting a failing node opens its investigation with real runs and files
+PASS  File exports: parts, done file, rows vs source and throughput shown
+PASS  Volume trending: anomaly engine findings, comparison and drill-down  -- Anomalies found (9)
+PASS  Reliability map: risk by stated rule, failure path and blast radius
+PASS  Reliability map: no serious/critical axe violations  -- violations=0 serious=none
+PASS  Exception flow: no serious/critical axe violations  -- violations=0 serious=none
+PASS  Without WebGL the app falls back to a still navy backdrop and stays fully usable  -- world=unavailable
+PASS  Viewer role is refused incident actions by the server (403)  -- status=403
+PASS  No uncaught page errors during the journey
